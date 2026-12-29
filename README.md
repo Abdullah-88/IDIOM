@@ -4,7 +4,7 @@
 
 [![License Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 <!-- idiom-stars -->
-![GitHub stars pending publication](docs/assets/stars.svg)
+[![GitHub stars](https://img.shields.io/github/stars/Abdullah-88/IDIOM?style=social)](https://github.com/Abdullah-88/IDIOM/stargazers)
 <!-- /idiom-stars -->
 
 IDIOM is an explicitly typed programming language with English-like statements. Its compiler is written in IDIOM and emits C99. A native adapter and runtime provide platform services.

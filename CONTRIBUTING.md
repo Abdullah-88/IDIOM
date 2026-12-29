@@ -29,10 +29,4 @@ Do not commit local builds, absolute machine paths, private keys or user data. R
 
 Contributions are submitted under the [Apache License, Version 2.0](LICENSE) unless explicitly stated otherwise. Keep existing attribution and third-party notices intact.
 
-The GitHub stars badge displays a dash until publication. On a public repository, the Stars workflow uses the actual owner and repository name to configure a live Shields.io badge. It only commits a change when the badge URL changes. Run it manually after a rename. If branch protection blocks the update, run the following from a local checkout with an HTTPS or SSH origin, then submit the README change through a pull request.
-
-```sh
-python3 scripts/stars.py OWNER/REPOSITORY
-```
-
-The public star count may be cached. This setup does not send private repository tokens to Shields.io.
+The README star counter uses Shields.io for [Abdullah-88/IDIOM](https://github.com/Abdullah-88/IDIOM). GitHub must expose the star count publicly. The displayed count may be cached.
