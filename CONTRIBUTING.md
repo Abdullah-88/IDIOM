@@ -23,4 +23,16 @@ Start by reading the [build guide](docs/build.md) and [current limitations](docs
 4. Update `docs/stdlib.md` with `python3 scripts/stdlib.py > docs/stdlib.md` after changing public exports.
 5. Record any expected checksum changes separately. Keep the original profile immutable unless preparing an explicitly reviewed baseline update. Include test output and known limitations in the proposed change.
 
-Do not commit local builds, absolute machine paths, private keys or user data. Report sensitive defects privately to the maintainer. Public contribution and redistribution terms are pending the owner's license decision.
+Do not commit local builds, absolute machine paths, private keys or user data. Report sensitive defects privately to the maintainer.
+
+## License and repository badges
+
+Contributions are submitted under the [Apache License, Version 2.0](LICENSE) unless explicitly stated otherwise. Keep existing attribution and third-party notices intact.
+
+The GitHub stars badge displays a dash until publication. On a public repository, the Stars workflow uses the actual owner and repository name to configure a live Shields.io badge. It only commits a change when the badge URL changes. Run it manually after a rename. If branch protection blocks the update, run the following from a local checkout with an HTTPS or SSH origin, then submit the README change through a pull request.
+
+```sh
+python3 scripts/stars.py OWNER/REPOSITORY
+```
+
+The public star count may be cached. This setup does not send private repository tokens to Shields.io.

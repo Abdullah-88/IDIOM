@@ -6,7 +6,7 @@ The R102 preview is the starting point. The 90% planning estimate is a progress 
 
 - Run the repository workflow on fresh Linux runners with GCC and Clang. Compare fourth emissions and retain the input and output digests.
 - Run the complete regression inventory against the same final binaries. Repeat sanitizer checks in an environment supporting leak detection.
-- Confirm licensing and logo permissions before publishing. Document supported distributions and the upgrade path.
+- Review third-party notices and logo permissions before publishing. Document supported distributions and the upgrade path.
 
 ## 2. Close language and runtime gaps
 

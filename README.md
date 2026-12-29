@@ -2,6 +2,11 @@
 
 # IDIOM
 
+[![License Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+<!-- idiom-stars -->
+![GitHub stars pending publication](docs/assets/stars.svg)
+<!-- /idiom-stars -->
+
 IDIOM is an explicitly typed programming language with English-like statements. Its compiler is written in IDIOM and emits C99. A native adapter and runtime provide platform services.
 
 **R102 · Development preview · Linux x86-64**  
@@ -50,4 +55,8 @@ The repository preserves the compiler's internal layout under `compiler/` for ex
 
 ## Project status
 
-This is a repository preparation snapshot. The supported environment and outstanding qualification work are listed in [compatibility](docs/compatibility.md). No distribution license has been selected. Confirm licensing for the sources and logo before public release.
+This is a repository preparation snapshot. The supported environment and outstanding qualification work are listed in [compatibility](docs/compatibility.md).
+
+## License
+
+IDIOM source code and documentation are licensed under the [Apache License, Version 2.0](LICENSE). The IDIOM logo is excluded from this grant. Existing third-party notices and terms remain in place.
