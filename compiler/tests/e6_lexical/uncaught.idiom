@@ -1,0 +1,6 @@
+module UncaughtScope contains
+    routine main of type action implements
+        resources
+            create local_file of type FileResource set to read resource open at "/dev/zero"
+            create bad_file of type FileResource set to read resource open at "/dev/null/nonexistent"
+        verify false

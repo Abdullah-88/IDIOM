@@ -1,0 +1,4 @@
+module Bad contains
+    routine main of type action implements
+        create n of type integer set to 007
+        show n

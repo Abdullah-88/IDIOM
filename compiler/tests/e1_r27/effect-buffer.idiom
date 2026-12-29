@@ -1,0 +1,8 @@
+module EffectBuffer contains
+    routine render of type calculation taking n of type integer giving back string implements
+        create mutable buf of type text buffer set to empty text buffer
+        append text text of integer n into buf
+        show n
+        give back contents of buf
+    routine main of type action implements
+        show interpolate "{render taking 1}"

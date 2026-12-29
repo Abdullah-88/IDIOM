@@ -1,0 +1,14 @@
+module SubfieldLoans contains
+    blueprint Pair defines
+        property first_value of type integer
+        property second_value of type integer
+    routine main of type action implements
+        create mutable pair_value of type Pair set to build Pair providing
+            first_value as 1
+            second_value as 2
+        exclusive pair_value as parent_loan guarding
+            exclusive first_value from parent_loan as child_loan guarding
+                set child_loan to 8
+            verify first_value from parent_loan is 8
+            verify second_value from parent_loan is 2
+        show first_value from pair_value

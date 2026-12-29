@@ -1,0 +1,25 @@
+module Signals contains
+    choices Tone enumerate
+        choice RedCase
+        choice BlueCase
+    choices Painting enumerate
+        choice Painted taking Tone
+        choice Blank
+    choices Box enumerate
+        choice Packed taking Painting
+        choice Missing
+    routine main of type action implements
+        create hue of type Tone set to choice RedCase
+        create picture of type Painting set to choice Painted taking hue
+        create box of type Box set to choice Packed taking picture
+        match box with
+            when Packed as image of type Painting matching with
+                when Painted as colour of type Tone matching with
+                    when RedCase then
+                        show 1
+                    when BlueCase then
+                        show 2
+                when Blank then
+                    show 3
+            when Missing then
+                show 4

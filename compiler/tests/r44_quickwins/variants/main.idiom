@@ -1,0 +1,25 @@
+module VariantUse contains
+    import Traffic from SignalTypes as S
+    import Device from SignalTypes as S
+    choices Envelope enumerate
+        choice Wrapped taking Traffic
+        choice EmptyEnvelope
+    routine make of type calculation taking value of type integer giving back Traffic implements
+        give back choice Ready from Traffic from S taking value
+    routine main of type action implements
+        create wrapped of type Envelope set to choice Wrapped from Envelope taking make taking 42
+        create dev of type Device set to choice Ready from Device from S taking "ready"
+        match wrapped with
+            when Wrapped from Envelope as t of type Traffic then
+                match t with
+                    when Ready from Traffic from S as value of type string then
+                        show value
+                    when Stop from Traffic from S then
+                        show 0
+            when EmptyEnvelope from Envelope then
+                show 0
+        match dev with
+            when Ready from Device from S as textValue of type string then
+                show textValue
+            when Stop from Device from S then
+                show "stop"

@@ -1,0 +1,13 @@
+module Calls contains
+    routine choose of type calculation taking first of type string and second of type string giving back string implements
+        give back first
+    routine make_second of type calculation taking text of type string giving back string implements
+        create mutable n of type integer set to 0
+        while n less than 5 loop
+            create transient of type string set to slice of text from index 0 taking 1
+            set n to n plus 1
+        give back text
+    routine main of type action implements
+        create first of type string set to slice of "abcdef" from index 1 taking 3
+        create value of type string set to choose taking first and make_second taking "z"
+        show value

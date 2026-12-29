@@ -1,0 +1,7 @@
+module Compare contains
+    routine main of type action implements
+        create one of type string set to "match"
+        if one is "match" then
+            show "equal"
+        if one is not "other" then
+            show "not equal"

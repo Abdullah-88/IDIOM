@@ -1,0 +1,16 @@
+module DistinctKeywords contains
+    blueprint Record defines
+        property value of type integer
+    contract Named abstracts
+        routine name of type calculation taking value of type Self giving back string
+    implementation Named for Record supplies
+        routine name of type calculation taking value of type Record giving back string implements
+            give back "record"
+    routine identity of type calculation generic over T taking value of type T giving back T implements
+        give back value
+    routine main of type action implements
+        create record of type Record set to build Record providing
+            value as 11
+        create selected of type Record set to identity of type Record taking record
+        show name taking selected
+        show value from selected

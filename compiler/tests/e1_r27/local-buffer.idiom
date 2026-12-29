@@ -1,0 +1,13 @@
+module LocalBuffer contains
+    routine formatNumber of type calculation taking n of type integer giving back string implements
+        create mutable buf of type text buffer set to empty text buffer
+        append text "old:" into buf
+        append text text of integer n into buf
+        create saved of type string set to contents of buf
+        clear text buffer buf
+        append text "new:" into buf
+        create nextN of type integer set to n plus 1
+        append text text of integer nextN into buf
+        give back interpolate "{saved}/{contents of buf}"
+    routine main of type action implements
+        show interpolate "{formatNumber taking 41}"

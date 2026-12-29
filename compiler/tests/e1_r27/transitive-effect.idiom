@@ -1,0 +1,10 @@
+module TransitiveEffect contains
+    routine noisy of type calculation taking n of type integer giving back string implements
+        show n
+        give back text of integer n
+    routine render of type calculation taking n of type integer giving back string implements
+        create mutable buf of type text buffer set to empty text buffer
+        append text noisy taking n into buf
+        give back contents of buf
+    routine main of type action implements
+        show interpolate "{render taking 9}"

@@ -1,0 +1,39 @@
+module Promote contains
+    resource Ledger backed by BufferResource
+        routine flushData of type action taking value of type Ledger implements
+            show value
+            clear value
+            show length of value
+        dispose taking data of type Ledger then
+            show length of data
+            if length of data at least 3 then
+                if length of data is 6 then
+                    reverse data
+                otherwise
+                    clear data
+            otherwise
+                clear data
+            perform flushData taking data
+    resource Journal backed by BufferResource
+    routine main of type action implements
+        attempt
+            create mutable stable of type FileResource set to read resource open at "/dev/zero"
+            create mutable backup of type Ledger set to buffer containing "Aé界"
+            attempt
+                create trial of type Ledger set to buffer containing "BD"
+                create temporary of type FileResource set to read resource open at "/dev/null/missing"
+                set stable to move temporary
+                set backup to move trial
+            recover taking firstFailure of type FileResourceFailure then
+                show read resource byte at stable
+            attempt
+                create replacement of type FileResource set to read resource open at "/dev/null"
+                create alternate of type Ledger set to buffer containing "BD"
+                set stable to move replacement
+                set backup to move alternate
+            recover taking innerFailure of type FileResourceFailure then
+                show read resource byte at stable
+            show read resource byte at stable
+            show read resource byte at backup
+        recover taking failure of type FileResourceFailure then
+            show "outer"

@@ -1,0 +1,4 @@
+module Middle contains
+    routine middle of type calculation taking inputFile of type FileResource giving back FileResource implements
+        create forwarded of type FileResource set to leaf taking inputFile
+        give back forwarded

@@ -1,0 +1,17 @@
+module Storage contains
+    blueprint Pair defines
+        property primary of type borrowed FileResource
+        property secondary of type borrowed FileResource
+    routine main of type action implements
+        attempt
+            create leftFile of type FileResource set to read resource open at "/dev/null"
+            create rightFile of type FileResource set to read resource open at "/dev/zero"
+            create pair of type Pair set to build Pair providing
+                primary as leftFile
+                secondary as rightFile
+            create selected of type borrowed FileResource set to secondary from pair
+            create other of type borrowed FileResource set to primary from pair
+            show read resource byte at selected
+            show read resource byte at other
+        recover taking failure of type FileResourceFailure then
+            show "caught"

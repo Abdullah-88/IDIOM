@@ -1,0 +1,32 @@
+module TimeTest contains
+    import TimestampParts from StdSystem
+    import parseRfc3339Fraction from StdSystem
+    import formatRfc3339Fraction from StdSystem
+    import epochToUtc from StdSystem
+    import UtcCalendar from StdSystem
+    import formatUtcWeekDate from StdSystem
+    routine main of type action implements
+        create value of type optional TimestampParts set to parseRfc3339Fraction taking argument at index 0
+        match value with
+            when absent of TimestampParts then
+                show "absent"
+            when present of TimestampParts as stamp of type TimestampParts then
+                show epochSeconds from stamp
+                show nanoseconds from stamp
+                create resultValue of type optional string set to formatRfc3339Fraction taking stamp and 0
+                match resultValue with
+                    when absent of string then
+                        show "absent"
+                    when present of string as formatted of type string then
+                        show formatted
+                create civilValue of type optional UtcCalendar set to epochToUtc taking epochSeconds from stamp
+                match civilValue with
+                    when absent of UtcCalendar then
+                        show "absent"
+                    when present of UtcCalendar as civil of type UtcCalendar then
+                        create weekValue of type optional string set to formatUtcWeekDate taking civil
+                        match weekValue with
+                            when absent of string then
+                                show "absent"
+                            when present of string as weekText of type string then
+                                show weekText

@@ -1,0 +1,25 @@
+module PartialRestore contains
+    blueprint Leaf defines
+        property value of type integer
+    blueprint Pair defines
+        property left of type Leaf
+        property right of type Leaf
+    routine inspect of type action taking payload of type Pair implements
+        verify value from left from payload is 7
+        verify value from right from payload is 2
+    routine main of type action implements
+        create mutable pair of type Pair set to build Pair providing
+            left as build Leaf providing
+                value as 1
+            right as build Leaf providing
+                value as 2
+        borrow left from pair within
+            borrow left from pair within
+                verify value from left from pair is 1
+                set right from pair to build Leaf providing
+                    value as 3
+            verify value from left from pair is 1
+        set left from pair to build Leaf providing
+            value as 7
+        verify value from right from pair is 3
+        show "nested field shared"

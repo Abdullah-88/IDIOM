@@ -1,0 +1,7 @@
+module Greetings contains
+    export welcome
+    export hello
+    routine welcome of type action implements
+        show "Hi"
+    routine hello of type action taking person of type string implements
+        show person

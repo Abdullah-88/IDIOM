@@ -1,0 +1,6 @@
+module Bounds contains
+    routine main of type action implements
+        create floor of type integer set to negative 9223372036854775808
+        create ceil of type integer set to 9223372036854775807
+        show floor
+        show ceil

@@ -1,0 +1,7 @@
+module DirectBinary contains
+    routine main of type action implements
+        attempt
+            write checked file at argument at index 0 containing list of integer containing 256
+            verify false
+        recover taking err of type FileWriteFailure then
+            show "caught"

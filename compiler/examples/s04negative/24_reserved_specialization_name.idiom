@@ -1,0 +1,5 @@
+module Bad contains
+    routine identity__mono__integer of type action implements
+        show "x"
+    routine main of type action implements
+        show "x"

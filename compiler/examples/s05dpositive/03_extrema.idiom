@@ -1,0 +1,4 @@
+module Numeric contains
+    routine main of type action implements
+        show text of integer 9223372036854775807
+        show text of integer negative 9223372036854775808

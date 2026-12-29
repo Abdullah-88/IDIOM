@@ -1,0 +1,10 @@
+module LoopFlags contains
+    routine main of type action implements
+        create mutable flags of type list of boolean set to list of boolean containing true
+        exclusive flags guarding
+            append false into flags
+            set item at index 0 in flags to false
+        for every flag of type boolean in flags loop
+            show flag
+            append true into flags
+        show length of flags

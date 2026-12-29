@@ -1,0 +1,3 @@
+module PassStream contains
+    routine passStream of type calculation taking stream of type TcpResource giving back TcpResource implements
+        give back stream

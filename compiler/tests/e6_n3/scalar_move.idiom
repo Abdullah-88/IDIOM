@@ -1,0 +1,8 @@
+module ScalarMove contains
+    blueprint Pair defines
+        property right of type integer
+    routine main of type action implements
+        create mutable pair of type Pair set to build Pair providing
+            right as 2
+        create taken of type integer set to move right from pair
+        show taken

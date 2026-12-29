@@ -1,0 +1,12 @@
+module ResourceBreakCleanup contains
+    routine main of type action implements
+        create mutable count of type integer set to 0
+        while count less than 200 loop
+            while true loop
+                attempt
+                    create breaking_file of type FileResource set to read resource open at "/dev/zero"
+                    break
+                recover taking err of type FileResourceFailure then
+                    verify false
+            set count to count plus 1
+        show "break cleanup passed"

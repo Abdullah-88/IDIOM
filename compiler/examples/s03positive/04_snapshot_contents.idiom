@@ -1,0 +1,8 @@
+module Snap contains
+    routine main of type action implements
+        create mutable buffer of type text buffer set to empty text buffer
+        append text "A" into buffer
+        create first of type string set to contents of buffer
+        append text "B" into buffer
+        show first
+        show contents of buffer

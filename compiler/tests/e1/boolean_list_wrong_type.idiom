@@ -1,0 +1,4 @@
+module Bad contains
+    routine main of type action implements
+        create mutable flags of type list of boolean set to empty list of boolean
+        append 1 into flags

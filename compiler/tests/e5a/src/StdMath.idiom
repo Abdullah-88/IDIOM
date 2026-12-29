@@ -1,0 +1,26 @@
+module StdMath contains
+    export minInt
+    export maxInt
+    export Quotient
+    export tryQuotient
+    choices Quotient enumerate
+        choice QuotientValue taking integer
+        choice ZeroDivisor
+        choice QuotientOverflow
+    routine minInt of type calculation taking a of type integer and b of type integer giving back integer implements
+        if a less than b then
+            give back a
+        give back b
+    routine maxInt of type calculation taking a of type integer and b of type integer giving back integer implements
+        if a greater than b then
+            give back a
+        give back b
+    routine tryQuotient of type calculation taking a of type integer and b of type integer giving back Quotient implements
+        if b is 0 then
+            give back choice ZeroDivisor
+        create floor of type integer set to negative 9223372036854775808
+        create negOne of type integer set to negative 1
+        if a is floor and b is negOne then
+            give back choice QuotientOverflow
+        create quotientNumber of type integer set to a divided by b
+        give back choice QuotientValue taking quotientNumber

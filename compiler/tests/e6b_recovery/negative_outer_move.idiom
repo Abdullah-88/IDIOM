@@ -1,0 +1,10 @@
+module OuterMoveReject contains
+    issue Failure carries
+        property message of type string
+    routine main of type action implements
+        create mutable source of type string set to "outside"
+        attempt
+            create local of type string set to move source
+            raise Failure taking local
+        recover taking err of type Failure then
+            show message from err

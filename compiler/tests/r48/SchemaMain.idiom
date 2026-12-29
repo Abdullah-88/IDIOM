@@ -1,0 +1,4 @@
+module SchemaMain contains
+    import Data from Model
+    routine main of type action implements
+        show 0

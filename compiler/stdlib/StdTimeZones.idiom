@@ -1,0 +1,127 @@
+module StdTimeZones contains
+    import UtcCalendar from StdSystem
+    import utcToEpoch from StdSystem
+    import epochToOffset from StdSystem
+    export ZoneTransition
+    export ZoneRules
+    export ZonedCivil
+    export LocalTimeResult
+    export zoneValidate
+    export zoneOffsetAt
+    export zoneToLocal
+    export zoneResolveLocal
+    -- Explicit immutable rules supplied by the caller. Offset minutes are
+    -- east of UTC. No implicit TZ environment, host zoneinfo or leap seconds.
+    blueprint ZoneTransition defines
+        property transitionEpoch of type integer
+        property newOffsetMinutes of type integer
+    blueprint ZoneRules defines
+        property initialOffsetMinutes of type integer
+        property transitions of type list of ZoneTransition
+    blueprint ZonedCivil defines
+        property civilTime of type UtcCalendar
+        property utcOffsetMinutes of type integer
+    choices LocalTimeResult enumerate
+        choice LocalUnique taking integer
+        choice LocalAmbiguous taking list of integer
+        choice LocalGap
+        choice LocalInvalid
+    routine zoneOffsetValid of type calculation taking offsetMinutes of type integer giving back boolean implements
+        give back offsetMinutes at least negative 1439 and offsetMinutes at most 1439
+    routine zoneValidate of type calculation taking rules of type ZoneRules giving back boolean implements
+        if not zoneOffsetValid taking initialOffsetMinutes from rules then
+            give back false
+        create entries of type list of ZoneTransition set to transitions from rules
+        if length of entries greater than 8192 then
+            give back false
+        create mutable previous of type integer set to negative 62135596801
+        create mutable entryIndex of type integer set to 0
+        while entryIndex less than length of entries loop
+            create entry of type ZoneTransition set to item at index entryIndex in entries
+            create epoch of type integer set to transitionEpoch from entry
+            if epoch at most previous or epoch less than negative 62135596800 or epoch greater than 253402300799 then
+                give back false
+            if not zoneOffsetValid taking newOffsetMinutes from entry then
+                give back false
+            set previous to epoch
+            set entryIndex to entryIndex plus 1
+        give back true
+    routine zoneOffsetAt of type calculation taking rules of type ZoneRules and epoch of type integer giving back optional integer implements
+        if epoch less than negative 62135596800 or epoch greater than 253402300799 then
+            give back absent of integer
+        if not zoneValidate taking rules then
+            give back absent of integer
+        create entries of type list of ZoneTransition set to transitions from rules
+        create mutable lo of type integer set to 0
+        create mutable hi of type integer set to length of entries
+        while lo less than hi loop
+            create mid of type integer set to mathematical ((lo + hi) / 2)
+            create entry of type ZoneTransition set to item at index mid in entries
+            if transitionEpoch from entry at most epoch then
+                set lo to mid plus 1
+            otherwise
+                set hi to mid
+        if lo is 0 then
+            give back present of integer taking initialOffsetMinutes from rules
+        create entry of type ZoneTransition set to item at index lo minus 1 in entries
+        give back present of integer taking newOffsetMinutes from entry
+    routine zoneToLocal of type calculation taking rules of type ZoneRules and epoch of type integer giving back optional ZonedCivil implements
+        create offsetValue of type optional integer set to zoneOffsetAt taking rules and epoch
+        match offsetValue with
+            when present of integer as offsetMinutes of type integer then
+                create localValue of type optional UtcCalendar set to epochToOffset taking epoch and offsetMinutes
+                match localValue with
+                    when present of UtcCalendar as civil of type UtcCalendar then
+                        create result of type ZonedCivil set to build ZonedCivil providing
+                            civilTime as civil
+                            utcOffsetMinutes as offsetMinutes
+                        give back present of ZonedCivil taking result
+                    when absent of UtcCalendar then
+                        give back absent of ZonedCivil
+            when absent of integer then
+                give back absent of ZonedCivil
+    -- Scan half-open UTC intervals in order. An interval contributes exactly
+    -- one candidate iff naive local seconds minus its offset lies inside it.
+    -- Return every candidate, not just the first/last one (arbitrary valid tables).
+    routine zoneResolveLocal of type calculation taking rules of type ZoneRules and civil of type UtcCalendar giving back LocalTimeResult implements
+        if not zoneValidate taking rules then
+            give back choice LocalInvalid
+        create localValue of type optional integer set to utcToEpoch taking civil
+        match localValue with
+            when absent of integer then
+                give back choice LocalInvalid
+            when present of integer as naiveEpoch of type integer then
+                create entries of type list of ZoneTransition set to transitions from rules
+                create mutable candidates of type list of integer set to empty list of integer
+                create mutable lower of type integer set to negative 62135596800
+                create mutable offsetMinutes of type integer set to initialOffsetMinutes from rules
+                create mutable earliestLocal of type integer set to 253402387200
+                create mutable latestLocal of type integer set to negative 62135683200
+                create mutable i of type integer set to 0
+                while i at most length of entries loop
+                    create mutable upper of type integer set to 253402300800
+                    if i less than length of entries then
+                        create entry of type ZoneTransition set to item at index i in entries
+                        set upper to transitionEpoch from entry
+                    create candidate of type integer set to naiveEpoch minus offsetMinutes times 60
+                    if upper greater than lower then
+                        create firstLocal of type integer set to lower plus offsetMinutes times 60
+                        create lastLocal of type integer set to upper minus 1 plus offsetMinutes times 60
+                        if firstLocal less than earliestLocal then
+                            set earliestLocal to firstLocal
+                        if lastLocal greater than latestLocal then
+                            set latestLocal to lastLocal
+                    if candidate at least lower and candidate less than upper then
+                        append candidate into candidates
+                    if i less than length of entries then
+                        create entry of type ZoneTransition set to item at index i in entries
+                        set offsetMinutes to newOffsetMinutes from entry
+                    set lower to upper
+                    set i to i plus 1
+                if length of candidates is 0 then
+                    if naiveEpoch less than earliestLocal or naiveEpoch greater than latestLocal then
+                        give back choice LocalInvalid
+                    give back choice LocalGap
+                if length of candidates is 1 then
+                    give back choice LocalUnique taking item at index 0 in candidates
+                give back choice LocalAmbiguous taking candidates

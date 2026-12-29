@@ -1,0 +1,15 @@
+module CsvTool contains
+    import CsvRow from StdCsv
+    import parseCsv from StdCsv
+    import formatCsv from StdCsv
+    routine main of type action implements
+        if number of arguments is 1 then
+            create inputText of type string set to argument at index 0
+            create parsed of type optional list of CsvRow set to parseCsv taking inputText
+            match parsed with
+                when present of list of CsvRow as rows of type list of CsvRow then
+                    show formatCsv taking rows
+                when absent of list of CsvRow then
+                    show "Invalid CSV"
+        otherwise
+            show "Usage: csv CSV_TEXT"

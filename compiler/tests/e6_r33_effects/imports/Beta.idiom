@@ -1,0 +1,5 @@
+module Beta contains
+    export render
+    routine render of type calculation taking val of type string giving back string implements
+        show "not pure"
+        give back val

@@ -1,0 +1,18 @@
+module Witness contains
+    blueprint Packet defines
+        property label of type string
+    contract Named abstracts
+        routine describe of type calculation taking value of type Self giving back string
+    implementation Named for Packet supplies
+        routine describe of type calculation taking value of type Packet giving back string implements
+            create result of type string set to label from value
+            give back result
+    routine main of type action implements
+        create original of type Packet set to build Packet providing
+            label as "persistent"
+        create mutable general of type Named set to original
+        show describe taking general
+        create other of type Packet set to build Packet providing
+            label as "next"
+        set general to other
+        show describe taking general

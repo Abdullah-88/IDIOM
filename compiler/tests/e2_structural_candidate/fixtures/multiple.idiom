@@ -1,0 +1,32 @@
+module OptionalMultiple contains
+    blueprint E2Payload defines
+        property number of type integer
+    routine wrap of type calculation generic over T taking value of type T giving back optional T implements
+        give back present of T taking value
+    routine other of type calculation generic over U taking value of type U giving back optional U implements
+        give back present of U taking value
+    routine main of type action implements
+        create first of type optional integer set to wrap of type integer taking 7
+        create second of type optional integer set to other of type integer taking 9
+        create label of type optional string set to wrap of type string taking "text"
+        create direct of type optional integer set to present of integer taking 11
+        match first with
+            when present of integer as n of type integer then
+                show n
+            when absent of integer then
+                show "absent"
+        match second with
+            when present of integer as n of type integer then
+                show n
+            when absent of integer then
+                show "absent"
+        match direct with
+            when present of integer as n of type integer then
+                show n
+            when absent of integer then
+                show "absent"
+        match label with
+            when present of string as t of type string then
+                show t
+            when absent of string then
+                show "absent"

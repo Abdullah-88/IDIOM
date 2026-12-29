@@ -1,0 +1,13 @@
+module Ordered contains
+    blueprint Triple defines
+        property a of type integer
+        property b of type string
+        property c of type boolean
+    routine main of type action implements
+        create v of type Triple set to build Triple providing
+            c as true
+            a as 9
+            b as "nine"
+        show a from v
+        show b from v
+        show c from v

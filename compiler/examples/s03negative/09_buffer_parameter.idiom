@@ -1,0 +1,5 @@
+module Bad contains
+    routine probe of type action taking output of type text buffer implements
+        show 1
+    routine main of type action implements
+        show 2

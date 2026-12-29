@@ -1,0 +1,7 @@
+module CopyList contains
+    routine main of type action implements
+        create mutable left of type list of integer set to list of integer containing 4
+        create mutable right of type list of integer set to left
+        append 8 into left
+        show length of right
+        show length of left

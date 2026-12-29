@@ -1,0 +1,3 @@
+module Hello contains
+    routine main of type action implements
+        show "Hello, IDIOM!"

@@ -1,0 +1,69 @@
+module SafeIntsDemo contains
+    import checkedAddInt from StdSafeInts
+    import checkedSubtractInt from StdSafeInts
+    import intAt from StdSafeInts
+    import firstInt from StdSafeInts
+    import lastInt from StdSafeInts
+    routine expectValue of type action taking result of type optional integer and wanted of type integer implements
+        match result with
+            when present of integer as number of type integer then
+                verify number is wanted
+            when absent of integer then
+                verify false
+    routine expectAbsent of type action taking result of type optional integer implements
+        match result with
+            when present of integer as number of type integer then
+                verify false
+            when absent of integer then
+                verify true
+    routine main of type action implements
+        create lo of type integer set to negative 9223372036854775808
+        create hi of type integer set to 9223372036854775807
+        create result1 of type optional integer set to checkedAddInt taking lo and hi
+        perform expectValue taking result1 and negative 1
+        create result2 of type optional integer set to checkedAddInt taking hi and 0
+        perform expectValue taking result2 and hi
+        create result3 of type optional integer set to checkedAddInt taking lo and 0
+        perform expectValue taking result3 and lo
+        create result4 of type optional integer set to checkedAddInt taking hi and 1
+        perform expectAbsent taking result4
+        create result5 of type optional integer set to checkedAddInt taking lo and negative 1
+        perform expectAbsent taking result5
+        create result6 of type optional integer set to checkedAddInt taking lo and lo
+        perform expectAbsent taking result6
+        create result7 of type optional integer set to checkedAddInt taking hi and hi
+        perform expectAbsent taking result7
+        create result8 of type optional integer set to checkedSubtractInt taking lo and lo
+        perform expectValue taking result8 and 0
+        create result9 of type optional integer set to checkedSubtractInt taking negative 1 and lo
+        perform expectValue taking result9 and hi
+        create result10 of type optional integer set to checkedSubtractInt taking negative 1 and hi
+        perform expectValue taking result10 and lo
+        create result11 of type optional integer set to checkedSubtractInt taking hi and negative 1
+        perform expectAbsent taking result11
+        create result12 of type optional integer set to checkedSubtractInt taking lo and 1
+        perform expectAbsent taking result12
+        create result13 of type optional integer set to checkedSubtractInt taking 0 and lo
+        perform expectAbsent taking result13
+        create mutable values of type list of integer set to empty list of integer
+        create result14 of type optional integer set to firstInt taking values
+        perform expectAbsent taking result14
+        create result15 of type optional integer set to lastInt taking values
+        perform expectAbsent taking result15
+        append 17 into values
+        append lo into values
+        create result16 of type optional integer set to firstInt taking values
+        perform expectValue taking result16 and 17
+        create result17 of type optional integer set to lastInt taking values
+        perform expectValue taking result17 and lo
+        create result18 of type optional integer set to intAt taking values and 0
+        perform expectValue taking result18 and 17
+        create result19 of type optional integer set to intAt taking values and 1
+        perform expectValue taking result19 and lo
+        create result20 of type optional integer set to intAt taking values and negative 1
+        perform expectAbsent taking result20
+        create result21 of type optional integer set to intAt taking values and 2
+        perform expectAbsent taking result21
+        create result22 of type optional integer set to intAt taking values and hi
+        perform expectAbsent taking result22
+        show "safe integers passed"

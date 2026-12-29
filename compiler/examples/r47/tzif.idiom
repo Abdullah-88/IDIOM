@@ -1,0 +1,28 @@
+module TzifExample contains
+    import TzifWindow from StdTzif
+    import tzifParseWindow from StdTzif
+    import tzifOffsetAt from StdTzif
+    routine nibble of type calculation taking b of type integer giving back integer implements
+        if b at most 57 then
+            give back b minus 48
+        give back b minus 87
+    routine main of type action implements
+        create hexText of type string set to "545a69663200000000000000000000000000000000000000000000000000000000000000000000010000000400000000000055544300545a696632000000000000000000000000000000000000000000000000000000000000000000000100000004000000000000555443000a555443300a"
+        create mutable data of type list of integer set to empty list of integer
+        create mutable i of type integer set to 0
+        while i less than length of hexText loop
+            create high of type integer set to nibble taking byte at index i in hexText
+            create low of type integer set to nibble taking byte at index i plus 1 in hexText
+            append high times 16 plus low into data
+            set i to i plus 2
+        create result of type optional TzifWindow set to tzifParseWindow taking data and 0 and 1000000
+        match result with
+            when absent of TzifWindow then
+                verify false
+            when present of TzifWindow as win of type TzifWindow then
+                create offset of type optional integer set to tzifOffsetAt taking win and 1
+                match offset with
+                    when present of integer as minutes of type integer then
+                        show minutes
+                    when absent of integer then
+                        verify false

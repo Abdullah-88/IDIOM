@@ -1,0 +1,7 @@
+module MoveFlags contains
+    routine main of type action implements
+        create mutable flags of type list of boolean set to list of boolean containing true
+        create target of type list of boolean set to move flags
+        set flags to list of boolean containing false
+        show item at index 0 in target
+        show item at index 0 in flags

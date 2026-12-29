@@ -1,0 +1,5 @@
+module Bad contains
+    routine main of type action implements
+        create nums of type list of integer set to list of integer containing 3
+        create found of type integer set to item at index "zero" in nums
+        show found

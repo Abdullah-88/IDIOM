@@ -1,0 +1,5 @@
+module MathSpec contains
+    routine main of type action implements
+        show negative 3 plus 8
+        show 10 remainder 4
+        show not false

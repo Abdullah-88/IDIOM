@@ -1,0 +1,7 @@
+module BorrowTests contains
+    routine echo of type action taking text of type string implements
+        show text
+    routine main of type action implements
+        create mutable name of type string set to "hello"
+        borrow name within
+            perform echo taking move name

@@ -1,0 +1,10 @@
+module PureSnapshot contains
+    routine total of type calculation taking values of type list of integer giving back integer implements
+        create mutable sum of type integer set to 0
+        for every n of type integer in values loop
+            set sum to sum plus n
+        give back sum
+    routine main of type action implements
+        create mutable values of type list of integer set to list of integer containing 7
+        append 8 into values
+        show interpolate "{total taking values}"

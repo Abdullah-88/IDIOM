@@ -1,0 +1,8 @@
+module Scalars contains
+    routine main of type action implements
+        create number of type integer set to 21
+        create flag of type boolean set to true
+        create message of type string set to "answer"
+        show number
+        show flag
+        show message

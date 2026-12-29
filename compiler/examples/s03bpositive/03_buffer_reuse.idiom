@@ -1,0 +1,11 @@
+module BoundedScratch contains
+    routine main of type action implements
+        create input_path of type string set to argument at index 0
+        create input of type string set to read file at input_path
+        create mutable count of type integer set to 0
+        while count less than 120 loop
+            create mutable scratch of type text buffer set to empty text buffer
+            append text input into scratch
+            clear text buffer scratch
+            set count to count plus 1
+        show count

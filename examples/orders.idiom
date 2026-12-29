@@ -1,0 +1,9 @@
+module Orders contains
+    routine display of type action taking amount of type integer implements
+        if amount at least 50 then
+            show "Free delivery"
+        otherwise
+            show "Standard delivery"
+    routine main of type action implements
+        perform display taking 49
+        perform display taking 50

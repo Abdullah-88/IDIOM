@@ -1,0 +1,4 @@
+module Probe contains
+    import render from Alpha as A
+    routine main of type action implements
+        show interpolate "{render from A taking \"first\"}/{render from A taking \"second\"}"

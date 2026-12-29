@@ -1,0 +1,3 @@
+module NotARecord provides
+    routine main of type action implements
+        show "x"

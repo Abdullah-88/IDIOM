@@ -1,0 +1,4 @@
+module Exports contains
+    export main
+    routine main of type action implements
+        show "public"

@@ -1,0 +1,28 @@
+module Records contains
+    blueprint Details defines
+        property label of type string
+        property count of type integer
+    blueprint Message defines
+        property body of type Details
+        property sequence of type integer
+    routine produce of type action taking outgoing of type channel of Message implements
+        create mutable value of type integer set to number of arguments
+        create info of type Details set to build Details providing
+            label as "ready"
+            count as value
+        set value to value plus 1
+        create message of type Message set to build Message providing
+            body as info
+            sequence as value
+        set value to 99
+        create view of type borrowed Details set to body from message
+        create saved of type integer set to count from view
+        create reply of type Message set to build Message providing
+            body as info
+            sequence as saved plus 10
+        send message into outgoing
+        send reply into outgoing
+    routine main of type action implements
+        graph of Message
+            start produce as alpha under lock writer
+            start produce as beta under lock writer when number of arguments at least 1

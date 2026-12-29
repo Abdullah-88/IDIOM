@@ -1,0 +1,31 @@
+module AggregatePayload contains
+    blueprint Parcel defines
+        property name of type string
+        property items of type list of integer
+    choices Result enumerate
+        choice Found taking Parcel
+        choice Many taking list of integer
+        choice Missing
+    routine main of type action implements
+        create mutable data of type list of integer set to list of integer containing 5
+        create mutable p of type Parcel set to build Parcel providing
+            name as "box"
+            items as data
+        create mutable result of type Result set to choice Found taking p
+        append 9 into data
+        match result with
+            when Found as parcel of type Parcel then
+                show name from parcel
+                show length of items from parcel
+            when Many as values of type list of integer then
+                show length of values
+            when Missing then
+                show "missing"
+        set result to choice Many taking data
+        match result with
+            when Found then
+                show "found"
+            when Many as values of type list of integer then
+                show item at index 1 in values
+            when Missing then
+                show "missing"

@@ -1,0 +1,8 @@
+module BackEdge contains
+    blueprint A defines
+        property children of type list of A
+        property other of type B
+    blueprint B defines
+        property children of type list of A
+    routine main of type action implements
+        show "not admitted"

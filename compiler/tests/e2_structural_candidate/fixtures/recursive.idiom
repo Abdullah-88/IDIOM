@@ -1,0 +1,17 @@
+module OptionalRecursiveGeneric contains
+    blueprint Node generic over T defines
+        property value of type T
+        property child of type optional Node of T
+    routine main of type action implements
+        create leaf of type Node of integer set to build Node of integer providing
+            value as 17
+            child as absent of Node of integer
+        create root of type Node of integer set to build Node of integer providing
+            value as 42
+            child as present of Node of integer taking leaf
+        create child of type optional Node of integer set to child from root
+        match child with
+            when present of Node of integer as found of type Node of integer then
+                show value from found
+            when absent of Node of integer then
+                show "absent"

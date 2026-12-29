@@ -1,0 +1,8 @@
+module Powers contains
+    routine main of type action implements
+        create base of type integer set to 2
+        create exponent of type integer set to 3
+        show base to the power of exponent
+        show mathematical(base ^ exponent)
+        show 2 to the power of 3 to the power of 2
+        show mathematical((2 ^ 3) ^ 2)

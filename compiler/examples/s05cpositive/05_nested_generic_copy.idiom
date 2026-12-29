@@ -1,0 +1,13 @@
+module GenericGC contains
+    blueprint Box generic over T defines
+        property value of type T
+    routine main of type action implements
+        create mutable first of type Box of Box of string set to build Box of Box of string providing
+            value as build Box of string providing
+                value as "original"
+        create retained of type Box of Box of string set to first
+        set first to build Box of Box of string providing
+            value as build Box of string providing
+                value as "replaced"
+        show value from value from retained
+        show value from value from first

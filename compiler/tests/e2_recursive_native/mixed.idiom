@@ -1,0 +1,6 @@
+module Mixed contains
+    blueprint Tree defines
+        property child of type Tree
+        property children of type list of Tree
+    routine main of type action implements
+        show "invalid"

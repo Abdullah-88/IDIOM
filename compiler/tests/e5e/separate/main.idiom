@@ -1,0 +1,24 @@
+module Entry contains
+    import Detail from Alpha as A
+    import Failure from Alpha as A
+    import fail from Alpha as A
+    import Detail from Beta as B
+    import Failure from Beta as B
+    import fail from Beta as B
+    routine main of type action implements
+        attempt
+            perform fail from A taking 42
+        recover taking err of type Failure from B then
+            show "wrong"
+        recover taking err of type Failure from A then
+            create info of type Detail from A set to message from err
+            show code from info
+            create words of type list of string set to texts from info
+            show item at index 0 in words
+            show item at index 1 in words
+        attempt
+            perform fail from B taking 7
+        recover taking err of type Failure from B then
+            create info of type Detail from B set to message from err
+            show enabled from info
+            show label from info

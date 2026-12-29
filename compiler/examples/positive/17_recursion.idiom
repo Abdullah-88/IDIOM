@@ -1,0 +1,11 @@
+module Recursive contains
+    routine factorial of type calculation taking n of type integer giving back integer implements
+        if n at most 1 then
+            give back 1
+        create smaller of type integer set to n minus 1
+        create partial of type integer set to factorial taking smaller
+        create result of type integer set to n times partial
+        give back result
+    routine main of type action implements
+        create result of type integer set to factorial taking 5
+        show result

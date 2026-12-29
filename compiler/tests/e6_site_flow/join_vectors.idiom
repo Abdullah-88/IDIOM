@@ -1,0 +1,14 @@
+module JoinVectors contains
+    routine probe of type action taking flag of type boolean implements
+        resources
+            create join_file of type FileResource set to read resource open at "/dev/zero"
+            create join_buffer of type BufferResource set to read resource allocate at 64
+            if flag then
+                show read resource close at join_file
+            otherwise
+                show read resource close at join_buffer
+            show "joined"
+    routine main of type action implements
+        perform probe taking true
+        perform probe taking false
+        show "join vectors passed"

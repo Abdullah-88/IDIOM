@@ -1,0 +1,5 @@
+module Invalid contains
+    routine main of type action implements
+        create original of type string set to "x"
+        create next_value of type string set to move original
+        show interpolate "{original}"

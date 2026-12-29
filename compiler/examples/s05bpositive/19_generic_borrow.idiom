@@ -1,0 +1,8 @@
+module BorrowTests contains
+    routine identity of type calculation generic over T taking value of type T giving back T implements
+        borrow value within
+            give back value
+    routine main of type action implements
+        create text of type string set to "generic"
+        create result of type string set to identity of type string taking text
+        show result

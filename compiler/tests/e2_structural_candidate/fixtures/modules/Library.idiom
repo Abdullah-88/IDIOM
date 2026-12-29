@@ -1,0 +1,4 @@
+module Library contains
+    export wrap
+    routine wrap of type calculation generic over T taking value of type T giving back optional T implements
+        give back present of T taking value

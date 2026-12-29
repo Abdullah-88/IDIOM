@@ -1,0 +1,15 @@
+module Probe contains
+    choices Packet enumerate
+        choice Wrapped taking integer
+        choice Missing
+    routine makePacket of type calculation taking n of type integer giving back Packet implements
+        give back choice Wrapped from Packet taking n
+    routine readPacket of type calculation taking n of type integer giving back integer implements
+        create packet of type Packet set to makePacket taking n
+        match packet with
+            when Wrapped from Packet as val of type integer then
+                give back val
+            when Missing from Packet then
+                give back 0
+    routine main of type action implements
+        show interpolate "{readPacket taking 42}"

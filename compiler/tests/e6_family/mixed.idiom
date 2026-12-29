@@ -1,0 +1,9 @@
+module MixedFamilies contains
+    resource family Reader
+    routine main of type action implements
+        resources
+            create ordinary_file of type FileResource set to read resource open at "/dev/zero"
+            create family_file of type resource Reader set to read resource open Reader at "/dev/null"
+            show read resource byte at ordinary_file
+            show read resource byte at family_file
+        show "mixed families passed"

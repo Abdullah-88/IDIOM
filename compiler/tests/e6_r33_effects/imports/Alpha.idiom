@@ -1,0 +1,6 @@
+module Alpha contains
+    export render
+    routine render of type calculation taking val of type string giving back string implements
+        create mutable localText of type string set to val
+        create result of type string set to move localText
+        give back result

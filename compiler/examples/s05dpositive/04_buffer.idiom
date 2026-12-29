@@ -1,0 +1,6 @@
+module Numeric contains
+    routine main of type action implements
+        create mutable output of type text buffer set to empty text buffer
+        append text "n=" into output
+        append text text of integer 123 into output
+        show contents of output

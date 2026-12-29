@@ -1,0 +1,11 @@
+module LoopGraph contains
+    routine main of type action implements
+        create mutable n of type integer set to 0
+        while n less than 5 loop
+            set n to n plus 1
+            if n is 2 then
+                continue
+            if n is 4 then
+                break
+            show n
+        show n

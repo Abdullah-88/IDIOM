@@ -1,0 +1,27 @@
+module TimeTest contains
+    import parseInteger from StdNumbers
+    import IntegerParse from StdNumbers
+    import parseRfc3339Seconds from StdSystem
+    import formatRfc3339Seconds from StdSystem
+    routine main of type action implements
+        create sourceText of type string set to argument at index 0
+        create offsetText of type string set to argument at index 1
+        create parsed of type optional integer set to parseRfc3339Seconds taking sourceText
+        match parsed with
+            when absent of integer then
+                show "absent"
+            when present of integer as epoch of type integer then
+                show epoch
+                create off of type IntegerParse set to parseInteger taking offsetText
+                match off with
+                    when ParsedInteger as offsetMinutes of type integer then
+                        create formatted of type optional string set to formatRfc3339Seconds taking epoch and offsetMinutes
+                        match formatted with
+                            when absent of string then
+                                show "absent"
+                            when present of string as formattedText of type string then
+                                show formattedText
+                    when InvalidInteger then
+                        show "bad offset"
+                    when IntegerOutOfRange then
+                        show "bad offset"

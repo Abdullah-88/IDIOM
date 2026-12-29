@@ -1,0 +1,41 @@
+module StdNumbers contains
+    export IntegerParse
+    export parseInteger
+    choices IntegerParse enumerate
+        choice ParsedInteger taking integer
+        choice InvalidInteger
+        choice IntegerOutOfRange
+    routine parseInteger of type calculation taking inputText of type string giving back IntegerParse implements
+        create size of type integer set to length of inputText
+        if size is 0 then
+            give back choice InvalidInteger
+        create mutable i of type integer set to 0
+        create mutable signedNegative of type boolean set to false
+        create headByte of type integer set to byte at index 0 in inputText
+        if headByte is 45 or headByte is 43 then
+            set signedNegative to headByte is 45
+            set i to 1
+        if i is size then
+            give back choice InvalidInteger
+        -- Accumulate negatively so INT64_MIN never has to be negated.
+        create mutable limitValue of type integer set to negative 9223372036854775807
+        if signedNegative then
+            set limitValue to negative 9223372036854775808
+        create cutoff of type integer set to limitValue divided by 10
+        create mutable accumulator of type integer set to 0
+        while i less than size loop
+            create codePoint of type integer set to byte at index i in inputText
+            if codePoint less than 48 or codePoint greater than 57 then
+                give back choice InvalidInteger
+            create digitValue of type integer set to codePoint minus 48
+            if accumulator less than cutoff then
+                give back choice IntegerOutOfRange
+            set accumulator to accumulator times 10
+            if accumulator less than limitValue plus digitValue then
+                give back choice IntegerOutOfRange
+            set accumulator to accumulator minus digitValue
+            set i to i plus 1
+        if signedNegative then
+            give back choice ParsedInteger taking accumulator
+        create resultValue of type integer set to 0 minus accumulator
+        give back choice ParsedInteger taking resultValue

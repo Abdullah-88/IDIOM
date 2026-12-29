@@ -1,0 +1,15 @@
+module LoopCells contains
+    issue Fault carries
+        property message of type integer
+    routine main of type action implements
+        create mutable i of type integer set to 0
+        while i less than 300 loop
+            create mutable value of type string set to "before"
+            attempt
+                set value to interpolate "after {i}"
+                raise Fault taking i
+            recover taking err of type Fault then
+                verify message from err is i
+                verify value is interpolate "after {i}"
+            set i to i plus 1
+        show "loop cells"

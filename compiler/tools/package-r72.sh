@@ -1,0 +1,32 @@
+#!/bin/bash
+# Package the R72 tools and verify the compiler core pin.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+test "$#" = 3 || { echo "usage: $0 GCC_COMPILER CLANG_COMPILER OUTPUT";exit 2; }
+out=$(realpath -m "$3")
+test ! -e "$out"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+dir="$tmp/IDIOM_R72_TOOLS"
+mkdir -p "$dir/bin" "$dir/share/idiom"
+cp "$1" "$dir/bin/idiom"
+cp "$2" "$dir/bin/idiom-clang"
+cp -R bootstrap/user_runtime "$dir/share/idiom/runtime"
+cp -R stdlib "$dir/share/idiom/stdlib"
+cp tools/r72.py "$dir/share/idiom/"
+cp README_R72.md "$dir/"
+cp IDIOM_Syntax_R70.html README_R71.md IDIOM_R71_INTERNAL_114.csv "$dir/"
+cp -R . "$dir/source"
+tools/assemble-native-source.sh --check
+sha256sum -c tests/r72/profile.sha256
+for exe in "$dir/bin/idiom" "$dir/bin/idiom-clang";do
+    "$exe" version --verbose | grep -F "$(sha256sum idiom/compiler.idiom | cut -d' ' -f1)"
+    "$exe" doctor
+done
+find "$dir" -type d -name __pycache__ -prune -exec rm -rf {} +
+find "$dir" -type d -exec chmod 755 {} +
+find "$dir" -type f -perm /111 -exec chmod 755 {} +
+find "$dir" -type f ! -perm /111 -exec chmod 644 {} +
+(cd "$dir" && find . -type f ! -path ./SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >SHA256SUMS)
+tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -C "$tmp" -cf - IDIOM_R72_TOOLS | gzip -n >"$tmp/bundle"
+( set -C; cat "$tmp/bundle" >"$out" )

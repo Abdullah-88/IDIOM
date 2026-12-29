@@ -1,0 +1,9 @@
+module ReadWrite contains
+    routine calculate of type action taking outgoing of type channel of integer implements
+        send number of arguments into outgoing
+    routine main of type action implements
+        graph
+            start calculate as alpha under shared lock indexData under lock entries
+            start calculate as beta under shared lock indexData under lock totals
+            start calculate as gamma under shared lock entries and totals
+            start calculate as delta under lock indexData

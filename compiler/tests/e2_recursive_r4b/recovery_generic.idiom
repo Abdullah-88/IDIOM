@@ -1,0 +1,36 @@
+module RecoveryFamily contains
+    blueprint A defines
+        property value of type integer
+        property branches of type list of B
+    blueprint B defines
+        property payload of type A
+    issue Failure carries
+        property message of type A
+    routine identity of type calculation generic over T taking value of type T giving back T implements
+        give back value
+    routine fail of type action taking unused of type integer implements
+        create leaf of type A set to build A providing
+            value as 11
+            branches as empty list of B
+        create branch of type B set to build B providing
+            payload as leaf
+        create root of type A set to build A providing
+            value as 22
+            branches as list of B containing branch
+        raise Failure taking root
+    routine main of type action implements
+        attempt
+            attempt
+                perform fail taking 0
+            recover taking caught of type Failure then
+                propagate Failure taking caught
+        recover taking err of type Failure then
+            create mutable root of type A set to message from err
+            create snapshot of type A set to identity of type A taking root
+            exclusive root guarding
+                set value from root to 33
+            create moved of type A set to move root
+            create branch of type B set to item at index 0 in branches from moved
+            show value from snapshot
+            show value from moved
+            show value from payload from branch

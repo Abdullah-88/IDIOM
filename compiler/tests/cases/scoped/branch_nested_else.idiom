@@ -1,0 +1,22 @@
+module ScopedAttachment contains
+    blueprint Leaf defines
+        property value of type integer
+    blueprint Holder defines
+        property leaf of type Leaf
+    routine main of type action implements
+        create mutable source of type Leaf set to build Leaf providing
+            value as 7
+        create mutable dest of type Holder set to build Holder providing
+            leaf as build Leaf providing
+                value as 9
+        if false then
+            create xs of type list of Leaf set to list of Leaf containing move source
+            create observed of type Leaf set to item at index 0 in xs
+            show value from observed
+            set source to build Leaf providing
+                value as 11
+        otherwise
+            create xs of type list of Leaf set to list of Leaf containing source
+            create observed of type Leaf set to item at index 0 in xs
+            show value from observed
+        show value from source

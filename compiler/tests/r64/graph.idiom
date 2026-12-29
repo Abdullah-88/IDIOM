@@ -1,0 +1,10 @@
+module Jobs contains
+    routine produce of type action taking outgoing of type channel of integer implements
+        send 42 into outgoing
+    routine finishWork of type action taking outgoing of type channel of integer implements
+        send number of arguments into outgoing
+    routine main of type action implements
+        graph
+            start produce as first
+            start produce as second after first when number of arguments at least 1
+            start finishWork as lastJob after first and second when number of arguments at least 1

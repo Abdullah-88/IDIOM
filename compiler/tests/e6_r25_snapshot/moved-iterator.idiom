@@ -1,0 +1,8 @@
+module FreshIterator contains
+    routine main of type action implements
+        create mutable values of type list of string set to list of string containing "first"
+        append "second" into values
+        for every valueText of type string in values loop
+            create copyText of type string set to move valueText
+            show copyText
+        show length of values

@@ -1,0 +1,39 @@
+module FieldReset contains
+    blueprint Leaf defines
+        property value of type integer
+    blueprint Pair defines
+        property left of type Leaf
+        property right of type Leaf
+        property leftmost of type Leaf
+    issue Fault carries
+        property message of type integer
+    routine consume of type action taking payload of type Pair implements
+        verify value from left from payload is 1
+    routine main of type action implements
+        create mutable pair of type Pair set to build Pair providing
+            left as build Leaf providing
+                value as 1
+            right as build Leaf providing
+                value as 2
+            leftmost as build Leaf providing
+                value as 3
+        perform consume taking move pair
+        set pair to build Pair providing
+            left as build Leaf providing
+                value as 4
+            right as build Leaf providing
+                value as 5
+            leftmost as build Leaf providing
+                value as 6
+        attempt
+            set left from pair to build Leaf providing
+                value as 7
+            raise Fault taking 8
+        recover taking err of type Fault then
+            verify message from err is 8
+            verify value from left from pair is 7
+            verify value from right from pair is 5
+            verify value from leftmost from pair is 6
+        borrow pair within
+            verify value from left from pair is 7
+        show "field reset"

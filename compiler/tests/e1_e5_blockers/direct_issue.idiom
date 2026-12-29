@@ -1,0 +1,24 @@
+module DirectIssue contains
+    issue Fault carries
+        property code of type integer
+        property reason of type string
+        property retry of type boolean
+        property notes of type list of string
+    routine fail of type action taking n of type integer implements
+        create info of type Fault set to build Fault providing
+            code as n
+            reason as "direct"
+            retry as true
+            notes as list of string containing "note"
+        raise Fault taking info
+    routine main of type action implements
+        attempt
+            attempt
+                perform fail taking 41
+            recover taking caught of type Fault then
+                show code from caught
+                propagate Fault taking caught
+        recover taking err of type Fault then
+            show reason from err
+            show retry from err
+            show item at index 0 in notes from err

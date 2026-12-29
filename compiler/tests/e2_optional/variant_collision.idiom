@@ -1,0 +1,6 @@
+module VariantCollision contains
+    choices Other enumerate
+        choice PresentType_4_list_2_of_7_integer
+    routine main of type action implements
+        create opt of type optional list of integer set to absent
+        show "invalid"

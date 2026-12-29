@@ -1,0 +1,28 @@
+module ResourceEffects contains
+    routine file_leaf of type calculation taking n of type integer giving back integer implements
+        attempt
+            create file_owner of type FileResource set to read resource open at "/dev/zero"
+            create b of type integer set to read resource byte at file_owner
+            give back b plus n
+        recover taking file_error of type FileResourceFailure then
+            give back negative 1
+    routine buffer_leaf of type calculation taking n of type integer giving back integer implements
+        attempt
+            create buffer_owner of type BufferResource set to read resource allocate at 64
+            create moved_buffer of type BufferResource set to read resource move at buffer_owner
+            create b of type integer set to read resource byte at moved_buffer
+            show read resource close at moved_buffer
+            give back b plus n
+        recover taking buffer_error of type FileResourceFailure then
+            give back negative 1
+    routine relay of type calculation taking n of type integer giving back integer implements
+        give back file_leaf taking n plus buffer_leaf taking n
+    routine repeat_call of type calculation taking n of type integer giving back integer implements
+        if n is 0 then
+            give back relay taking 7
+        give back repeat_call taking n minus 1
+    routine unrelated of type calculation taking n of type integer giving back integer implements
+        give back n
+    routine main of type action implements
+        show repeat_call taking 3
+        show unrelated taking 9

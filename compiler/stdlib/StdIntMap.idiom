@@ -1,0 +1,77 @@
+module StdIntMap contains
+    export keysOfMapInt
+    export valuesOfMapInt
+    export differenceByKeyInt
+    export unionByKeyInt
+    export commonByKeyInt
+    export includesKeyInt
+    export IntEntry
+    export putValueInt
+    export lookupValueInt
+    export withoutKeyInt
+    blueprint IntEntry generic over T defines
+        property entryKey of type integer
+        property payloadValue of type T
+    routine putValueInt of type calculation generic over T taking entries of type list of IntEntry of T and wanted of type integer and replacement of type T giving back list of IntEntry of T implements
+        create entryValue of type IntEntry of T set to build IntEntry of T providing
+            entryKey as wanted
+            payloadValue as replacement
+        create mutable result of type list of IntEntry of T set to empty list of IntEntry of T
+        create mutable found of type boolean set to false
+        for every entry of type IntEntry of T in entries loop
+            if entryKey from entry is wanted then
+                if not found then
+                    append entryValue into result
+                set found to true
+            otherwise
+                append entry into result
+        if not found then
+            append entryValue into result
+        give back result
+    routine lookupValueInt of type calculation generic over T taking entries of type list of IntEntry of T and wanted of type integer giving back optional T implements
+        for every entry of type IntEntry of T in entries loop
+            if entryKey from entry is wanted then
+                give back present of T taking payloadValue from entry
+        give back absent of T
+    routine withoutKeyInt of type calculation generic over T taking entries of type list of IntEntry of T and unwanted of type integer giving back list of IntEntry of T implements
+        create mutable result of type list of IntEntry of T set to empty list of IntEntry of T
+        for every entry of type IntEntry of T in entries loop
+            if entryKey from entry is not unwanted then
+                append entry into result
+        give back result
+    routine includesKeyInt of type calculation generic over T taking entries of type list of IntEntry of T and wanted of type integer giving back boolean implements
+        for every entry of type IntEntry of T in entries loop
+            if entryKey from entry is wanted then
+                give back true
+        give back false
+    routine unionByKeyInt of type calculation generic over T taking lhs of type list of IntEntry of T and rhs of type list of IntEntry of T giving back list of IntEntry of T implements
+        create mutable result of type list of IntEntry of T set to lhs
+        for every entry of type IntEntry of T in rhs loop
+            create label of type integer set to entryKey from entry
+            if not includesKeyInt of type T taking result and label then
+                append entry into result
+        give back result
+    routine commonByKeyInt of type calculation generic over T taking lhs of type list of IntEntry of T and rhs of type list of IntEntry of T giving back list of IntEntry of T implements
+        create mutable result of type list of IntEntry of T set to empty list of IntEntry of T
+        for every entry of type IntEntry of T in lhs loop
+            create label of type integer set to entryKey from entry
+            if includesKeyInt of type T taking rhs and label then
+                append entry into result
+        give back result
+    routine keysOfMapInt of type calculation generic over T taking entries of type list of IntEntry of T giving back list of integer implements
+        create mutable result of type list of integer set to empty list of integer
+        for every entry of type IntEntry of T in entries loop
+            append entryKey from entry into result
+        give back result
+    routine valuesOfMapInt of type calculation generic over T taking entries of type list of IntEntry of T giving back list of T implements
+        create mutable result of type list of T set to empty list of T
+        for every entry of type IntEntry of T in entries loop
+            append payloadValue from entry into result
+        give back result
+    routine differenceByKeyInt of type calculation generic over T taking lhs of type list of IntEntry of T and rhs of type list of IntEntry of T giving back list of IntEntry of T implements
+        create mutable result of type list of IntEntry of T set to empty list of IntEntry of T
+        for every entry of type IntEntry of T in lhs loop
+            create label of type integer set to entryKey from entry
+            if not includesKeyInt of type T taking rhs and label then
+                append entry into result
+        give back result

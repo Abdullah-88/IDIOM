@@ -1,0 +1,9 @@
+module LoopBreakClose contains
+    routine main of type action implements
+        attempt
+            create file_token of type FileResource set to read resource open at "/dev/zero"
+            while true loop
+                show read resource close at file_token
+                break
+        recover taking err of type FileResourceFailure then
+            verify false

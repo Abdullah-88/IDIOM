@@ -1,0 +1,19 @@
+module NativeTransferMultihop contains
+    resource family Meter payload integer acquire makeMeter dispose dropMeter
+    routine makeMeter of type calculation taking input_number of type integer giving back integer implements
+        show "construct"
+        give back input_number plus 1
+    routine dropMeter of type action taking payload_number of type integer implements
+        show "dispose"
+        show payload_number
+    routine main of type action implements
+        resources
+            create owner_parent of type resource Meter set to read resource open Meter at 7
+            resources
+                create owner_child of type resource Meter set to read resource transfer at owner_parent
+                resources
+                    create owner_grandchild of type resource Meter set to read resource transfer at owner_child
+                    show read resource payload at owner_grandchild
+                show "grandchild done"
+            show "child done"
+        show "done"

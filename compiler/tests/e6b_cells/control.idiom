@@ -1,0 +1,28 @@
+module ControlCells contains
+    issue Fault carries
+        property message of type integer
+    routine returnValue of type calculation taking n of type integer giving back integer implements
+        create mutable value of type integer set to 0
+        attempt
+            set value to n
+            give back value
+        recover taking err of type Fault then
+            give back message from err
+    routine main of type action implements
+        create got of type integer set to returnValue taking 19
+        verify got is 19
+        create mutable n of type integer set to 0
+        while n less than 20 loop
+            attempt
+                set n to n plus 1
+                if n is 20 then
+                    break
+                continue
+            recover taking err of type Fault then
+                verify false
+        verify n is 20
+        attempt
+            raise Fault taking 23
+        recover taking err of type Fault then
+            verify message from err is 23
+        show "control cells"

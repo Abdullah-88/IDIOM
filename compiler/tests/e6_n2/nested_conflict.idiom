@@ -1,0 +1,9 @@
+module NestedConflict contains
+    blueprint Leaf defines
+        property value of type integer
+    routine main of type action implements
+        create mutable leaf of type Leaf set to build Leaf providing
+            value as 1
+        borrow leaf within
+            exclusive leaf guarding
+                set value from leaf to 2

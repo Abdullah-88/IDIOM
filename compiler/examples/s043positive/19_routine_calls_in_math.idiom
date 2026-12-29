@@ -1,0 +1,9 @@
+module Calls contains
+    routine left of type calculation taking marker of type string giving back integer implements
+        show marker
+        give back 1
+    routine right of type calculation taking marker of type string giving back integer implements
+        show marker
+        give back 2
+    routine main of type action implements
+        show mathematical (left taking "L" + right taking "R")

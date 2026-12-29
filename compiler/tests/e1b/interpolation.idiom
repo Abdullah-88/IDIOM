@@ -1,0 +1,12 @@
+module Format contains
+    routine render of type calculation taking name of type string and value of type integer and enabled of type boolean giving back string implements
+        give back interpolate "{{{name}}}: {value} / {enabled}\n✓"
+    routine main of type action implements
+        create result of type string set to render taking "Erbil" and negative 42 and true
+        show result
+        create mutable n of type integer set to 2
+        show interpolate "a{n}{n}b"
+        show interpolate "{{plain}}"
+        show interpolate "quote: \" and slash: \\"
+        create value of type string set to interpolate "x{n}"
+        show value is "x2"

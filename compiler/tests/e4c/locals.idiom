@@ -1,0 +1,21 @@
+module Locals contains
+    issue Fault carries
+        property message of type string
+    routine main of type action implements
+        create x of type string set to "kept"
+        attempt
+            create mutable localValue of type integer set to 1
+            set localValue to 2
+            show localValue
+            create mutable items of type list of integer set to empty list of integer
+            append 7 into items
+            create copyItems of type list of integer set to move items
+            show item at index 0 in copyItems
+            create mutable b of type text buffer set to empty text buffer
+            append text "trash" into b
+            clear text buffer b
+            append text "message" into b
+            raise Fault taking contents of b
+        recover taking err of type Fault then
+            show message from err
+        show x

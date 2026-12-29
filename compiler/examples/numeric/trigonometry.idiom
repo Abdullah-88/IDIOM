@@ -1,0 +1,10 @@
+module Trigonometry contains
+    routine main of type action implements
+        create mutable angles of type list of integer set to list of integer containing 0
+        append 30 into angles
+        append 45 into angles
+        append 90 into angles
+        for every degrees of type integer in angles with index idx of type integer loop
+            create radians of type real set to mathematical(degrees * pi / 180)
+            create height of type real set to mathematical(sin(radians))
+            show interpolate "{idx}: sin({degrees} degrees) = {height}"

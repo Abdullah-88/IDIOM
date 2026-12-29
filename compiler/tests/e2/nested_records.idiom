@@ -1,0 +1,24 @@
+module NestedRecords contains
+    blueprint Item defines
+        property name of type string
+        property count of type integer
+    blueprint Batch defines
+        property rows of type list of list of Item
+    routine main of type action implements
+        create mutable one of type Item set to build Item providing
+            name as "pear"
+            count as 4
+        create mutable row of type list of Item set to list of Item containing one
+        create mutable rows of type list of list of Item set to list of list of Item containing row
+        create snap of type Batch set to build Batch providing
+            rows as rows
+        set count from one to 9
+        set item at index 0 in row to one
+        set item at index 0 in rows to row
+        create oldrow of type list of Item set to item at index 0 in rows from snap
+        create old of type Item set to item at index 0 in oldrow
+        show count from old
+        create newrow of type list of Item set to item at index 0 in rows
+        create newitem of type Item set to item at index 0 in newrow
+        show count from newitem
+        show name from newitem

@@ -1,0 +1,26 @@
+module PartialRestore contains
+    blueprint Leaf defines
+        property value of type integer
+    blueprint Pair defines
+        property left of type Leaf
+        property right of type Leaf
+    issue Fault carries
+        property message of type integer
+    routine inspect of type action taking payload of type Pair implements
+        verify value from left from payload is 7
+        verify value from right from payload is 2
+    routine main of type action implements
+        create mutable pair of type Pair set to build Pair providing
+            left as build Leaf providing
+                value as 1
+            right as build Leaf providing
+                value as 2
+        attempt
+            borrow left from pair within
+                raise Fault taking 8
+        recover taking err of type Fault then
+            verify message from err is 8
+            set left from pair to build Leaf providing
+                value as 7
+        perform inspect taking pair
+        show "loan released on recovery"

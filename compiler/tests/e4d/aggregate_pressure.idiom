@@ -1,0 +1,40 @@
+module AggregatePressure contains
+    issue Words carries
+        property message of type list of string
+    issue Other carries
+        property message of type integer
+    routine failDeep of type action taking n of type integer and val of type string implements
+        create mutable buf of type text buffer set to empty text buffer
+        append text val into buf
+        append text "!" into buf
+        create result of type string set to contents of buf
+        if n is 0 then
+            create mutable words of type list of string set to list of string containing result
+            append result into words
+            raise Words taking words
+        if n greater than 0 then
+            perform failDeep taking n minus 1 and result
+    routine main of type action implements
+        create mutable count of type integer set to 0
+        create saved of type list of string set to list of string containing "kept"
+        while count less than 300 loop
+            attempt
+                attempt
+                    perform failDeep taking 3 and "x"
+                recover taking err of type Other then
+                    show "wrong"
+            recover taking err of type Words then
+                create mutable words of type list of string set to message from err
+                verify length of words is 2
+                verify item at index 0 in words is "x!!!!"
+                append "extra" into words
+                verify length of words is 3
+            set count to count plus 1
+        attempt
+            raise Words taking saved
+        recover taking err of type Words then
+            create mutable changed of type list of string set to message from err
+            set item at index 0 in changed to "changed"
+            show item at index 0 in changed
+        show item at index 0 in saved
+        show count

@@ -1,0 +1,21 @@
+module GenericCells contains
+    issue Fault carries
+        property message of type integer
+    routine update of type calculation generic over T taking original of type T and changed of type T giving back T implements
+        create mutable current of type T set to original
+        attempt
+            set current to changed
+            raise Fault taking 1
+        recover taking err of type Fault then
+            verify message from err is 1
+        give back current
+    routine main of type action implements
+        create i of type integer set to update of type integer taking 1 and 42
+        verify i is 42
+        create s of type string set to update of type string taking "old" and "new"
+        verify s is "new"
+        create a of type list of integer set to list of integer containing 1
+        create b of type list of integer set to list of integer containing 2
+        create c of type list of integer set to update of type list of integer taking a and b
+        verify item at index 0 in c is 2
+        show "generic cells"

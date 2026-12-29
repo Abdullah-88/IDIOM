@@ -1,0 +1,8 @@
+module Family contains
+    export A
+    export B
+    blueprint A generic over T defines
+        property value of type T
+        property children of type list of B of T
+    blueprint B generic over U defines
+        property parent of type A of U

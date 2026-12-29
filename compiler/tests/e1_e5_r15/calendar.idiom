@@ -1,0 +1,58 @@
+module CalendarTest contains
+    import UtcCalendar from StdSystem
+    import utcToEpoch from StdSystem
+    import epochToUtc from StdSystem
+    routine printEpoch of type action taking timestamp of type integer implements
+        create result of type optional UtcCalendar set to epochToUtc taking timestamp
+        match result with
+            when present of UtcCalendar as civil of type UtcCalendar then
+                show year from civil
+                show month from civil
+                show day from civil
+                show hour from civil
+                show minute from civil
+                show second from civil
+                create encoded of type optional integer set to utcToEpoch taking civil
+                match encoded with
+                    when present of integer as roundtrip of type integer then
+                        verify roundtrip is timestamp
+                        show roundtrip
+                    when absent of integer then
+                        verify false
+            when absent of UtcCalendar then
+                show "absent"
+    routine rejectDate of type action taking y of type integer and m of type integer and d of type integer and h of type integer and n of type integer and s of type integer implements
+        create civil of type UtcCalendar set to build UtcCalendar providing
+            year as y
+            month as m
+            day as d
+            hour as h
+            minute as n
+            second as s
+        create result of type optional integer set to utcToEpoch taking civil
+        match result with
+            when present of integer as timestamp of type integer then
+                verify false
+            when absent of integer then
+                show "invalid"
+    routine main of type action implements
+        perform printEpoch taking 0
+        perform printEpoch taking negative 1
+        perform printEpoch taking negative 62135596800
+        perform printEpoch taking 253402300799
+        perform printEpoch taking negative 62135596801
+        perform printEpoch taking 253402300800
+        perform printEpoch taking 951782400
+        perform printEpoch taking negative 2203891200
+        perform rejectDate taking 1900 and 2 and 29 and 0 and 0 and 0
+        perform rejectDate taking 2100 and 2 and 29 and 0 and 0 and 0
+        perform rejectDate taking 0 and 1 and 1 and 0 and 0 and 0
+        perform rejectDate taking 10000 and 1 and 1 and 0 and 0 and 0
+        perform rejectDate taking 2024 and 0 and 1 and 0 and 0 and 0
+        perform rejectDate taking 2024 and 13 and 1 and 0 and 0 and 0
+        perform rejectDate taking 2024 and 4 and 31 and 0 and 0 and 0
+        perform rejectDate taking 2024 and 1 and 0 and 0 and 0 and 0
+        perform rejectDate taking 2024 and 1 and 1 and 24 and 0 and 0
+        perform rejectDate taking 2024 and 1 and 1 and 0 and 60 and 0
+        perform rejectDate taking 2024 and 1 and 1 and 0 and 0 and 60
+        perform rejectDate taking 2024 and 1 and 1 and negative 1 and 0 and 0

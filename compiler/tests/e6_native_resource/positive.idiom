@@ -1,0 +1,14 @@
+module NativeFileResources contains
+    routine main of type action implements
+        attempt
+            create first_file of type FileResource set to read resource open at "/dev/zero"
+            create first_byte of type integer set to read resource byte at first_file
+            verify first_byte is 0
+            create second_file of type FileResource set to read resource move at first_file
+            create second_byte of type integer set to read resource byte at second_file
+            verify second_byte is 0
+            create close_status of type integer set to read resource close at second_file
+            verify close_status is 0
+        recover taking err of type FileResourceFailure then
+            verify false
+        show "native resources passed"

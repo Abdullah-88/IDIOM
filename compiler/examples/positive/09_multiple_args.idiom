@@ -1,0 +1,7 @@
+module Functions contains
+    routine add of type calculation taking left of type integer and right of type integer giving back integer implements
+        create sum of type integer set to left plus right
+        give back sum
+    routine main of type action implements
+        create result of type integer set to add taking 4 and 6
+        show result

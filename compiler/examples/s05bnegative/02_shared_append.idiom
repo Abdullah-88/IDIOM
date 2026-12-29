@@ -1,0 +1,5 @@
+module BorrowTests contains
+    routine main of type action implements
+        create mutable xs of type list of integer set to empty list of integer
+        borrow xs within
+            append 1 into xs

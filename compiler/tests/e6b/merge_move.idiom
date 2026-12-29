@@ -1,0 +1,10 @@
+module MergeMove contains
+    routine main of type action implements
+        create mutable source of type string set to "original"
+        if number of arguments is 0 then
+            create taken of type string set to move source
+            show taken
+        otherwise
+            show "skipped"
+        set source to "restored"
+        show source

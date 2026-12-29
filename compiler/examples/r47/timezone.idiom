@@ -1,0 +1,17 @@
+module ZoneExample contains
+    import ZoneTransition from StdTimeZones
+    import ZoneRules from StdTimeZones
+    import zoneOffsetAt from StdTimeZones
+    routine main of type action implements
+        create t of type ZoneTransition set to build ZoneTransition providing
+            transitionEpoch as 100
+            newOffsetMinutes as 60
+        create rules of type ZoneRules set to build ZoneRules providing
+            initialOffsetMinutes as 0
+            transitions as list of ZoneTransition containing t
+        create result of type optional integer set to zoneOffsetAt taking rules and 100
+        match result with
+            when present of integer as value of type integer then
+                show value
+            when absent of integer then
+                verify false

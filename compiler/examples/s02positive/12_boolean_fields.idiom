@@ -1,0 +1,10 @@
+module Flags contains
+    blueprint Flag defines
+        property name of type string
+        property active of type boolean
+    routine main of type action implements
+        create flag of type Flag set to build Flag providing
+            name as "connected"
+            active as true
+        show name from flag
+        show active from flag

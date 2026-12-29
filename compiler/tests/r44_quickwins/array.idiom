@@ -1,0 +1,21 @@
+module ArrayTest contains
+    import jsonArrayFromRaw from StdJson
+    routine main of type action implements
+        create a of type string set to argument at index 0
+        create b of type string set to argument at index 1
+        create c of type string set to argument at index 2
+        create mutable values of type list of string set to list of string containing a
+        append b into values
+        append c into values
+        create result of type optional string set to jsonArrayFromRaw taking values
+        match result with
+            when present of string as textValue of type string then
+                show textValue
+            when absent of string then
+                show "absent"
+        create emptyResult of type optional string set to jsonArrayFromRaw taking empty list of string
+        match emptyResult with
+            when present of string as emptyText of type string then
+                show emptyText
+            when absent of string then
+                show "absent"

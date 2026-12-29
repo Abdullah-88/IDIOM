@@ -1,0 +1,12 @@
+module Isolated contains
+    suite Alpha groups
+        test First checks
+            show "first"
+        test Failure checks
+            verify false
+        test Third checks
+            show "third"
+    suite Beta groups
+        test Third checks
+            verify number of arguments is 0
+            show "beta"

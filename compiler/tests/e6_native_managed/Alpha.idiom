@@ -1,0 +1,13 @@
+module Alpha contains
+    export Tracked
+    export Detail
+    blueprint Detail defines
+        property code of type integer
+        property words of type list of string
+    resource family Tracked payload Detail acquire makeDetail dispose dropDetail
+    routine makeDetail of type calculation taking input_number of type integer giving back Detail implements
+        give back build Detail providing
+            code as input_number
+            words as list of string containing "alpha"
+    routine dropDetail of type action taking payload_record of type Detail implements
+        show item at index 0 in words from payload_record

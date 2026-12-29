@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "file": "examples/s05dpositive/01_zero.idiom",
+      "stdout": "0\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05dpositive/02_negative.idiom",
+      "stdout": "-42\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05dpositive/03_extrema.idiom",
+      "stdout": "9223372036854775807\n-9223372036854775808\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05dpositive/04_buffer.idiom",
+      "stdout": "n=123\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05dpositive/05_mathematical.idiom",
+      "stdout": "2\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05dpositive/06_loop.idiom",
+      "stdout": "0\n1\n2\n3\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05dpositive/07_calculation.idiom",
+      "stdout": "16\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05dpositive/08_record.idiom",
+      "stdout": "77\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05dpositive/09_shadow.idiom",
+      "stdout": "20\n10\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05dpositive/10_utf8.idiom",
+      "stdout": "count:42α\n",
+      "exit_code": 0
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+module Invalid contains
+    routine main of type action implements
+        if true then
+            break

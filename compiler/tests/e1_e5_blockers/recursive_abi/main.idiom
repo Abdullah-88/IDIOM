@@ -1,0 +1,22 @@
+module Application contains
+    import Tree from Trees
+    import leaf from Trees
+    import branch from Trees
+    import sumTree from Trees
+    routine main of type action implements
+        create mutable root of type Tree set to leaf taking 1
+        create mutable i of type integer set to 2
+        while i at most 12 loop
+            create next of type Tree set to branch taking i and root
+            set root to move next
+            set i to i plus 1
+        create snapshot of type Tree set to root
+        show sumTree taking root
+        create mutable children of type list of Tree set to children from root
+        create mutable child of type Tree set to item at index 0 in children
+        set value from child to 100
+        set item at index 0 in children to child
+        set children from root to children
+        show sumTree taking root
+        show sumTree taking snapshot
+        show label from item at index 0 in children

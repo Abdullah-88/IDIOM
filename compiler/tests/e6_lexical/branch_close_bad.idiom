@@ -1,0 +1,9 @@
+module ConditionalClose contains
+    routine probe of type action taking flag of type boolean implements
+        resources
+            create local_file of type FileResource set to read resource open at "/dev/zero"
+            if flag then
+                show read resource close at local_file
+            show read resource byte at local_file
+    routine main of type action implements
+        perform probe taking false

@@ -1,0 +1,4 @@
+module BufferOptional contains
+    routine main of type action implements
+        create opt of type optional text buffer set to absent
+        show "invalid"

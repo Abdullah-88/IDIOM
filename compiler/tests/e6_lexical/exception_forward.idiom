@@ -1,0 +1,15 @@
+module ForwardedFailure contains
+    routine main of type action implements
+        create mutable counter of type integer set to 0
+        while counter less than 200 loop
+            attempt
+                resources
+                    create outer_file of type FileResource set to read resource open at "/dev/zero"
+                    resources
+                        create inner_file of type FileResource set to read resource open at "/dev/zero"
+                        create bad_file of type FileResource set to read resource open at "/dev/null/nonexistent"
+                    verify false
+                verify false
+            recover taking err of type FileResourceFailure then
+                set counter to counter plus 1
+        show "forwarded cleanup passed"

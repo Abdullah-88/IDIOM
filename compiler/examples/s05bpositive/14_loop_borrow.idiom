@@ -1,0 +1,7 @@
+module BorrowTests contains
+    routine main of type action implements
+        create mutable count of type integer set to 0
+        while count less than 2 loop
+            borrow count within
+                show count
+            set count to count plus 1

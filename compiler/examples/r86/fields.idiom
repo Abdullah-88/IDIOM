@@ -1,0 +1,20 @@
+module Fields contains
+    blueprint Packet defines
+        property labels of type list of string
+        property bits of type list of boolean
+    routine produce of type action taking outgoing of type channel of Packet implements
+        create mutable names of type list of string set to empty list of string
+        append argument at index 0 into names
+        append "two" into names
+        create mutable flags of type list of boolean set to empty list of boolean
+        append true into flags
+        append false into flags
+        create packet of type Packet set to build Packet providing
+            labels as names
+            bits as flags
+        send packet into outgoing
+    routine main of type action implements
+        graph of Packet
+            start produce as writer
+        recover taking failure of type TaskFailure then
+            show failure

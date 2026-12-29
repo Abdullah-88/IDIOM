@@ -1,0 +1,10 @@
+module App contains
+    import numbers from Lists
+    import labels from Lists
+    import printLength from Lists
+    routine main of type action implements
+        create values of type list of integer set to numbers taking 42
+        create words of type list of string set to labels taking "managed"
+        show item at index 0 in values
+        show item at index 0 in words
+        perform printLength taking values

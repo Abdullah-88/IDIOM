@@ -1,0 +1,50 @@
+module SymbolTable contains
+    blueprint Binding defines
+        property name of type string
+        property category of type string
+        property scope_depth of type integer
+
+    routine resolve of type calculation taking entries of type list of Binding and sought of type string and depth of type integer giving back integer implements
+        create mutable found of type integer set to negative 1
+        create mutable best_depth of type integer set to negative 1
+        create mutable current of type integer set to 0
+        while current less than length of entries loop
+            create entry of type Binding set to item at index current in entries
+            if name from entry is sought and scope_depth from entry at most depth then
+                if scope_depth from entry at least best_depth then
+                    set found to current
+                    set best_depth to scope_depth from entry
+            set current to current plus 1
+        give back found
+
+    routine duplicate_in_scope of type calculation taking entries of type list of Binding and sought of type string and depth of type integer giving back boolean implements
+        create mutable duplicate of type boolean set to false
+        for every entry of type Binding in entries loop
+            if name from entry is sought and scope_depth from entry is depth then
+                set duplicate to true
+        give back duplicate
+
+    routine main of type action implements
+        create mutable entries of type list of Binding set to empty list of Binding
+        create base of type Binding set to build Binding providing
+            name as "counter"
+            category as "integer"
+            scope_depth as 0
+        append base into entries
+        create nested of type Binding set to build Binding providing
+            name as "counter"
+            category as "string"
+            scope_depth as 1
+        append nested into entries
+        show resolve taking entries and "counter" and 0
+        show resolve taking entries and "counter" and 1
+        show duplicate_in_scope taking entries and "counter" and 1
+        show duplicate_in_scope taking entries and "counter" and 2
+        show resolve taking entries and "missing" and 1
+        create late_global of type Binding set to build Binding providing
+            name as "counter"
+            category as "boolean"
+            scope_depth as 0
+        append late_global into entries
+        show resolve taking entries and "counter" and 1
+        show duplicate_in_scope taking entries and "counter" and 0

@@ -1,0 +1,10 @@
+module SymbolicOptional contains
+    routine wrap of type calculation generic over T taking x of type T giving back optional T implements
+        give back present of T taking x
+    routine main of type action implements
+        create result of type optional integer set to wrap of type integer taking 41
+        match result with
+            when present of integer as value of type integer then
+                show value
+            when absent of integer then
+                show "absent"

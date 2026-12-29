@@ -1,0 +1,660 @@
+module StdJson contains
+    export jsonQuote
+    export jsonInteger
+    export jsonBoolean
+    export jsonStrings
+    export jsonIntegers
+    export jsonBooleans
+    export JsonValidation
+    export jsonValidate
+    export JsonNode
+    export JsonDocument
+    export jsonParse
+    export jsonDecodeScalars
+    export jsonEncodeScalars
+    export jsonScalarsEqual
+    export jsonCompact
+    export jsonArrayFromRaw
+    export jsonObjectFromRaw
+    export jsonAsInteger
+    export jsonAsBoolean
+    export jsonObjectFromStrings
+    blueprint JsonNode defines
+        property nodeKind of type string
+        property startByte of type integer
+        property finishByte of type integer
+        property parentIndex of type integer
+    choices JsonDocument enumerate
+        choice JsonParsed taking list of JsonNode
+        choice JsonMalformed
+        choice JsonDocumentLimit
+    choices JsonValidation enumerate
+        choice JsonValid
+        choice JsonInvalid
+        choice JsonLimit
+    routine jsonQuote of type calculation taking inputText of type string giving back string implements
+        create mutable outputText of type text buffer set to empty text buffer
+        append text "\"" into outputText
+        create mutable firstByte of type integer set to 0
+        create mutable i of type integer set to 0
+        create hexDigits of type string set to "0123456789abcdef"
+        while i less than length of inputText loop
+            create currentByte of type integer set to byte at index i in inputText
+            if currentByte is 34 or currentByte is 92 or currentByte less than 32 then
+                if i greater than firstByte then
+                    create segmentSize of type integer set to i minus firstByte
+                    create segmentText of type string set to slice of inputText from index mathematical (firstByte) taking segmentSize
+                    append text segmentText into outputText
+                if currentByte is 34 or currentByte is 92 then
+                    append text "\\" into outputText
+                    create escapedByte of type string set to text of byte currentByte
+                    append text escapedByte into outputText
+                otherwise
+                    append text "\\u00" into outputText
+                    create highDigit of type integer set to currentByte divided by 16
+                    create lowDigit of type integer set to currentByte minus highDigit times 16
+                    create highText of type string set to slice of hexDigits from index mathematical (highDigit) taking 1
+                    append text highText into outputText
+                    create lowText of type string set to slice of hexDigits from index mathematical (lowDigit) taking 1
+                    append text lowText into outputText
+                set firstByte to i plus 1
+            set i to i plus 1
+        if firstByte less than length of inputText then
+            create tailSize of type integer set to length of inputText minus firstByte
+            create tailText of type string set to slice of inputText from index mathematical (firstByte) taking tailSize
+            append text tailText into outputText
+        append text "\"" into outputText
+        give back contents of outputText
+    routine jsonInteger of type calculation taking number of type integer giving back string implements
+        give back text of integer number
+    routine jsonBoolean of type calculation taking flag of type boolean giving back string implements
+        if flag then
+            give back "true"
+        give back "false"
+    routine jsonStrings of type calculation taking values of type list of string giving back string implements
+        create mutable outputText of type text buffer set to empty text buffer
+        append text "[" into outputText
+        create mutable firstValue of type boolean set to true
+        for every element of type string in values loop
+            if not firstValue then
+                append text "," into outputText
+            create elementText of type string set to jsonQuote taking element
+            append text elementText into outputText
+            set firstValue to false
+        append text "]" into outputText
+        give back contents of outputText
+    -- A bounded RFC 8259 grammar recognizer. Positions are byte offsets.
+    -- -1 = malformed input, -2 = nesting limit exceeded.
+    routine jsonByte of type calculation taking sourceText of type string and position of type integer giving back integer implements
+        if position less than 0 or position at least length of sourceText then
+            give back negative 1
+        give back byte at index position in sourceText
+    routine jsonSkipSpace of type calculation taking sourceText of type string and position of type integer giving back integer implements
+        create mutable cursor of type integer set to position
+        while cursor less than length of sourceText loop
+            create code of type integer set to byte at index cursor in sourceText
+            if code is not 32 and code is not 9 and code is not 10 and code is not 13 then
+                give back cursor
+            set cursor to cursor plus 1
+        give back cursor
+    routine jsonDigit of type calculation taking code of type integer giving back boolean implements
+        give back code at least 48 and code at most 57
+    routine jsonHex of type calculation taking code of type integer giving back boolean implements
+        if code at least 48 and code at most 57 then
+            give back true
+        if code at least 65 and code at most 70 then
+            give back true
+        give back code at least 97 and code at most 102
+    routine jsonScanString of type calculation taking sourceText of type string and position of type integer giving back integer implements
+        create opening of type integer set to jsonByte taking sourceText and position
+        if opening is not 34 then
+            give back negative 1
+        create mutable cursor of type integer set to position plus 1
+        while cursor less than length of sourceText loop
+            create code of type integer set to byte at index cursor in sourceText
+            if code is 34 then
+                give back cursor plus 1
+            if code less than 32 then
+                give back negative 1
+            if code is 92 then
+                set cursor to cursor plus 1
+                create escapeCode of type integer set to jsonByte taking sourceText and cursor
+                if escapeCode is 117 then
+                    create mutable count of type integer set to 0
+                    while count less than 4 loop
+                        set cursor to cursor plus 1
+                        create digit of type integer set to jsonByte taking sourceText and cursor
+                        create validDigit of type boolean set to jsonHex taking digit
+                        if not validDigit then
+                            give back negative 1
+                        set count to count plus 1
+                otherwise
+                    if escapeCode is not 34 and escapeCode is not 92 and escapeCode is not 47 and escapeCode is not 98 and escapeCode is not 102 and escapeCode is not 110 and escapeCode is not 114 and escapeCode is not 116 then
+                        give back negative 1
+            set cursor to cursor plus 1
+        give back negative 1
+    routine jsonScanWord of type calculation taking sourceText of type string and position of type integer and word of type string giving back integer implements
+        create mutable cursor of type integer set to 0
+        while cursor less than length of word loop
+            create inputIndex of type integer set to position plus cursor
+            create actual of type integer set to jsonByte taking sourceText and inputIndex
+            create expected of type integer set to byte at index cursor in word
+            if actual is not expected then
+                give back negative 1
+            set cursor to cursor plus 1
+        give back position plus cursor
+    routine jsonScanDigits of type calculation taking sourceText of type string and position of type integer giving back integer implements
+        create mutable cursor of type integer set to position
+        while cursor less than length of sourceText loop
+            create code of type integer set to byte at index cursor in sourceText
+            create digit of type boolean set to jsonDigit taking code
+            if not digit then
+                give back cursor
+            set cursor to cursor plus 1
+        give back cursor
+    routine jsonScanNumber of type calculation taking sourceText of type string and position of type integer giving back integer implements
+        create mutable cursor of type integer set to position
+        create mutable code of type integer set to jsonByte taking sourceText and cursor
+        if code is 45 then
+            set cursor to cursor plus 1
+            set code to jsonByte taking sourceText and cursor
+        if code is 48 then
+            set cursor to cursor plus 1
+        otherwise
+            if code less than 49 or code greater than 57 then
+                give back negative 1
+            set cursor to jsonScanDigits taking sourceText and cursor
+        set code to jsonByte taking sourceText and cursor
+        if code is 46 then
+            set cursor to cursor plus 1
+            create fractionEnd of type integer set to jsonScanDigits taking sourceText and cursor
+            if fractionEnd is cursor then
+                give back negative 1
+            set cursor to fractionEnd
+        set code to jsonByte taking sourceText and cursor
+        if code is 69 or code is 101 then
+            set cursor to cursor plus 1
+            set code to jsonByte taking sourceText and cursor
+            if code is 43 or code is 45 then
+                set cursor to cursor plus 1
+            create exponentEnd of type integer set to jsonScanDigits taking sourceText and cursor
+            if exponentEnd is cursor then
+                give back negative 1
+            set cursor to exponentEnd
+        give back cursor
+    routine jsonScanValue of type calculation taking sourceText of type string and position of type integer and depth of type integer giving back integer implements
+        create mutable cursor of type integer set to jsonSkipSpace taking sourceText and position
+        create code of type integer set to jsonByte taking sourceText and cursor
+        if code is 34 then
+            give back jsonScanString taking sourceText and cursor
+        if code is 116 then
+            give back jsonScanWord taking sourceText and cursor and "true"
+        if code is 102 then
+            give back jsonScanWord taking sourceText and cursor and "false"
+        if code is 110 then
+            give back jsonScanWord taking sourceText and cursor and "null"
+        if code is not 91 and code is not 123 then
+            give back jsonScanNumber taking sourceText and cursor
+        if depth at least 32 then
+            give back negative 2
+        create nextDepth of type integer set to depth plus 1
+        create mutable closing of type integer set to 93
+        if code is 123 then
+            set closing to 125
+        set cursor to cursor plus 1
+        set cursor to jsonSkipSpace taking sourceText and cursor
+        create firstCode of type integer set to jsonByte taking sourceText and cursor
+        if firstCode is closing then
+            give back cursor plus 1
+        while cursor less than length of sourceText loop
+            if code is 123 then
+                set cursor to jsonScanString taking sourceText and cursor
+                if cursor less than 0 then
+                    give back cursor
+                set cursor to jsonSkipSpace taking sourceText and cursor
+                create separator of type integer set to jsonByte taking sourceText and cursor
+                if separator is not 58 then
+                    give back negative 1
+                set cursor to cursor plus 1
+            set cursor to jsonScanValue taking sourceText and cursor and nextDepth
+            if cursor less than 0 then
+                give back cursor
+            set cursor to jsonSkipSpace taking sourceText and cursor
+            create delimiter of type integer set to jsonByte taking sourceText and cursor
+            if delimiter is closing then
+                give back cursor plus 1
+            if delimiter is not 44 then
+                give back negative 1
+            set cursor to cursor plus 1
+            set cursor to jsonSkipSpace taking sourceText and cursor
+        give back negative 1
+    routine jsonValidate of type calculation taking sourceText of type string giving back JsonValidation implements
+        if length of sourceText greater than 65536 then
+            give back choice JsonLimit
+        create finish of type integer set to jsonScanValue taking sourceText and 0 and 0
+        if finish is negative 2 then
+            give back choice JsonLimit
+        if finish less than 0 then
+            give back choice JsonInvalid
+        create endPosition of type integer set to jsonSkipSpace taking sourceText and finish
+        if endPosition is length of sourceText then
+            give back choice JsonValid
+        give back choice JsonInvalid
+    -- Build a flat, preorder syntax tree. A composite node spans its complete
+    -- original source; object keys are separate key nodes in source order.
+    routine jsonParse of type calculation taking sourceText of type string giving back JsonDocument implements
+        create validated of type JsonValidation set to jsonValidate taking sourceText
+        match validated with
+            when JsonInvalid then
+                give back choice JsonMalformed
+            when JsonLimit then
+                give back choice JsonDocumentLimit
+            when JsonValid then
+                create mutable nodes of type list of JsonNode set to empty list of JsonNode
+                create mutable parents of type list of integer set to empty list of integer
+                create mutable level of type integer set to 0
+                create mutable cursor of type integer set to 0
+                while cursor less than length of sourceText loop
+                    set cursor to jsonSkipSpace taking sourceText and cursor
+                    if cursor is length of sourceText then
+                        break
+                    create code of type integer set to byte at index cursor in sourceText
+                    if code is 44 or code is 58 then
+                        set cursor to cursor plus 1
+                        continue
+                    if code is 93 or code is 125 then
+                        set level to level minus 1
+                        create ownerIndex of type integer set to item at index level in parents
+                        create mutable ownerNode of type JsonNode set to item at index ownerIndex in nodes
+                        set finishByte from ownerNode to cursor plus 1
+                        set item at index ownerIndex in nodes to ownerNode
+                        set cursor to cursor plus 1
+                        continue
+                    if length of nodes at least 2048 then
+                        give back choice JsonDocumentLimit
+                    create mutable parent of type integer set to negative 1
+                    if level greater than 0 then
+                        create slot of type integer set to level minus 1
+                        set parent to item at index slot in parents
+                    create mutable kindText of type string set to "number"
+                    create mutable nextCursor of type integer set to cursor plus 1
+                    if code is 91 then
+                        set kindText to "array"
+                    otherwise
+                        if code is 123 then
+                            set kindText to "object"
+                        otherwise
+                            if code is 34 then
+                                set nextCursor to jsonScanString taking sourceText and cursor
+                                set kindText to "string"
+                                create peekIndex of type integer set to jsonSkipSpace taking sourceText and nextCursor
+                                create peekCode of type integer set to jsonByte taking sourceText and peekIndex
+                                if peekCode is 58 then
+                                    set kindText to "key"
+                            otherwise
+                                if code is 116 then
+                                    set kindText to "true"
+                                    set nextCursor to cursor plus 4
+                                otherwise
+                                    if code is 102 then
+                                        set kindText to "false"
+                                        set nextCursor to cursor plus 5
+                                    otherwise
+                                        if code is 110 then
+                                            set kindText to "null"
+                                            set nextCursor to cursor plus 4
+                                        otherwise
+                                            set nextCursor to jsonScanNumber taking sourceText and cursor
+                    create nodeIndex of type integer set to length of nodes
+                    create node of type JsonNode set to build JsonNode providing
+                        nodeKind as kindText
+                        startByte as cursor
+                        finishByte as nextCursor
+                        parentIndex as parent
+                    append node into nodes
+                    if code is 91 or code is 123 then
+                        if level is length of parents then
+                            append nodeIndex into parents
+                        otherwise
+                            set item at index level in parents to nodeIndex
+                        set level to level plus 1
+                    set cursor to nextCursor
+                give back choice JsonParsed taking nodes
+    routine jsonIntegers of type calculation taking values of type list of integer giving back string implements
+        create mutable outputText of type text buffer set to empty text buffer
+        append text "[" into outputText
+        create mutable firstValue of type boolean set to true
+        for every element of type integer in values loop
+            if not firstValue then
+                append text "," into outputText
+            append text text of integer element into outputText
+            set firstValue to false
+        append text "]" into outputText
+        give back contents of outputText
+    routine jsonBooleans of type calculation taking values of type list of boolean giving back string implements
+        create mutable outputText of type text buffer set to empty text buffer
+        append text "[" into outputText
+        create mutable firstValue of type boolean set to true
+        for every element of type boolean in values loop
+            if not firstValue then
+                append text "," into outputText
+            append text jsonBoolean taking element into outputText
+            set firstValue to false
+        append text "]" into outputText
+        give back contents of outputText
+    -- A strict complete JSON string token to Unicode scalar values. NUL is
+    -- representable in the result, unlike the native NUL-terminated string ABI.
+    routine jsonHexValue of type calculation taking code of type integer giving back integer implements
+        if code at least 48 and code at most 57 then
+            give back code minus 48
+        if code at least 65 and code at most 70 then
+            give back code minus 55
+        if code at least 97 and code at most 102 then
+            give back code minus 87
+        give back negative 1
+    routine jsonHexQuad of type calculation taking token of type string and startPos of type integer giving back integer implements
+        create mutable value of type integer set to 0
+        create mutable i of type integer set to 0
+        while i less than 4 loop
+            create code of type integer set to jsonByte taking token and startPos plus i
+            create digit of type integer set to jsonHexValue taking code
+            if digit less than 0 then
+                give back negative 1
+            set value to value times 16 plus digit
+            set i to i plus 1
+        give back value
+    routine jsonDecodeScalars of type calculation taking token of type string giving back optional list of integer implements
+        create size of type integer set to length of token
+        if size less than 2 or size greater than 65536 then
+            give back absent of list of integer
+        create finish of type integer set to jsonScanString taking token and 0
+        if finish is not size then
+            give back absent of list of integer
+        create mutable result of type list of integer set to empty list of integer
+        create mutable i of type integer set to 1
+        while i less than size minus 1 loop
+            create lead of type integer set to byte at index i in token
+            create mutable scalar of type integer set to lead
+            set i to i plus 1
+            if lead is 92 then
+                create escapeCode of type integer set to byte at index i in token
+                set i to i plus 1
+                set scalar to escapeCode
+                if escapeCode is 98 then
+                    set scalar to 8
+                if escapeCode is 102 then
+                    set scalar to 12
+                if escapeCode is 110 then
+                    set scalar to 10
+                if escapeCode is 114 then
+                    set scalar to 13
+                if escapeCode is 116 then
+                    set scalar to 9
+                if escapeCode is 117 then
+                    set scalar to jsonHexQuad taking token and i
+                    set i to i plus 4
+                    if scalar at least 55296 and scalar at most 56319 then
+                        if i plus 6 greater than size minus 1 then
+                            give back absent of list of integer
+                        create slashCode of type integer set to byte at index i in token
+                        create uCode of type integer set to byte at index i plus 1 in token
+                        if slashCode is not 92 or uCode is not 117 then
+                            give back absent of list of integer
+                        create low of type integer set to jsonHexQuad taking token and i plus 2
+                        if low less than 56320 or low greater than 57343 then
+                            give back absent of list of integer
+                        set scalar to mathematical (65536 + (scalar - 55296) * 1024 + low - 56320)
+                        set i to i plus 6
+                    otherwise
+                        if scalar at least 56320 and scalar at most 57343 then
+                            give back absent of list of integer
+            otherwise
+                if lead at least 128 then
+                    create mutable remaining of type integer set to 0
+                    create mutable minimumScalar of type integer set to 0
+                    if lead at least 194 and lead at most 223 then
+                        set remaining to 1
+                        set minimumScalar to 128
+                        set scalar to lead minus 192
+                    otherwise
+                        if lead at least 224 and lead at most 239 then
+                            set remaining to 2
+                            set minimumScalar to 2048
+                            set scalar to lead minus 224
+                        otherwise
+                            if lead at least 240 and lead at most 244 then
+                                set remaining to 3
+                                set minimumScalar to 65536
+                                set scalar to lead minus 240
+                            otherwise
+                                give back absent of list of integer
+                    while remaining greater than 0 loop
+                        if i at least size minus 1 then
+                            give back absent of list of integer
+                        create continuation of type integer set to byte at index i in token
+                        if continuation less than 128 or continuation greater than 191 then
+                            give back absent of list of integer
+                        set scalar to scalar times 64 plus continuation minus 128
+                        set i to i plus 1
+                        set remaining to remaining minus 1
+                    if scalar less than minimumScalar then
+                        give back absent of list of integer
+            if scalar less than 0 or scalar greater than 1114111 then
+                give back absent of list of integer
+            if scalar at least 55296 and scalar at most 57343 then
+                give back absent of list of integer
+            append scalar into result
+        give back present of list of integer taking result
+    routine jsonScalarHex of type calculation taking scalar of type integer giving back string implements
+        create hexDigits of type string set to "0123456789abcdef"
+        create mutable outText of type text buffer set to empty text buffer
+        append text "\\u" into outText
+        create mutable divisor of type integer set to 4096
+        while divisor greater than 0 loop
+            create digit of type integer set to mathematical ((scalar / divisor) % 16)
+            create hexText of type string set to slice of hexDigits from index mathematical (digit) taking 1
+            append text hexText into outText
+            set divisor to divisor divided by 16
+        give back contents of outText
+    -- Encode each scalar as one or two JSON Unicode escapes. Enforce the
+    -- same 65536-byte token limit before appending each escape.
+    routine jsonEncodeScalars of type calculation taking scalars of type list of integer giving back optional string implements
+        create mutable outText of type text buffer set to empty text buffer
+        create mutable encodedSize of type integer set to 2
+        append text "\"" into outText
+        for every scalar of type integer in scalars loop
+            if scalar less than 0 or scalar greater than 1114111 then
+                give back absent of string
+            if scalar at least 55296 and scalar at most 57343 then
+                give back absent of string
+            if scalar less than 65536 then
+                set encodedSize to encodedSize plus 6
+                if encodedSize greater than 65536 then
+                    give back absent of string
+                append text jsonScalarHex taking scalar into outText
+            otherwise
+                set encodedSize to encodedSize plus 12
+                if encodedSize greater than 65536 then
+                    give back absent of string
+                create high of type integer set to mathematical (55296 + (scalar - 65536) / 1024)
+                create low of type integer set to mathematical (56320 + (scalar - 65536) % 1024)
+                append text jsonScalarHex taking high into outText
+                append text jsonScalarHex taking low into outText
+        append text "\"" into outText
+        create answer of type string set to contents of outText
+        give back present of string taking answer
+    routine jsonScalarsEqual of type calculation taking lhs of type list of integer and rhs of type list of integer giving back boolean implements
+        if length of lhs is not length of rhs then
+            give back false
+        create mutable i of type integer set to 0
+        while i less than length of lhs loop
+            create a of type integer set to item at index i in lhs
+            create b of type integer set to item at index i in rhs
+            if a is not b then
+                give back false
+            set i to i plus 1
+        give back true
+    -- Compact a validated JSON document without reinterpreting number or string lexemes.
+    routine jsonCompact of type calculation taking sourceText of type string giving back optional string implements
+        create validated of type JsonValidation set to jsonValidate taking sourceText
+        match validated with
+            when JsonInvalid then
+                give back absent of string
+            when JsonLimit then
+                give back absent of string
+            when JsonValid then
+                create mutable outputText of type text buffer set to empty text buffer
+                create mutable cursor of type integer set to 0
+                while cursor less than length of sourceText loop
+                    set cursor to jsonSkipSpace taking sourceText and cursor
+                    if cursor is length of sourceText then
+                        break
+                    create startAt of type integer set to cursor
+                    create code of type integer set to byte at index cursor in sourceText
+                    if code is 34 then
+                        set cursor to jsonScanString taking sourceText and cursor
+                    otherwise
+                        set cursor to cursor plus 1
+                    if cursor at most startAt then
+                        give back absent of string
+                    create segment of type string set to slice of sourceText from index mathematical (startAt) taking mathematical (cursor - startAt)
+                    append text segment into outputText
+                create resultText of type string set to contents of outputText
+                give back present of string taking resultText
+    -- Serialize validated raw JSON values as an array, preserving lexemes.
+    -- Revalidate the result because nesting adds one level of depth.
+    routine jsonArrayFromRaw of type calculation taking values of type list of string giving back optional string implements
+        create mutable outputText of type text buffer set to empty text buffer
+        append text "[" into outputText
+        create mutable size of type integer set to 2
+        create mutable first of type boolean set to true
+        for every rawValue of type string in values loop
+            create compact of type optional string set to jsonCompact taking rawValue
+            match compact with
+                when absent of string then
+                    give back absent of string
+                when present of string as token of type string then
+                    if first is false then
+                        set size to size plus 1
+                    set size to size plus length of token
+                    if size greater than 65536 then
+                        give back absent of string
+                    if first is false then
+                        append text "," into outputText
+                    append text token into outputText
+                    set first to false
+        append text "]" into outputText
+        create resultText of type string set to contents of outputText
+        create checkedValue of type JsonValidation set to jsonValidate taking resultText
+        match checkedValue with
+            when JsonValid then
+                give back present of string taking resultText
+            when JsonInvalid then
+                give back absent of string
+            when JsonLimit then
+                give back absent of string
+    -- Construct an object from ordered string keys and validated raw values.
+    -- Duplicate keys are preserved; mismatched list lengths are rejected.
+    routine jsonObjectFromRaw of type calculation taking keys of type list of string and values of type list of string giving back optional string implements
+        if length of keys is not length of values then
+            give back absent of string
+        create mutable outputText of type text buffer set to empty text buffer
+        append text "{" into outputText
+        create mutable size of type integer set to 2
+        create mutable i of type integer set to 0
+        while i less than length of keys loop
+            create keyText of type string set to item at index i in keys
+            if length of keyText greater than 65534 then
+                give back absent of string
+            create quotedKey of type string set to jsonQuote taking keyText
+            create rawValue of type string set to item at index i in values
+            create compact of type optional string set to jsonCompact taking rawValue
+            match compact with
+                when absent of string then
+                    give back absent of string
+                when present of string as token of type string then
+                    set size to size plus length of quotedKey plus length of token plus 1
+                    if i greater than 0 then
+                        set size to size plus 1
+                    if size greater than 65536 then
+                        give back absent of string
+                    if i greater than 0 then
+                        append text "," into outputText
+                    append text quotedKey into outputText
+                    append text ":" into outputText
+                    append text token into outputText
+                    set i to i plus 1
+        append text "}" into outputText
+        create resultText of type string set to contents of outputText
+        create checkedValue of type JsonValidation set to jsonValidate taking resultText
+        match checkedValue with
+            when JsonValid then
+                give back present of string taking resultText
+            when JsonInvalid then
+                give back absent of string
+            when JsonLimit then
+                give back absent of string
+    -- Exact signed 64-bit integer lexical conversion; no rounding or exponent coercion.
+    routine jsonAsInteger of type calculation taking sourceText of type string giving back optional integer implements
+        if length of sourceText greater than 65536 then
+            give back absent of integer
+        create startAt of type integer set to jsonSkipSpace taking sourceText and 0
+        if startAt is length of sourceText then
+            give back absent of integer
+        create mutable cursor of type integer set to startAt
+        create mutable negativeValue of type boolean set to false
+        if byte at index cursor in sourceText is 45 then
+            set negativeValue to true
+            set cursor to cursor plus 1
+        if cursor is length of sourceText then
+            give back absent of integer
+        create digitStart of type integer set to cursor
+        create mutable accum of type integer set to 0
+        while cursor less than length of sourceText loop
+            create digit of type integer set to byte at index cursor in sourceText minus 48
+            if digit less than 0 or digit greater than 9 then
+                break
+            if cursor greater than digitStart and byte at index digitStart in sourceText is 48 then
+                give back absent of integer
+            if accum less than negative 922337203685477580 then
+                give back absent of integer
+            if accum is negative 922337203685477580 then
+                if digit greater than 8 or digit is 8 and negativeValue is false then
+                    give back absent of integer
+            set accum to mathematical (accum * 10 - digit)
+            set cursor to cursor plus 1
+        if cursor is digitStart then
+            give back absent of integer
+        create endAt of type integer set to jsonSkipSpace taking sourceText and cursor
+        if endAt is not length of sourceText then
+            give back absent of integer
+        if negativeValue then
+            give back present of integer taking accum
+        create resultValue of type integer set to 0 minus accum
+        give back present of integer taking resultValue
+    routine jsonAsBoolean of type calculation taking sourceText of type string giving back optional boolean implements
+        create compact of type optional string set to jsonCompact taking sourceText
+        match compact with
+            when absent of string then
+                give back absent of boolean
+            when present of string as token of type string then
+                if token is "true" then
+                    give back present of boolean taking true
+                if token is "false" then
+                    give back present of boolean taking false
+                give back absent of boolean
+    -- Checked structural string serialization, preserving key order and duplicates.
+    routine jsonObjectFromStrings of type calculation taking keys of type list of string and values of type list of string giving back optional string implements
+        if length of keys is not length of values then
+            give back absent of string
+        create mutable tokens of type list of string set to empty list of string
+        create mutable size of type integer set to 2
+        for every valueText of type string in values loop
+            if length of valueText greater than 65534 then
+                give back absent of string
+            create token of type string set to jsonQuote taking valueText
+            set size to size plus length of token
+            if size greater than 65536 then
+                give back absent of string
+            append token into tokens
+        give back jsonObjectFromRaw taking keys and tokens

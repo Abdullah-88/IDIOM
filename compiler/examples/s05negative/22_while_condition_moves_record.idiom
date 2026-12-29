@@ -1,0 +1,10 @@
+module S05 contains
+    blueprint Item defines
+        property number of type integer
+    routine ready of type calculation taking value of type Item giving back boolean implements
+        give back true
+    routine main of type action implements
+        create thing of type Item set to build Item providing
+            number as 1
+        while ready taking move thing loop
+            show "loop"

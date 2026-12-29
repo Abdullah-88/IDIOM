@@ -1,0 +1,4 @@
+module Overflow contains
+    routine main of type action implements
+        create n of type integer set to 9223372036854775807 plus 1
+        show n

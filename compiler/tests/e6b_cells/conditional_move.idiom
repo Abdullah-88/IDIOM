@@ -1,0 +1,20 @@
+module ConditionalCell contains
+    issue Fault carries
+        property message of type integer
+    routine accepts of type calculation taking textValue of type string giving back boolean implements
+        verify textValue is "source"
+        give back true
+    routine exercise of type action taking flag of type boolean implements
+        create mutable source of type string set to "source"
+        attempt
+            create result of type boolean set to flag and accepts taking move source
+            verify result is flag
+            raise Fault taking 5
+        recover taking err of type Fault then
+            verify message from err is 5
+        set source to "restored"
+        verify source is "restored"
+    routine main of type action implements
+        perform exercise taking false
+        perform exercise taking true
+        show "short circuit move"

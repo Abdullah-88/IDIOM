@@ -1,0 +1,46 @@
+module StdSchedule contains
+    export scheduledWidths
+    -- Width of every reduction level. Positive stages keep group offsets.
+    -- Negative stages keep completion flags. The stage sequence repeats.
+    routine scheduledWidths of type calculation generic over T taking entries of type list of T and stages of type list of integer and level of type integer giving back list of integer implements
+        create mutable widths of type list of integer set to empty list of integer
+        if level less than 0 or level at least length of stages then
+            give back widths
+        for every stage of type integer in stages loop
+            if stage greater than 0 minus 2 and stage less than 2 then
+                give back widths
+        create width of type integer set to length of entries
+        append width into widths
+        if width greater than 1 then
+            create stepSize of type integer set to item at index level in stages
+            create mutable nextLevel of type integer set to level plus 1
+            if nextLevel is length of stages then
+                set nextLevel to 0
+            create mutable position of type integer set to 0
+            if stepSize greater than 0 then
+                create mutable offsets of type list of integer set to empty list of integer
+                while position less than width loop
+                    append position into offsets
+                    if stepSize greater than width minus position then
+                        set position to width
+                    otherwise
+                        set position to position plus stepSize
+                create rest of type list of integer set to scheduledWidths of type integer taking offsets and stages and nextLevel
+                for every size of type integer in rest loop
+                    append size into widths
+            otherwise
+                create mutable complete of type list of boolean set to empty list of boolean
+                create mutable amount of type integer set to width
+                if stepSize at least 0 minus width then
+                    set amount to 0 minus stepSize
+                while position less than width loop
+                    if amount greater than width minus position then
+                        append false into complete
+                        set position to width
+                    otherwise
+                        append true into complete
+                        set position to position plus amount
+                create rest of type list of integer set to scheduledWidths of type boolean taking complete and stages and nextLevel
+                for every size of type integer in rest loop
+                    append size into widths
+        give back widths

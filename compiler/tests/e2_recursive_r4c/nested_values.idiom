@@ -1,0 +1,51 @@
+module NestedValues contains
+    blueprint A defines
+        property value of type integer
+        property label of type string
+        property branches of type list of list of list of B
+    blueprint B defines
+        property other of type A
+        property numbers of type list of list of integer
+    routine main of type action implements
+        create mutable root of type A set to build A providing
+            value as 0
+            label as "leaf"
+            branches as empty list of list of list of B
+        create mutable i of type integer set to 1
+        while i at most 25 loop
+            create child of type B set to build B providing
+                other as root
+                numbers as list of list of integer containing list of integer containing i
+            create next of type A set to build A providing
+                value as i
+                label as text of integer i
+                branches as list of list of list of B containing list of list of B containing list of B containing child
+            set root to move next
+            set i to i plus 1
+        create snapshot of type A set to root
+        create mutable batches of type list of list of list of B set to branches from root
+        create mutable groupAt of type list of list of B set to item at index 0 in batches
+        create mutable children of type list of B set to item at index 0 in groupAt
+        create mutable child of type B set to item at index 0 in children
+        create mutable inside of type A set to other from child
+        set value from inside to 999
+        set other from child to inside
+        set item at index 0 in children to child
+        set item at index 0 in groupAt to children
+        set item at index 0 in batches to groupAt
+        set branches from root to batches
+        create oldGroup of type list of list of B set to item at index 0 in branches from snapshot
+        create oldChildren of type list of B set to item at index 0 in oldGroup
+        create old of type B set to item at index 0 in oldChildren
+        create newGroup of type list of list of B set to item at index 0 in branches from root
+        create newChildren of type list of B set to item at index 0 in newGroup
+        create changed of type B set to item at index 0 in newChildren
+        show value from other from old
+        show value from other from changed
+        create mutable cursor of type A set to snapshot
+        while length of branches from cursor greater than 0 loop
+            create nextGroup of type list of list of B set to item at index 0 in branches from cursor
+            create nextChildren of type list of B set to item at index 0 in nextGroup
+            create next of type B set to item at index 0 in nextChildren
+            set cursor to other from next
+        show label from cursor

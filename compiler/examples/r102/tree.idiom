@@ -1,0 +1,20 @@
+module TreeEdit contains
+    import Tree from StdTree
+    import leafNode from StdTree
+    import nodeCount from StdTree
+    import withChild from StdTree
+    import replaceSubtree from StdTreeEdit
+    routine main of type action implements
+        create leaf of type Tree of string set to leafNode of type string taking "original"
+        create middle of type Tree of string set to withChild of type string taking leaf and leaf
+        create root of type Tree of string set to withChild of type string taking leaf and middle
+        create mutable indices of type list of integer set to empty list of integer
+        append 0 into indices
+        append 0 into indices
+        create selected of type optional Tree of string set to replaceSubtree of type string taking root and indices and middle
+        match selected with
+            when present of Tree of string as changed of type Tree of string then
+                show nodeCount of type string taking changed
+            when absent of Tree of string then
+                show "empty"
+        show nodeCount of type string taking root

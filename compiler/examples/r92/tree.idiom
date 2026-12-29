@@ -1,0 +1,22 @@
+module Archive contains
+    blueprint FileTree defines
+        property payload of type FileResource
+        property children of type list of FileTree
+    routine main of type action implements
+        attempt
+            create mutable nodes of type list of FileTree set to empty list of FileTree
+            for position of type integer from 0 to number of arguments minus 1 loop
+                create input of type FileResource set to read resource open at argument at index position
+                create mutable emptyNodes of type list of FileTree set to empty list of FileTree
+                create leaf of type FileTree set to build FileTree providing
+                    payload as move input
+                    children as move emptyNodes
+                append move leaf into nodes
+            create other of type FileResource set to read resource open at "/dev/null"
+            create root of type FileTree set to build FileTree providing
+                payload as move other
+                children as move nodes
+            show read resource byte at payload from root
+            show read resource byte at payload from item at index 0 in children from root
+        recover taking failure of type FileResourceFailure then
+            show "failed"

@@ -1,0 +1,4 @@
+module OptionalGap contains
+    routine main of type action implements
+        create value of type optional list of integer set to absent
+        show "general optional"

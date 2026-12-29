@@ -1,0 +1,28 @@
+module Inventory contains
+    import unionByKey from StdMap
+    import commonByKey from StdMap
+    import KeyValue from StdMap
+    import putValue from StdMap
+    import lookupValue from StdMap
+    import withoutKey from StdMap
+    routine main of type action implements
+        create mutable stock of type list of KeyValue of integer set to empty list of KeyValue of integer
+        set stock to putValue of type integer taking stock and "pens" and 5
+        set stock to putValue of type integer taking stock and "pens" and 9
+        create amount of type optional integer set to lookupValue of type integer taking stock and "pens"
+        match amount with
+            when present of integer as quantity of type integer then
+                show quantity
+            otherwise
+                show "Missing"
+        set stock to withoutKey of type integer taking stock and "pens"
+        show length of stock
+        create mutable colors of type list of KeyValue of string set to empty list of KeyValue of string
+        set colors to putValue of type string taking colors and "red" and "Red"
+        create mutable other of type list of KeyValue of string set to colors
+        set other to putValue of type string taking other and "blue" and "Blue"
+        create combined of type list of KeyValue of string set to unionByKey of type string taking colors and other
+        create shared of type list of KeyValue of string set to commonByKey of type string taking colors and other
+        show length of combined
+        show length of shared
+        show length of colors

@@ -1,0 +1,10 @@
+module DeepCopy contains
+    blueprint Bag defines
+        property nums of type list of integer
+    routine main of type action implements
+        create mutable xs of type list of integer set to empty list of integer
+        append 7 into xs
+        create bag of type Bag set to build Bag providing
+            nums as xs
+        append 8 into xs
+        show length of nums from bag

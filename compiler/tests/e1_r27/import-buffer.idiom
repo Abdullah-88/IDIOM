@@ -1,0 +1,4 @@
+module ImportedBuffer contains
+    import render from FormatLib as F
+    routine main of type action implements
+        show interpolate "{render from F taking 9}"

@@ -1,0 +1,11 @@
+module Branch contains
+    blueprint Box defines
+        property x of type integer
+    routine main of type action implements
+        create a of type Box set to build Box providing
+            x as 20
+        if true then
+            create b of type Box set to move a
+            show x from b
+        otherwise
+            show "not taken"

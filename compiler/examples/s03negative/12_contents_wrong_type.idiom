@@ -1,0 +1,4 @@
+module Bad contains
+    routine main of type action implements
+        create value of type string set to "text"
+        show contents of value

@@ -1,0 +1,10 @@
+module Coordinates contains
+    export PointKey
+    export samePoint
+    blueprint PointKey defines
+        property horizontal of type integer
+        property vertical of type integer
+    routine samePoint of type calculation taking lhs of type PointKey and rhs of type PointKey giving back boolean implements
+        if horizontal from lhs is not horizontal from rhs then
+            give back false
+        give back vertical from lhs is vertical from rhs

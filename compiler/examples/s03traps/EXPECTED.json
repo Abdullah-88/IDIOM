@@ -1,0 +1,58 @@
+{
+  "examples/s03traps/01_missing_input.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: cannot read file\n"
+  },
+  "examples/s03traps/02_invalid_output_dir.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: cannot write file\n"
+  },
+  "examples/s03traps/03_no_arguments.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: argument index out of bounds\n"
+  },
+  "examples/s03traps/04_bad_byte_zero.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: text byte must be ASCII 1..127\n"
+  },
+  "examples/s03traps/05_bad_byte_high.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: text byte must be ASCII 1..127\n"
+  },
+  "examples/s03traps/06_input_nul.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: invalid UTF-8 or NUL in file\n",
+    "binary_files": {
+      "binary.txt": [
+        65,
+        0,
+        66
+      ]
+    }
+  },
+  "examples/s03traps/07_invalid_utf8.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: invalid UTF-8 or NUL in file\n",
+    "binary_files": {
+      "invalid.txt": [
+        192,
+        175
+      ]
+    }
+  },
+  "examples/s03traps/08_split_utf8.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: invalid UTF-8 slice\n"
+  },
+  "examples/s03traps/09_surrogate_utf8.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: invalid UTF-8 or NUL in file\n",
+    "binary_files": {
+      "invalid.txt": [
+        237,
+        160,
+        128
+      ]
+    }
+  }
+}

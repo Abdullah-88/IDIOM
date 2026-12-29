@@ -1,0 +1,19 @@
+module LoanRecovery contains
+    issue Fault carries
+        property message of type string
+    blueprint Pair defines
+        property first_value of type integer
+        property second_value of type integer
+    routine main of type action implements
+        create mutable pair_value of type Pair set to build Pair providing
+            first_value as 3
+            second_value as 4
+        exclusive first_value from pair_value as first_loan guarding
+            attempt
+                borrow second_value from pair_value as second_loan within
+                    verify second_loan is 4
+                    raise Fault taking "test"
+            recover taking failure of type Fault then
+                set first_loan to 11
+        show first_value from pair_value
+        show second_value from pair_value

@@ -1,0 +1,17 @@
+module Application contains
+    import Detail from MaybeRecord
+    import wrap from MaybeRecord
+    import identity from MaybeRecord
+    routine main of type action implements
+        create data of type Detail set to build Detail providing
+            code as 42
+            notes as list of string containing "managed"
+        create result of type optional Detail set to wrap taking data
+        create copy of type optional Detail set to identity taking result
+        match copy with
+            when present of Detail as detail of type Detail then
+                show code from detail
+                create words of type list of string set to notes from detail
+                show item at index 0 in words
+            when absent of Detail then
+                show "absent"

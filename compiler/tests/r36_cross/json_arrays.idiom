@@ -1,0 +1,44 @@
+module ArrayQuery contains
+    import JsonDocument from StdJson
+    import JsonNode from StdJson
+    import jsonParse from StdJson
+    import jsonArrayIndex from StdJsonQuery
+    import jsonArraySize from StdJsonQuery
+    import jsonNodeText from StdJsonQuery
+    routine integerOrAbsent of type action taking value of type optional integer implements
+        match value with
+            when present of integer as n of type integer then
+                show n
+            when absent of integer then
+                show "absent"
+    routine rawOrAbsent of type action taking value of type optional string implements
+        match value with
+            when present of string as s of type string then
+                show s
+            when absent of string then
+                show "absent"
+    routine probe of type action taking sourceText of type string implements
+        create parsed of type JsonDocument set to jsonParse taking sourceText
+        match parsed with
+            when JsonParsed as nodes of type list of JsonNode then
+                perform integerOrAbsent taking jsonArraySize taking nodes and 0
+                perform integerOrAbsent taking jsonArrayIndex taking nodes and 0 and 0
+                perform integerOrAbsent taking jsonArrayIndex taking nodes and 0 and 1
+                perform integerOrAbsent taking jsonArrayIndex taking nodes and 0 and 2
+                perform integerOrAbsent taking jsonArrayIndex taking nodes and 0 and 3
+                perform integerOrAbsent taking jsonArrayIndex taking nodes and 0 and negative 1
+                perform integerOrAbsent taking jsonArraySize taking nodes and 1
+                perform integerOrAbsent taking jsonArraySize taking nodes and negative 1
+                perform rawOrAbsent taking jsonNodeText taking sourceText and nodes and 1
+                perform rawOrAbsent taking jsonNodeText taking sourceText and nodes and 2
+                perform rawOrAbsent taking jsonNodeText taking sourceText and nodes and 100
+                perform rawOrAbsent taking jsonNodeText taking "" and nodes and 0
+            when JsonMalformed then
+                show "malformed"
+            when JsonDocumentLimit then
+                show "limit"
+    routine main of type action implements
+        perform probe taking "[[1,2],{\"x\":3},\"\\u00e9\"]"
+        perform probe taking "[]"
+        perform probe taking "{}"
+        perform probe taking "[1,]"

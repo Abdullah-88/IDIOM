@@ -1,0 +1,12 @@
+module SignaturePlan contains
+    resource family Tracked
+    routine consume of type action taking file_param of type FileResource and label of type string and buffer_param of type BufferResource implements
+        show label
+    routine publish of type calculation taking count of type integer giving back resource Tracked implements
+        give back count
+    routine nested of type calculation taking wrapped of type list of FileResource giving back optional BufferResource implements
+        give back wrapped
+    routine ordinary of type calculation taking value of type list of integer giving back integer implements
+        give back length of value
+    routine main of type action implements
+        show ordinary taking list of integer containing 1

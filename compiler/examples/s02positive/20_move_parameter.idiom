@@ -1,0 +1,11 @@
+module Params contains
+    blueprint Box defines
+        property x of type integer
+    routine report of type action taking value of type Box implements
+        create consumed of type Box set to move value
+        show x from consumed
+    routine main of type action implements
+        create b of type Box set to build Box providing
+            x as 11
+        perform report taking b
+        show x from b

@@ -1,0 +1,4 @@
+module PassTwo contains
+    routine main of type action implements
+        ensure true
+        show "second"

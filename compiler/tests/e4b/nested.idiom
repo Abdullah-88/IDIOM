@@ -1,0 +1,22 @@
+module Nested contains
+    issue FirstFault carries
+        property message of type string
+    issue SecondFault carries
+        property message of type string
+    routine main of type action implements
+        attempt
+            attempt
+                raise SecondFault taking "outer catches"
+            recover taking inner of type FirstFault then
+                show "unexpected"
+            show "unreachable"
+        recover taking outer of type SecondFault then
+            show message from outer
+        attempt
+            raise FirstFault taking "first"
+        recover taking original of type FirstFault then
+            attempt
+                raise SecondFault taking message from original
+            recover taking replacement of type SecondFault then
+                show message from replacement
+        show "done"

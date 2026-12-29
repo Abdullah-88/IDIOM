@@ -1,0 +1,7 @@
+module Mutual contains
+    blueprint A defines
+        property children of type list of B
+    blueprint B defines
+        property children of type list of A
+    routine main of type action implements
+        show "not admitted"

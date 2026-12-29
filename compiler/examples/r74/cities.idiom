@@ -1,0 +1,24 @@
+module Cities contains
+    import PointKey from Coordinates
+    import KeyValue from Places
+    import putValue from Places
+    import keysOfMap from Places
+    import valuesOfMap from Places
+    import differenceByKey from Places
+    routine main of type action implements
+        create origin of type PointKey set to build PointKey providing
+            horizontal as 1
+            vertical as 2
+        create other of type PointKey set to build PointKey providing
+            horizontal as 1
+            vertical as 3
+        create mutable places of type list of KeyValue of string set to empty list of KeyValue of string
+        set places to putValue of type string taking places and origin and "Old"
+        set places to putValue of type string taking places and origin and "New"
+        create larger of type list of KeyValue of string set to putValue of type string taking places and other and "East"
+        create keys of type list of PointKey set to keysOfMap of type string taking larger
+        create delta of type list of KeyValue of string set to differenceByKey of type string taking larger and places
+        create labels of type list of string set to valuesOfMap of type string taking delta
+        show length of keys
+        for every label of type string in labels loop
+            show label

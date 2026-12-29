@@ -1,0 +1,10 @@
+module CompactTest contains
+    import jsonCompact from StdJson
+    routine main of type action implements
+        create sourceText of type string set to argument at index 0
+        create result of type optional string set to jsonCompact taking sourceText
+        match result with
+            when present of string as compacted of type string then
+                show compacted
+            when absent of string then
+                show "absent"

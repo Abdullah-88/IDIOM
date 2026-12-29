@@ -1,0 +1,22 @@
+module CompleteReadTest contains
+    import readCompleteBytes from StdResourceFiles
+    import IntegerParse from StdNumbers
+    import parseInteger from StdNumbers
+    routine main of type action implements
+        create bound of type IntegerParse set to parseInteger taking argument at index 1
+        match bound with
+            when InvalidInteger then
+                verify false
+            when IntegerOutOfRange then
+                verify false
+            when ParsedInteger as limit of type integer then
+                create result of type optional list of integer set to readCompleteBytes taking argument at index 0 and limit
+                match result with
+                    when absent of list of integer then
+                        show "absent"
+                    when present of list of integer as bytes of type list of integer then
+                        create mutable checksum of type integer set to 0
+                        for every b of type integer in bytes loop
+                            set checksum to checksum plus b
+                        show length of bytes
+                        show checksum

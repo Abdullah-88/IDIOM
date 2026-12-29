@@ -1,0 +1,31 @@
+module RecordIssues contains
+    blueprint Detail defines
+        property code of type integer
+        property words of type list of string
+        property retry of type boolean
+    issue Failure carries
+        property message of type Detail
+    routine fail of type action taking unused of type integer implements
+        create mutable texts of type list of string set to list of string containing "first"
+        append "second" into texts
+        create info of type Detail set to build Detail providing
+            code as 42
+            words as texts
+            retry as true
+        raise Failure taking info
+    routine main of type action implements
+        attempt
+            attempt
+                perform fail taking 0
+            recover taking caught of type Failure then
+                propagate Failure taking caught
+        recover taking err of type Failure then
+            create detail of type Detail set to message from err
+            show code from detail
+            show retry from detail
+            create mutable texts of type list of string set to words from detail
+            append "third" into texts
+            show item at index 1 in texts
+            show length of texts
+            create original of type list of string set to words from detail
+            show length of original

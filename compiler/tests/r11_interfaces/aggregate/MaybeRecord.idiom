@@ -1,0 +1,11 @@
+module MaybeRecord contains
+    export Detail
+    export wrap
+    export identity
+    blueprint Detail defines
+        property code of type integer
+        property notes of type list of string
+    routine wrap of type calculation taking value of type Detail giving back optional Detail implements
+        give back present of Detail taking value
+    routine identity of type calculation taking value of type optional Detail giving back optional Detail implements
+        give back value

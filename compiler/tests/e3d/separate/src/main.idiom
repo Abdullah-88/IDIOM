@@ -1,0 +1,18 @@
+module App contains
+    import evaluate from Alpha as A
+    import label from Alpha as A
+    import argumentCount from Alpha as A
+    import evaluate from Beta as B
+    import label from Beta as B
+    import isSame from Beta as B
+    routine main of type action implements
+        create saved of type string set to label from A taking 42
+        show evaluate from A taking 1
+        show evaluate from B taking 1
+        create mutable n of type integer set to 0
+        while n less than 5000 loop
+            create transient of type string set to label from B taking n
+            set n to n plus 1
+        show saved
+        show isSame from B taking saved
+        show argumentCount from A taking 0

@@ -1,0 +1,3 @@
+module Outside contains
+    routine main of type action implements
+        create escaped_file of type FileResource set to read resource open at "/dev/zero"

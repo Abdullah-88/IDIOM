@@ -1,0 +1,3 @@
+module SurrogateUtf8 contains
+    routine main of type action implements
+        show read file at "invalid.txt"

@@ -1,0 +1,17 @@
+module ReturnEdges contains
+    routine choose of type calculation taking flag of type boolean giving back integer implements
+        resources
+            create file_owner of type FileResource set to read resource open at "/dev/zero"
+            create buffer_owner of type BufferResource set to read resource allocate at 64
+            if flag then
+                show read resource close at file_owner
+                give back 11
+            otherwise
+                show read resource close at buffer_owner
+                give back 22
+    routine main of type action implements
+        create got_true of type integer set to choose taking true
+        create got_false of type integer set to choose taking false
+        verify got_true is 11
+        verify got_false is 22
+        show "return edges passed"

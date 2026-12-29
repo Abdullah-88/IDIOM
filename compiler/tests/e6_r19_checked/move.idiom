@@ -1,0 +1,8 @@
+module CheckedMove contains
+    routine main of type action implements
+        attempt
+            create mutable pathText of type string set to "r19-missing.txt"
+            create valueText of type string set to read checked file at move pathText
+            show valueText
+        recover taking err of type FileReadFailure then
+            show "caught"

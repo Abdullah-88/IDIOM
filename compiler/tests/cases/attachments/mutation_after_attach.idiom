@@ -1,0 +1,17 @@
+module MoveAttachment contains
+    blueprint Leaf defines
+        property value of type integer
+    blueprint Holder defines
+        property leaf of type Leaf
+    routine main of type action implements
+        create mutable source of type Leaf set to build Leaf providing
+            value as 7
+        create mutable original of type Holder set to build Holder providing
+            leaf as source
+        create mutable other of type Holder set to build Holder providing
+            leaf as leaf from original
+        set leaf from original to leaf from original
+        set leaf from original to build Leaf providing
+            value as 42
+        show value from leaf from other
+        show value from leaf from original

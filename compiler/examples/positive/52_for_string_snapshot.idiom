@@ -1,0 +1,7 @@
+module StringsFor contains
+    routine main of type action implements
+        create mutable words of type list of string set to list of string containing "one"
+        for every word of type string in words loop
+            show word
+            append "two" into words
+        show length of words

@@ -1,0 +1,19 @@
+module JsonTree contains
+    import JsonNode from StdJson
+    import JsonDocument from StdJson
+    import jsonParse from StdJson
+    routine main of type action implements
+        create inputText of type string set to read file at argument at index 0
+        create result of type JsonDocument set to jsonParse taking inputText
+        match result with
+            when JsonParsed as nodes of type list of JsonNode then
+                for every node of type JsonNode in nodes loop
+                    create k of type string set to nodeKind from node
+                    create a of type integer set to startByte from node
+                    create b of type integer set to finishByte from node
+                    create p of type integer set to parentIndex from node
+                    show interpolate "{k}:{a}:{b}:{p}"
+            when JsonMalformed then
+                show "invalid"
+            when JsonDocumentLimit then
+                show "limit"

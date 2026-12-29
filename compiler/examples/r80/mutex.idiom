@@ -1,0 +1,14 @@
+module ReadWrite contains
+    routine calculate of type action taking outgoing of type channel of integer implements
+        send number of arguments into outgoing
+    routine main of type action implements
+        graph
+            create gate of type mutex set to new mutex
+            create moved of type mutex set to move gate
+            create indexData of type borrowed mutex set to moved
+            create entries of type mutex set to new mutex
+            create totals of type mutex set to new mutex
+            start calculate as alpha under shared lock indexData under lock entries
+            start calculate as beta under shared lock indexData under lock totals
+            start calculate as gamma under shared lock entries and totals
+            start calculate as delta under lock moved

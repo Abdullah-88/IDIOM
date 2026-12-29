@@ -1,0 +1,13 @@
+module NamedLoans contains
+    routine main of type action implements
+        create mutable number_value of type integer set to 1
+        exclusive number_value as parent_loan guarding
+            set parent_loan to parent_loan plus 2
+            exclusive parent_loan as child_loan guarding
+                set child_loan to child_loan plus 4
+                borrow child_loan as reader_loan within
+                    verify reader_loan is 7
+                set child_loan to 8
+            verify parent_loan is 8
+            set parent_loan to 9
+        show number_value

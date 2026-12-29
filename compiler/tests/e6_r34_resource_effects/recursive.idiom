@@ -1,0 +1,13 @@
+module RecursiveResourceEffects contains
+    routine descend of type calculation taking n of type integer giving back integer implements
+        if n is 0 then
+            attempt
+                create file_owner of type FileResource set to read resource open at "/dev/zero"
+                give back 7
+            recover taking file_error of type FileResourceFailure then
+                give back negative 1
+        give back bridge taking n minus 1
+    routine bridge of type calculation taking n of type integer giving back integer implements
+        give back descend taking n
+    routine main of type action implements
+        show bridge taking 3

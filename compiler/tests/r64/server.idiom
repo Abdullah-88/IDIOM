@@ -1,0 +1,16 @@
+module Server contains
+    routine greet of type calculation taking stream of type TcpResource giving back TcpResource implements
+        exclusive stream guarding
+            send 90 into stream
+        give back stream
+    routine main of type action implements
+        attempt
+            create server of type TcpListener set to read resource listen at "[::1]:0"
+            show read resource port at server
+            create peer of type TcpResource set to read resource accept at server
+            create response of type TcpResource set to greet taking peer
+            show read resource byte at response
+            show read resource close at response
+            show read resource close at server
+        recover taking failure of type FileResourceFailure then
+            show "caught"

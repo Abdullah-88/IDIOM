@@ -1,0 +1,19 @@
+module Application contains
+    import Tree from Families
+    import Branch from Families
+    import leaf from Families
+    import extend from Families
+    import wrap from Families
+    import echoOptional from Families
+    routine main of type action implements
+        create first of type Tree set to leaf taking 7
+        create root of type Tree set to extend taking 42 and first
+        create result of type optional Tree set to wrap taking root
+        create copied of type optional Tree set to echoOptional taking result
+        match copied with
+            when present of Tree as tree of type Tree then
+                show value from tree
+                show value from inner from item at index 0 in branches from tree
+                show item at index 0 in notes from item at index 0 in branches from tree
+            when absent of Tree then
+                show "absent"

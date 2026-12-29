@@ -1,0 +1,44 @@
+module Archive contains
+    blueprint FileTree defines
+        property branches of type list of FileTree
+        property document of type FileResource
+        property mirror of type FileResource
+        property archived of type boolean
+        property tag of type integer
+    routine main of type action implements
+        attempt
+            create mutable nodes of type list of FileTree set to empty list of FileTree
+            for position of type integer from 0 to number of arguments minus 1 loop
+                attempt
+                    create input of type FileResource set to read resource open at argument at index position
+                    create mutable emptyNodes of type list of FileTree set to empty list of FileTree
+                    create fallback of type FileResource set to read resource open at "/dev/null"
+                    create leaf of type FileTree set to build FileTree providing
+                        document as move input
+                        mirror as move fallback
+                        archived as false
+                        tag as position
+                        branches as move emptyNodes
+                    append move leaf into nodes
+                recover taking failure of type FileResourceFailure then
+                    show "skipped"
+            create mutable merged of type list of FileTree set to empty list of FileTree
+            append all moving nodes into merged
+            create other of type FileResource set to read resource open at "/dev/null"
+            create backup of type FileResource set to read resource open at "/dev/zero"
+            create root of type FileTree set to build FileTree providing
+                document as move other
+                mirror as move backup
+                archived as true
+                tag as number of arguments
+                branches as move merged
+            show archived from root
+            show archived from item at index 0 in branches from root
+            show tag from root
+            show tag from item at index 0 in branches from root
+            show read resource byte at document from root
+            show read resource byte at mirror from root
+            show read resource byte at document from item at index 0 in branches from root
+            show read resource byte at mirror from item at index 0 in branches from root
+        recover taking failure of type FileResourceFailure then
+            show "failed"

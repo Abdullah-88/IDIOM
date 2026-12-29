@@ -1,0 +1,5 @@
+module Emoji contains
+    routine main of type action implements
+        create source of type string set to read file at "emoji.txt"
+        show length of source
+        show source

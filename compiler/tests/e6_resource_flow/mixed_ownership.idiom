@@ -1,0 +1,21 @@
+module MixedOwnership contains
+    blueprint Pair defines
+        property left of type string
+        property right of type string
+    routine main of type action implements
+        attempt
+            create file_token of type FileResource set to read resource open at "/dev/zero"
+            create mutable pair of type Pair set to build Pair providing
+                left as "left"
+                right as "right"
+            create taken of type string set to move left from pair
+            verify taken is "left"
+            create result_byte of type integer set to read resource byte at file_token
+            verify result_byte is 0
+            set left from pair to "restored"
+            verify left from pair is "restored"
+            create result_status of type integer set to read resource close at file_token
+            verify result_status is 0
+        recover taking err of type FileResourceFailure then
+            verify false
+        show "mixed ownership passed"

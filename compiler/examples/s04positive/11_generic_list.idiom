@@ -1,0 +1,8 @@
+module Test contains
+    routine first of type calculation generic over T taking vals of type list of T giving back T implements
+        create answer of type T set to item at index 0 in vals
+        give back answer
+    routine main of type action implements
+        create values of type list of integer set to list of integer containing 9
+        create answer of type integer set to first of type integer taking values
+        show answer

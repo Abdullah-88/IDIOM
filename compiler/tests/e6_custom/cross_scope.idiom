@@ -1,0 +1,15 @@
+module CustomContracts contains
+    resource family Meter payload integer acquire buildMeter dispose releaseMeter
+    routine printValue of type action taking number of type integer implements
+        show number
+    routine buildMeter of type calculation taking input_number of type integer giving back integer implements
+        give back input_number plus 1
+    routine releaseMeter of type action taking payload_number of type integer implements
+        perform printValue taking payload_number
+    routine main of type action implements
+        resources
+            create meter_first of type resource Meter set to read resource open Meter at 40
+            resources
+                create meter_moved of type resource Meter set to read resource move at meter_first
+                show read resource payload at meter_moved
+        show "done"

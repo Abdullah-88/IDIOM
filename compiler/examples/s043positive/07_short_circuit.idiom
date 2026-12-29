@@ -1,0 +1,4 @@
+module MathSpec contains
+    routine main of type action implements
+        show mathematical (false && (1 / 0 == 0))
+        show mathematical (true || (1 / 0 == 0))

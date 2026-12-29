@@ -1,0 +1,11 @@
+module Records contains
+    blueprint Point defines
+        property x of type integer
+    routine main of type action implements
+        create mutable points of type list of Point set to empty list of Point
+        create p of type Point set to build Point providing
+            x as 5
+        append p into points
+        append p into points
+        for every value of type Point in points loop
+            show x from value

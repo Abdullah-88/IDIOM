@@ -1,0 +1,12 @@
+module OtherBindingBad contains
+    issue Fault carries
+        property message of type integer
+    routine main of type action implements
+        create mutable source of type string set to "before"
+        create mutable other of type string set to "other"
+        attempt
+            create taken of type string set to move source
+            raise Fault taking 1
+        recover taking err of type Fault then
+            set other to "restored"
+        show source

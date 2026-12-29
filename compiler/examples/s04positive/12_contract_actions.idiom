@@ -1,0 +1,14 @@
+module Test contains
+    blueprint Invoice defines
+        property number of type integer
+    contract Printer abstracts
+        routine print of type action taking value of type Self
+    implementation Printer for Invoice supplies
+        routine print of type action taking value of type Invoice implements
+            show number from value
+    routine use of type action taking p of type Printer implements
+        perform print taking p
+    routine main of type action implements
+        create bill of type Invoice set to build Invoice providing
+            number as 93
+        perform use taking bill

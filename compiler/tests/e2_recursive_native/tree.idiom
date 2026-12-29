@@ -1,0 +1,36 @@
+module Trees contains
+    blueprint Tree defines
+        property value of type integer
+        property label of type string
+        property children of type list of Tree
+        property other of type list of Tree
+    routine main of type action implements
+        create mutable root of type Tree set to build Tree providing
+            value as 0
+            label as "leaf"
+            children as empty list of Tree
+            other as empty list of Tree
+        create mutable i of type integer set to 1
+        while i at most 80 loop
+            create next of type Tree set to build Tree providing
+                value as i
+                label as text of integer i
+                children as list of Tree containing root
+                other as empty list of Tree
+            set root to move next
+            set i to i plus 1
+        create snapshot of type Tree set to root
+        create mutable children of type list of Tree set to children from root
+        create mutable child of type Tree set to item at index 0 in children
+        set value from child to 999
+        set item at index 0 in children to child
+        set children from root to children
+        create oldchild of type Tree set to item at index 0 in children from snapshot
+        create newchild of type Tree set to item at index 0 in children from root
+        show value from oldchild
+        show value from newchild
+        show label from oldchild
+        create mutable cursor of type Tree set to snapshot
+        while length of children from cursor greater than 0 loop
+            set cursor to item at index 0 in children from cursor
+        show label from cursor

@@ -1,0 +1,14 @@
+module ContractExample contains
+    import Model from Alpha as A
+    import Metric from Alpha as A
+    import scoreA from Alpha
+    import Model from Beta as B
+    import Metric from Beta as B
+    import scoreB from Beta
+    routine main of type action implements
+        create first of type Model from A set to build Model from A providing
+            value as 5
+        create second of type Model from B set to build Model from B providing
+            value as 5
+        show scoreA taking first
+        show scoreB taking second

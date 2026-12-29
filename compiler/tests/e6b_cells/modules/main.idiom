@@ -1,0 +1,13 @@
+module ModuleCells contains
+    import Record from Source as S
+    import Fault from Source as S
+    routine main of type action implements
+        create mutable value of type Record from S set to build Record from S providing
+            words as list of string containing "before"
+        attempt
+            set words from value to list of string containing "after"
+            raise Fault from S taking 7
+        recover taking err of type Fault from S then
+            verify message from err is 7
+            verify item at index 0 in words from value is "after"
+        show "module cells"

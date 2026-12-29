@@ -1,0 +1,20 @@
+module OptionalModules contains
+    import Parcel from Alpha as A
+    import makeParcel from Alpha as A
+    import Parcel from Beta as B
+    import makeParcel from Beta as B
+    routine main of type action implements
+        create a of type Parcel from A set to makeParcel from A taking 71
+        create b of type Parcel from B set to makeParcel from B taking "separate"
+        create oa of type optional Parcel from A set to present of Parcel from A taking a
+        create ob of type optional Parcel from B set to present of Parcel from B taking b
+        match oa with
+            when absent of Parcel from A then
+                show "unexpected"
+            when present of Parcel from A as p of type Parcel from A then
+                show data from p
+        match ob with
+            when absent of Parcel from B then
+                show "unexpected"
+            when present of Parcel from B as p of type Parcel from B then
+                show data from p

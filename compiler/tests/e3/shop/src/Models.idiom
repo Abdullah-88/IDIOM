@@ -1,0 +1,7 @@
+module Models contains
+    export Box
+    export Named
+    blueprint Box generic over T defines
+        property value of type T
+    contract Named abstracts
+        routine describe of type calculation taking obj of type Self giving back string

@@ -1,0 +1,7 @@
+module Functions contains
+    routine double of type calculation taking number of type integer giving back integer implements
+        create result of type integer set to number times 2
+        give back result
+    routine main of type action implements
+        create value of type integer set to double taking 4
+        show value

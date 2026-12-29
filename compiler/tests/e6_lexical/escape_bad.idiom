@@ -1,0 +1,5 @@
+module EscapeScope contains
+    routine main of type action implements
+        resources
+            create local_file of type FileResource set to read resource open at "/dev/zero"
+        show read resource byte at local_file

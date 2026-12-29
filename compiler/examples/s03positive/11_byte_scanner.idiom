@@ -1,0 +1,10 @@
+module Scanner contains
+    routine main of type action implements
+        create source of type string set to read file at "source.txt"
+        create mutable cursor of type integer set to 0
+        create mutable out of type text buffer set to empty text buffer
+        while cursor less than length of source loop
+            create b of type integer set to byte at index cursor in source
+            append text text of byte b into out
+            set cursor to cursor plus 1
+        show contents of out

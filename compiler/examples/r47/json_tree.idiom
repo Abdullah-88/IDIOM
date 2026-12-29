@@ -1,0 +1,52 @@
+module JsonNavigation contains
+    import JsonTree from StdJsonTree
+    import JsonMember from StdJsonTree
+    import JsonTreeResult from StdJsonTree
+    import jsonParseTree from StdJsonTree
+    import jsonTreeChildAt from StdJsonTree
+    import jsonTreeObjectValueRaw from StdJsonTree
+    routine main of type action implements
+        create document of type JsonTreeResult set to jsonParseTree taking "{\"a\":[17,null],\"a\":99}"
+        match document with
+            when TreeParsed as root of type JsonTree then
+                create found of type optional JsonTree set to jsonTreeObjectValueRaw taking root and "\"a\""
+                match found with
+                    when present of JsonTree as arr of type JsonTree then
+                        create first of type optional JsonTree set to jsonTreeChildAt taking arr and 0
+                        match first with
+                            when present of JsonTree as number of type JsonTree then
+                                match number with
+                                    when TreeNumber as raw of type string then
+                                        show raw
+                                    when TreeArray as children of type list of JsonTree then
+                                        show "wrong"
+                                    when TreeObject as entries of type list of JsonMember then
+                                        show "wrong"
+                                    when TreeString as raw of type string then
+                                        show "wrong"
+                                    when TreeTrue then
+                                        show "wrong"
+                                    when TreeFalse then
+                                        show "wrong"
+                                    when TreeNull then
+                                        show "wrong"
+                            when absent of JsonTree then
+                                show "wrong"
+                        create outside of type optional JsonTree set to jsonTreeChildAt taking arr and 2
+                        match outside with
+                            when present of JsonTree as unexpected of type JsonTree then
+                                show "wrong"
+                            when absent of JsonTree then
+                                show "none"
+                    when absent of JsonTree then
+                        show "wrong"
+                create missing of type optional JsonTree set to jsonTreeObjectValueRaw taking root and "\"b\""
+                match missing with
+                    when present of JsonTree as unexpected of type JsonTree then
+                        show "wrong"
+                    when absent of JsonTree then
+                        show "missing"
+            when TreeMalformed then
+                show "wrong"
+            when TreeLimit then
+                show "wrong"

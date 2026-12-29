@@ -1,0 +1,37 @@
+module ArithmeticMatrix contains
+    import checkedAddInt from StdSafeInts
+    import checkedSubtractInt from StdSafeInts
+    import checkedMultiplyInt from StdSafeInts
+    import checkedDivideInt from StdSafeInts
+    import checkedRemainderInt from StdSafeInts
+    routine report of type action taking result of type optional integer implements
+        match result with
+            when present of integer as number of type integer then
+                show number
+            when absent of integer then
+                show "absent"
+    routine main of type action implements
+        create mutable values of type list of integer set to empty list of integer
+        append negative 9223372036854775808 into values
+        append negative 9223372036854775807 into values
+        append negative 3037000500 into values
+        append negative 2 into values
+        append negative 1 into values
+        append 0 into values
+        append 1 into values
+        append 2 into values
+        append 3037000500 into values
+        append 9223372036854775806 into values
+        append 9223372036854775807 into values
+        for every lhs of type integer in values loop
+            for every rhs of type integer in values loop
+                create a of type optional integer set to checkedAddInt taking lhs and rhs
+                create b of type optional integer set to checkedSubtractInt taking lhs and rhs
+                create c of type optional integer set to checkedMultiplyInt taking lhs and rhs
+                create d of type optional integer set to checkedDivideInt taking lhs and rhs
+                create e of type optional integer set to checkedRemainderInt taking lhs and rhs
+                perform report taking a
+                perform report taking b
+                perform report taking c
+                perform report taking d
+                perform report taking e

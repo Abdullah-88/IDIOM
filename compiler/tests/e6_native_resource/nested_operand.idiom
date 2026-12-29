@@ -1,0 +1,7 @@
+module NestedOperand contains
+    routine main of type action implements
+        attempt
+            create source_file of type FileResource set to read resource open at "/dev/zero"
+            show read resource byte at source_file plus 1
+        recover taking err of type FileResourceFailure then
+            show "error"

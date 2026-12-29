@@ -1,0 +1,28 @@
+module ExceptionOrder contains
+    blueprint Pair defines
+        property firstValue of type integer
+        property secondValue of type integer
+    issue Failure carries
+        property message of type integer
+    routine maybe of type calculation taking n of type integer giving back integer implements
+        if n is 0 then
+            raise Failure taking n
+        give back n
+    routine consumeText of type calculation taking value of type string giving back integer implements
+        show value
+        give back 1
+    routine main of type action implements
+        attempt
+            create mutable source of type string set to "first"
+            create pair of type Pair set to build Pair providing
+                firstValue as maybe taking 0
+                secondValue as consumeText taking move source
+        recover taking err of type Failure then
+            show "caught first"
+        attempt
+            create mutable source of type string set to "second"
+            create pair of type Pair set to build Pair providing
+                firstValue as consumeText taking move source
+                secondValue as maybe taking 0
+        recover taking err of type Failure then
+            show "caught second"

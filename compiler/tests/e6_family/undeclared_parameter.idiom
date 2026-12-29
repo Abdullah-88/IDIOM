@@ -1,0 +1,5 @@
+module NoFamily contains
+    routine consume of type action taking p of type resource Missing implements
+        show 1
+    routine main of type action implements
+        show 2

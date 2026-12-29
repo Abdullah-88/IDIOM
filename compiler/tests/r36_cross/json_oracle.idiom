@@ -1,0 +1,39 @@
+module ArrayOracle contains
+    import JsonDocument from StdJson
+    import JsonNode from StdJson
+    import jsonParse from StdJson
+    import jsonArrayIndex from StdJsonQuery
+    import jsonArraySize from StdJsonQuery
+    import jsonNodeText from StdJsonQuery
+    routine inspectArray of type action taking sourceText of type string and nodes of type list of JsonNode implements
+        create count of type optional integer set to jsonArraySize taking nodes and 0
+        match count with
+            when absent of integer then
+                show "not-array"
+            when present of integer as size of type integer then
+                show size
+                create mutable i of type integer set to 0
+                while i less than size loop
+                    create indexValue of type optional integer set to jsonArrayIndex taking nodes and 0 and i
+                    match indexValue with
+                        when absent of integer then
+                            verify false
+                        when present of integer as indexNumber of type integer then
+                            show indexNumber
+                            create rawValue of type optional string set to jsonNodeText taking sourceText and nodes and indexNumber
+                            match rawValue with
+                                when absent of string then
+                                    verify false
+                                when present of string as rawText of type string then
+                                    show rawText
+                    set i to i plus 1
+    routine main of type action implements
+        create sourceText of type string set to argument at index 0
+        create document of type JsonDocument set to jsonParse taking sourceText
+        match document with
+            when JsonParsed as nodes of type list of JsonNode then
+                perform inspectArray taking sourceText and nodes
+            when JsonMalformed then
+                show "malformed"
+            when JsonDocumentLimit then
+                show "limit"

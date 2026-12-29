@@ -1,0 +1,21 @@
+module ParameterPropagation contains
+    issue Fault carries
+        property message of type integer
+    issue Other carries
+        property message of type integer
+    routine work of type action taking source of type list of string implements
+        attempt
+            create taken of type list of string set to move source
+            verify item at index 0 in taken is "payload"
+            raise Fault taking 1
+        recover taking err of type Fault then
+            verify message from err is 1
+            raise Other taking 2
+    routine main of type action implements
+        create mutable original of type list of string set to list of string containing "payload"
+        attempt
+            perform work taking move original
+            verify false
+        recover taking err of type Other then
+            verify message from err is 2
+        show "parameter propagation"

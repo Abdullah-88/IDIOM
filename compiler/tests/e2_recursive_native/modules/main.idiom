@@ -1,0 +1,10 @@
+module ExternalTrees contains
+    import Tree from Trees as T
+    import makeLeaf from Trees as T
+    routine main of type action implements
+        create leaf of type Tree from T set to makeLeaf from T taking 11
+        create root of type Tree from T set to build Tree from T providing
+            value as 22
+            children as list of Tree from T containing leaf
+        create child of type Tree from T set to item at index 0 in children from root
+        show value from child

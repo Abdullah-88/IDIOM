@@ -1,0 +1,7 @@
+module Numeric contains
+    routine main of type action implements
+        create number of type integer set to 10
+        if true then
+            create number of type integer set to 20
+            show text of integer number
+        show text of integer number

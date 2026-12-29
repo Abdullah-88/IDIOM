@@ -1,0 +1,6 @@
+module App contains
+    import answer from Alpha as A
+    import answer from Beta as B
+    routine main of type action implements
+        show answer from A taking 1
+        show answer from B taking 1

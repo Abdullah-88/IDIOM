@@ -1,0 +1,15 @@
+module TypedForward contains
+    issue MarkerFailure carries
+        property message of type string
+    routine main of type action implements
+        create mutable counter of type integer set to 0
+        while counter less than 200 loop
+            attempt
+                resources
+                    create local_file of type FileResource set to read resource open at "/dev/zero"
+                    raise MarkerFailure taking "preserved payload"
+                verify false
+            recover taking err of type MarkerFailure then
+                verify message from err is "preserved payload"
+                set counter to counter plus 1
+        show "typed issue forwarding passed"

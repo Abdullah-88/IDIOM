@@ -1,0 +1,16 @@
+module Promote contains
+    routine main of type action implements
+        attempt
+            create mutable stable of type FileResource set to read resource open at "/dev/zero"
+            create mutable backup of type BufferResource set to buffer containing "A"
+            attempt
+                create replacement of type FileResource set to read resource open at "/dev/null"
+                create alternate of type BufferResource set to buffer containing "B"
+                set stable to move replacement
+                set backup to move alternate
+            recover taking innerFailure of type FileResourceFailure then
+                show read resource byte at stable
+            show read resource byte at stable
+            show read resource byte at backup
+        recover taking failure of type FileResourceFailure then
+            show "outer"

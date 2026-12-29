@@ -1,0 +1,18 @@
+module ResourceLoopTransfers contains
+    routine main of type action implements
+        create mutable count of type integer set to 0
+        while count less than 200 loop
+            set count to count plus 1
+            attempt
+                create continue_file of type FileResource set to read resource open at "/dev/zero"
+                continue
+            recover taking err of type FileResourceFailure then
+                verify false
+        while true loop
+            attempt
+                create break_file of type FileResource set to read resource open at "/dev/zero"
+                break
+            recover taking err of type FileResourceFailure then
+                verify false
+        verify count is 200
+        show "loop transfer cleanup passed"

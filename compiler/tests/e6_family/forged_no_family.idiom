@@ -1,0 +1,5 @@
+module Forged contains
+    blueprint e6r__Fake defines
+        property number of type integer
+    routine main of type action implements
+        show 1

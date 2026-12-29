@@ -1,0 +1,10 @@
+module ForNested contains
+    routine main of type action implements
+        create mutable outer_values of type list of integer set to empty list of integer
+        append 1 into outer_values
+        append 2 into outer_values
+        create inner_values of type list of integer set to list of integer containing 7
+        for every outer_value of type integer in outer_values loop
+            for every inner_value of type integer in inner_values loop
+                show outer_value
+                show inner_value

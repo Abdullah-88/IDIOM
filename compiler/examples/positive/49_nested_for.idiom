@@ -1,0 +1,8 @@
+module Nested contains
+    routine main of type action implements
+        create first of type list of integer set to list of integer containing 2
+        create second of type list of integer set to list of integer containing 4
+        for every x of type integer in first loop
+            for every y of type integer in second loop
+                create z of type integer set to x times y
+                show z

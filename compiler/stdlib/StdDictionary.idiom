@@ -1,0 +1,47 @@
+module StdDictionary contains
+    export TextEntry
+    export putText
+    export getText
+    export removeText
+    export hasKey
+    export dictionaryKeys
+    blueprint TextEntry defines
+        property keyText of type string
+        property storedText of type string
+    routine hasKey of type calculation taking entries of type list of TextEntry and wanted of type string giving back boolean implements
+        for every entry of type TextEntry in entries loop
+            if keyText from entry is wanted then
+                give back true
+        give back false
+    routine getText of type calculation taking entries of type list of TextEntry and wanted of type string giving back optional string implements
+        for every entry of type TextEntry in entries loop
+            if keyText from entry is wanted then
+                give back present of string taking storedText from entry
+        give back absent of string
+    routine dictionaryKeys of type calculation taking entries of type list of TextEntry giving back list of string implements
+        create mutable keys of type list of string set to empty list of string
+        for every entry of type TextEntry in entries loop
+            append keyText from entry into keys
+        give back keys
+    routine putText of type calculation taking entries of type list of TextEntry and wanted of type string and newText of type string giving back list of TextEntry implements
+        create replacement of type TextEntry set to build TextEntry providing
+            keyText as wanted
+            storedText as newText
+        create mutable updated of type list of TextEntry set to empty list of TextEntry
+        create mutable found of type boolean set to false
+        for every entry of type TextEntry in entries loop
+            if keyText from entry is wanted then
+                if not found then
+                    append replacement into updated
+                set found to true
+            otherwise
+                append entry into updated
+        if not found then
+            append replacement into updated
+        give back updated
+    routine removeText of type calculation taking entries of type list of TextEntry and unwanted of type string giving back list of TextEntry implements
+        create mutable updated of type list of TextEntry set to empty list of TextEntry
+        for every entry of type TextEntry in entries loop
+            if keyText from entry is not unwanted then
+                append entry into updated
+        give back updated

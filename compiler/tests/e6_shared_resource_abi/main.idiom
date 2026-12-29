@@ -1,0 +1,24 @@
+module App contains
+    import Fault from Hook as H
+    import startState from Hook
+    import doTransfer from Hook
+    import checkState from Hook
+    routine main of type action implements
+        perform startState taking 0
+        attempt
+            perform doTransfer taking 0
+            show "unexpected normal return"
+        recover taking err of type Fault from H then
+            show message from err
+        perform checkState taking 0
+        perform startState taking 0
+        attempt
+            perform doTransfer taking 1
+            show "unexpected normal return"
+        recover taking err of type Fault from H then
+            show message from err
+        perform checkState taking 1
+        perform startState taking 0
+        perform doTransfer taking 2
+        perform checkState taking 2
+        show "shared runtime passed"

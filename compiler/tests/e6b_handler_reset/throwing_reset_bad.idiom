@@ -1,0 +1,17 @@
+module ThrowingResetBad contains
+    issue Fault carries
+        property message of type integer
+    issue OtherFault carries
+        property message of type integer
+    routine fails of type calculation taking ignored of type integer giving back string implements
+        raise OtherFault taking 2
+    routine main of type action implements
+        create mutable source of type string set to "before"
+        attempt
+            attempt
+                create taken of type string set to move source
+                raise Fault taking 1
+            recover taking err of type Fault then
+                set source to fails taking 0
+        recover taking err of type OtherFault then
+            show source

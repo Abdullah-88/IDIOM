@@ -1,0 +1,31 @@
+module StdMeasures contains
+    import sortedInts from StdIntegerMath
+    export greatestDivisor
+    export modeInt
+    routine greatestDivisor of type calculation taking lhs of type integer and rhs of type integer giving back optional integer implements
+        if lhs less than 0 or rhs less than 0 then
+            give back absent of integer
+        create mutable a of type integer set to lhs
+        create mutable b of type integer set to rhs
+        while b is not 0 loop
+            create residue of type integer set to a remainder b
+            set a to b
+            set b to residue
+        give back present of integer taking a
+    routine modeInt of type calculation taking values of type list of integer giving back optional integer implements
+        if length of values is 0 then
+            give back absent of integer
+        create ordered of type list of integer set to sortedInts taking values
+        create mutable previous of type integer set to item at index 0 in ordered
+        create mutable best of type integer set to previous
+        create mutable count of type integer set to 0
+        create mutable longest of type integer set to 0
+        for every current of type integer in ordered loop
+            if current is not previous then
+                set count to 0
+                set previous to current
+            set count to count plus 1
+            if count greater than longest then
+                set longest to count
+                set best to current
+        give back present of integer taking best

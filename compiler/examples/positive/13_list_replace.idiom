@@ -1,0 +1,7 @@
+module Lists contains
+    routine main of type action implements
+        create mutable nums of type list of integer set to list of integer containing 1
+        create previous of type integer set to item at index 0 in nums
+        set item at index 0 in nums to previous plus 8
+        create changed of type integer set to item at index 0 in nums
+        show changed

@@ -1,0 +1,44 @@
+module ObjectTest contains
+    import JsonNode from StdJson
+    import JsonDocument from StdJson
+    import jsonParse from StdJson
+    import jsonObjectSize from StdJsonQuery
+    import jsonObjectKeyIndex from StdJsonQuery
+    import jsonObjectValueIndex from StdJsonQuery
+    import jsonNodeText from StdJsonQuery
+    routine printIndex of type action taking sourceText of type string and nodes of type list of JsonNode and indexValue of type optional integer implements
+        match indexValue with
+            when absent of integer then
+                show "absent"
+            when present of integer as position of type integer then
+                show position
+                create token of type optional string set to jsonNodeText taking sourceText and nodes and position
+                match token with
+                    when present of string as rawText of type string then
+                        show rawText
+                    when absent of string then
+                        verify false
+    routine inspectObject of type action taking sourceText of type string and nodes of type list of JsonNode implements
+        create count of type optional integer set to jsonObjectSize taking nodes and 0
+        match count with
+            when absent of integer then
+                show "not-object"
+            when present of integer as size of type integer then
+                show size
+                create mutable i of type integer set to negative 1
+                while i at most size loop
+                    create keyIndex of type optional integer set to jsonObjectKeyIndex taking nodes and 0 and i
+                    create valueIndex of type optional integer set to jsonObjectValueIndex taking nodes and 0 and i
+                    perform printIndex taking sourceText and nodes and keyIndex
+                    perform printIndex taking sourceText and nodes and valueIndex
+                    set i to i plus 1
+    routine main of type action implements
+        create sourceText of type string set to argument at index 0
+        create document of type JsonDocument set to jsonParse taking sourceText
+        match document with
+            when JsonParsed as nodes of type list of JsonNode then
+                perform inspectObject taking sourceText and nodes
+            when JsonMalformed then
+                show "malformed"
+            when JsonDocumentLimit then
+                show "limit"

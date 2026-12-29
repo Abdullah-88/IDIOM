@@ -1,0 +1,14 @@
+module StdCsvFiles contains
+    import CsvRow from StdCsv
+    import parseCsv from StdCsv
+    import formatCsv from StdCsv
+    import readTextChecked from StdCheckedFiles
+    import writeTextChecked from StdCheckedFiles
+    export readCsvChecked
+    export writeCsvChecked
+    routine readCsvChecked of type calculation taking pathText of type string giving back optional list of CsvRow implements
+        create raw of type string set to readTextChecked taking pathText
+        give back parseCsv taking raw
+    routine writeCsvChecked of type action taking pathText of type string and rows of type list of CsvRow implements
+        create contentText of type string set to formatCsv taking rows
+        perform writeTextChecked taking pathText and contentText

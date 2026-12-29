@@ -1,0 +1,4 @@
+module Writer contains
+    export writePayload
+    routine writePayload of type action taking pathText of type string and bytes of type list of integer implements
+        write checked file at pathText containing bytes

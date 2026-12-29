@@ -1,0 +1,4 @@
+module Multiply contains
+    routine main of type action implements
+        create result of type integer set to 9223372036854775807 times 2
+        show result

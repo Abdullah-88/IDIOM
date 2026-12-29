@@ -1,0 +1,20 @@
+module RecursivePatterns contains
+    choices Tree enumerate
+        choice Leaf taking integer
+        choice Branch taking list of Tree
+    routine main of type action implements
+        create child of type Tree set to choice Leaf taking 7
+        create node of type Tree set to choice Branch taking list of Tree containing child
+        create opt of type optional Tree set to present of Tree taking node
+        match opt with
+            when absent of Tree then
+                show 0
+            when present of Tree as outerTree of type Tree then
+                match outerTree with
+                    when Leaf as amount of type integer then
+                        show amount
+                    when Branch as children of type list of Tree then
+                        create innerTree of type Tree set to item at index 0 in children
+                        match innerTree with
+                            when Leaf as amount of type integer then
+                                show amount

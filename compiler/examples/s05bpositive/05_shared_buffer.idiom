@@ -1,0 +1,7 @@
+module BorrowTests contains
+    routine main of type action implements
+        create mutable buffer of type text buffer set to empty text buffer
+        append text "abc" into buffer
+        borrow buffer within
+            show length of buffer
+            show contents of buffer

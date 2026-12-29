@@ -1,0 +1,12 @@
+module Race contains
+    routine sendOne of type action taking q of type channel of integer implements
+        send 7 into q
+    routine reader of type action taking q of type channel of integer implements
+        receive from q
+    routine main of type action implements
+        tasks
+            create q of type channel of integer set to 1
+            create x of type task handle set to start task reader taking q
+            create y of type task handle set to start task reader taking q
+            create z of type task handle set to start task sendOne taking q
+            cancel task x

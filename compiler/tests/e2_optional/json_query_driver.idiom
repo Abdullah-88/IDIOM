@@ -1,0 +1,39 @@
+module JsonQueryDriver contains
+    import JsonNode from StdJson
+    import JsonDocument from StdJson
+    import jsonParse from StdJson
+    import IntegerParse from StdNumbers
+    import parseInteger from StdNumbers
+    import jsonNodeAt from StdJsonQuery
+    import jsonFirstChild from StdJsonQuery
+    import jsonObjectValueRaw from StdJsonQuery
+    routine printNode of type action taking result of type optional JsonNode implements
+        match result with
+            when present of JsonNode as node of type JsonNode then
+                create k of type string set to nodeKind from node
+                create a of type integer set to startByte from node
+                create b of type integer set to finishByte from node
+                create p of type integer set to parentIndex from node
+                show interpolate "{k}:{a}:{b}:{p}"
+            when absent of JsonNode then
+                show "none"
+    routine main of type action implements
+        create sourceText of type string set to read file at argument at index 0
+        create p of type IntegerParse set to parseInteger taking argument at index 1
+        create rawKey of type string set to argument at index 2
+        match p with
+            when ParsedInteger as parent of type integer then
+                create doc of type JsonDocument set to jsonParse taking sourceText
+                match doc with
+                    when JsonParsed as nodes of type list of JsonNode then
+                        perform printNode taking jsonNodeAt taking nodes and parent
+                        perform printNode taking jsonFirstChild taking nodes and parent
+                        perform printNode taking jsonObjectValueRaw taking sourceText and nodes and parent and rawKey
+                    when JsonMalformed then
+                        show "invalid"
+                    when JsonDocumentLimit then
+                        show "limit"
+            when InvalidInteger then
+                show "invalid index"
+            when IntegerOutOfRange then
+                show "invalid index"

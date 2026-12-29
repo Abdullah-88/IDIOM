@@ -1,0 +1,5 @@
+module Invalid contains
+    routine main of type action implements
+        create word of type string set to "hi"
+        for every element of type string in word loop
+            show element

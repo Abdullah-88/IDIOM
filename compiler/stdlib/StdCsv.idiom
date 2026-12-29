@@ -1,0 +1,87 @@
+module StdCsv contains
+    export CsvRow
+    export parseCsv
+    export formatCsv
+    blueprint CsvRow defines
+        property cells of type list of string
+    routine parseCsv of type calculation taking sourceText of type string giving back optional list of CsvRow implements
+        create mutable rows of type list of CsvRow set to empty list of CsvRow
+        create mutable fields of type list of string set to empty list of string
+        create mutable cell of type text buffer set to empty text buffer
+        create mutable quoted of type boolean set to false
+        create mutable closed of type boolean set to false
+        create mutable startByte of type integer set to 0
+        create mutable cursor of type integer set to 0
+        create size of type integer set to length of sourceText
+        while cursor at most size loop
+            create mutable code of type integer set to negative 1
+            if cursor less than size then
+                set code to byte at index cursor in sourceText
+            if quoted then
+                if code is negative 1 then
+                    give back absent of list of CsvRow
+                if code is 34 then
+                    create span of type integer set to cursor minus startByte
+                    append text slice of sourceText from index mathematical(startByte) taking span into cell
+                    set quoted to false
+                    set closed to true
+                    set startByte to cursor plus 1
+            otherwise
+                if code is 34 then
+                    if closed then
+                        append text "\"" into cell
+                    otherwise
+                        if cursor is not startByte then
+                            give back absent of list of CsvRow
+                    set quoted to true
+                    set closed to false
+                    set startByte to cursor plus 1
+                otherwise
+                    if code is 44 or code is 10 or code is 13 or code is negative 1 then
+                        if code is negative 1 and not closed and startByte is size and length of fields is 0 then
+                            break
+                        if not closed then
+                            create span of type integer set to cursor minus startByte
+                            append text slice of sourceText from index mathematical(startByte) taking span into cell
+                        append contents of cell into fields
+                        clear text buffer cell
+                        set closed to false
+                        if code is not 44 then
+                            create row of type CsvRow set to build CsvRow providing
+                                cells as fields
+                            append row into rows
+                            set fields to empty list of string
+                            if code is 13 and cursor plus 1 less than size then
+                                create following of type integer set to cursor plus 1
+                                if byte at index following in sourceText is 10 then
+                                    set cursor to following
+                        set startByte to cursor plus 1
+                    otherwise
+                        if closed then
+                            give back absent of list of CsvRow
+            set cursor to cursor plus 1
+        give back present of list of CsvRow taking rows
+    routine formatCsv of type calculation taking rows of type list of CsvRow giving back string implements
+        create mutable outputText of type text buffer set to empty text buffer
+        for every row of type CsvRow in rows loop
+            create fields of type list of string set to cells from row
+            create mutable initial of type boolean set to true
+            for every fieldText of type string in fields loop
+                if not initial then
+                    append text "," into outputText
+                set initial to false
+                append text "\"" into outputText
+                create mutable startByte of type integer set to 0
+                create mutable cursor of type integer set to 0
+                while cursor less than length of fieldText loop
+                    if byte at index cursor in fieldText is 34 then
+                        create span of type integer set to cursor minus startByte
+                        append text slice of fieldText from index mathematical(startByte) taking span into outputText
+                        append text "\"\"" into outputText
+                        set startByte to cursor plus 1
+                    set cursor to cursor plus 1
+                create tailSize of type integer set to length of fieldText minus startByte
+                append text slice of fieldText from index mathematical(startByte) taking tailSize into outputText
+                append text "\"" into outputText
+            append text "\n" into outputText
+        give back contents of outputText

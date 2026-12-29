@@ -1,0 +1,5 @@
+module Numeric contains
+    routine format of type calculation generic over T taking value of type T giving back string implements
+        give back text of integer value
+    routine main of type action implements
+        show "bad"

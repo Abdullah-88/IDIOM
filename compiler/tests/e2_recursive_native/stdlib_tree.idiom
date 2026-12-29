@@ -1,0 +1,26 @@
+module TreeLibrary contains
+    import IntTree from StdIntTree
+    import treeLeaf from StdIntTree
+    import treeBranch from StdIntTree
+    import treeChildAt from StdIntTree
+    import treeChildCount from StdIntTree
+    routine main of type action implements
+        create one of type IntTree set to treeLeaf taking 1
+        create two of type IntTree set to treeLeaf taking 2
+        create mutable branches of type list of IntTree set to list of IntTree containing one
+        append two into branches
+        create root of type IntTree set to treeBranch taking 0 and branches
+        set item at index 0 in branches to two
+        show treeChildCount taking root
+        create mutable maybe of type optional IntTree set to treeChildAt taking root and 0
+        match maybe with
+            when present of IntTree as child of type IntTree then
+                show value from child
+            when absent of IntTree then
+                show "unexpected"
+        set maybe to treeChildAt taking root and 2
+        match maybe with
+            when present of IntTree then
+                show "unexpected"
+            when absent of IntTree then
+                show "absent"

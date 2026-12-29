@@ -1,0 +1,6 @@
+module Example contains
+    choices Color enumerate
+        choice Red
+        choice Red
+    routine main of type action implements
+        show "bad"

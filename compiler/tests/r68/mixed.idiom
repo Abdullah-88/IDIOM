@@ -1,0 +1,6 @@
+module Mixed contains
+    routine mixed of type calculation generic over T and N taking leftFile of type borrowed T and amount of type N and owned of type T and rightFile of type borrowed T giving back T implements
+        show read resource byte at leftFile
+        show amount
+        show read resource byte at rightFile
+        give back owned

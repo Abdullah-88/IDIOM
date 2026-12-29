@@ -1,0 +1,33 @@
+module RecursiveRecovery contains
+    blueprint Tree defines
+        property value of type integer
+        property label of type string
+        property children of type list of Tree
+    issue Failure carries
+        property message of type Tree
+    routine fail of type action taking unused of type integer implements
+        create leaf of type Tree set to build Tree providing
+            value as 11
+            label as "leaf"
+            children as empty list of Tree
+        create root of type Tree set to build Tree providing
+            value as 22
+            label as "root"
+            children as list of Tree containing leaf
+        raise Failure taking root
+    routine main of type action implements
+        attempt
+            attempt
+                perform fail taking 0
+            recover taking caught of type Failure then
+                propagate Failure taking caught
+        recover taking err of type Failure then
+            create mutable tree of type Tree set to message from err
+            create snapshot of type Tree set to tree
+            exclusive tree guarding
+                set value from tree to 33
+            create moved of type Tree set to move tree
+            create child of type Tree set to item at index 0 in children from moved
+            show value from snapshot
+            show value from moved
+            show label from child

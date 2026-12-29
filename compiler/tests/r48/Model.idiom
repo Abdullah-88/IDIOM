@@ -1,0 +1,11 @@
+module Model contains
+    export Data
+    export Nested
+    blueprint Nested defines
+        property count of type integer
+    blueprint Data defines
+        property label of type string
+        property active of type boolean
+        property inner of type Nested
+        property numbers of type list of integer
+        property maybe of type optional string

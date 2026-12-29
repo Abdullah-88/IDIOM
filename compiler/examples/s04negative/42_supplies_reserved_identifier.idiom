@@ -1,0 +1,4 @@
+module Bad contains
+    routine main of type action implements
+        create supplies of type integer set to 1
+        show supplies

@@ -1,0 +1,4 @@
+module ForUnknownCollection contains
+    routine main of type action implements
+        for every element of type integer in missing loop
+            show element

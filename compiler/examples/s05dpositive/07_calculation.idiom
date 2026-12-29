@@ -1,0 +1,7 @@
+module Numeric contains
+    routine twice of type calculation taking value of type integer giving back integer implements
+        create answer of type integer set to value times 2
+        give back answer
+    routine main of type action implements
+        create result of type integer set to twice taking 8
+        show text of integer result

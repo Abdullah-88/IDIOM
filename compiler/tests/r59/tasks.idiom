@@ -1,0 +1,21 @@
+module Jobs contains
+    routine producer of type action taking outgoing of type channel of integer implements
+        create base of type integer set to number of arguments
+        send base plus 41 into outgoing
+    routine sink of type action taking incoming of type channel of integer implements
+        receive from incoming
+    routine main of type action implements
+        tasks
+            create queue of type channel of integer set to 1
+            create a of type task handle set to start task producer taking queue
+            create b of type task handle set to start task producer taking queue
+            create collected2 of type integer set to receive from queue
+            show collected2
+            create collected3 of type integer set to receive from queue
+            show collected3
+            join task a
+        tasks
+            create queue of type channel of integer set to 1
+            create waiter of type task handle set to start task sink taking queue
+            cancel task waiter
+            join task waiter

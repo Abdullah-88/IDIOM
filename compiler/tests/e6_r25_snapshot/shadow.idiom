@@ -1,0 +1,10 @@
+module ShadowSnapshot contains
+    routine main of type action implements
+        create outer of type list of integer set to list of integer containing 2
+        create mutable sum of type integer set to 0
+        for every n of type integer in outer loop
+            create outer of type list of integer set to list of integer containing 5
+            for every n of type integer in outer loop
+                set sum to sum plus n
+            set sum to sum plus n
+        show sum

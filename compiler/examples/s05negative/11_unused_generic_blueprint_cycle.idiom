@@ -1,0 +1,5 @@
+module S05 contains
+    blueprint Box generic over T defines
+        property child of type Box of T
+    routine main of type action implements
+        show "ready"

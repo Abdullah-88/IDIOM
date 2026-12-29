@@ -1,0 +1,11 @@
+module Reinit contains
+    blueprint Box defines
+        property value of type integer
+    routine main of type action implements
+        create mutable a of type Box set to build Box providing
+            value as 1
+        create b of type Box set to move a
+        set a to build Box providing
+            value as 9
+        show value from a
+        show value from b

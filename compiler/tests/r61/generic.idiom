@@ -1,0 +1,11 @@
+module GenericPure contains
+    blueprint Branch generic over T defines
+        property value of type T
+        property children of type list of Branch of T
+    routine getValue of type calculation taking input of type Branch of integer giving back integer implements
+        give back value from input
+    routine main of type action implements
+        create sample of type Branch of integer set to build Branch of integer providing
+            value as 42
+            children as empty list of Branch of integer
+        show interpolate "{getValue taking sample}"

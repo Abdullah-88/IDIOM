@@ -1,0 +1,5 @@
+{"cases": [
+  {"file": "examples/s03bpositive/01_clear_buffer.idiom", "exit_code": 0, "stdout": "hello\nnew\n"},
+  {"file": "examples/s03bpositive/02_symbol_table.idiom", "exit_code": 0, "stdout": "0\n1\ntrue\nfalse\n-1\n1\ntrue\n"},
+  {"file": "examples/s03bpositive/04_clear_idempotent.idiom", "exit_code": 0, "stdout": "there\n"}
+]}

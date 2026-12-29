@@ -1,0 +1,8 @@
+module Output contains
+    routine main of type action implements
+        create mutable buf of type text buffer set to empty text buffer
+        append text "first" into buf
+        append text text of byte 10 into buf
+        append text "second" into buf
+        write file at "destination.txt" containing contents of buf
+        show length of buf

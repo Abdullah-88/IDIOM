@@ -1,0 +1,20 @@
+module RecursiveReset contains
+    blueprint Tree defines
+        property value of type string
+        property children of type list of Tree
+    issue Fault carries
+        property message of type integer
+    routine main of type action implements
+        create mutable source of type Tree set to build Tree providing
+            value as "before"
+            children as empty list of Tree
+        attempt
+            create taken of type Tree set to move source
+            verify value from taken is "before"
+            raise Fault taking 1
+        recover taking err of type Fault then
+            set source to build Tree providing
+                value as "after"
+                children as empty list of Tree
+        verify value from source is "after"
+        show "recursive reset"

@@ -1,0 +1,20 @@
+module Measures contains
+    import modeInt from StdMeasures
+    import greatestDivisor from StdMeasures
+    routine main of type action implements
+        create mutable samples of type list of integer set to list of integer containing 4
+        append 3 into samples
+        append 3 into samples
+        append 4 into samples
+        create modeValue of type optional integer set to modeInt taking samples
+        match modeValue with
+            when present of integer as value of type integer then
+                show value
+            otherwise
+                show "Empty"
+        create divisor of type optional integer set to greatestDivisor taking 54 and 24
+        match divisor with
+            when present of integer as answer of type integer then
+                show answer
+            otherwise
+                show "Invalid"

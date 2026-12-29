@@ -1,0 +1,3 @@
+module Bad contains
+    routine main of type action implements
+        create values of type list of text buffer set to empty list of text buffer

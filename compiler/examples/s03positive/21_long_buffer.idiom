@@ -1,0 +1,8 @@
+module LongBuffer contains
+    routine main of type action implements
+        create mutable out of type text buffer set to empty text buffer
+        create mutable i of type integer set to 0
+        while i less than 100000 loop
+            append text "q" into out
+            set i to i plus 1
+        show length of out

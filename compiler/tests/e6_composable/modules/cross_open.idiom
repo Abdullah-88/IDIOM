@@ -1,0 +1,7 @@
+module App contains
+    import Reader from Alpha as A
+    import Reader from Beta as B
+    routine main of type action implements
+        resources
+            create a_file of type resource Reader from A set to read resource open Reader from B at "/dev/zero"
+            show read resource byte at a_file

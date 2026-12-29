@@ -1,0 +1,9 @@
+module CallField contains
+    blueprint Box defines
+        property x of type integer
+    routine box_of of type calculation taking value of type integer giving back Box implements
+        create b of type Box set to build Box providing
+            x as value
+        give back b
+    routine main of type action implements
+        show x from box_of taking 42

@@ -1,0 +1,14 @@
+module LocalList contains
+    routine adjust of type calculation taking vals of type list of integer giving back list of integer implements
+        create mutable localVals of type list of integer set to vals
+        append 9 into localVals
+        create result of type list of integer set to move localVals
+        set localVals to list of integer containing 100
+        give back result
+    routine total of type calculation taking vals of type list of integer giving back integer implements
+        create result of type list of integer set to adjust taking vals
+        give back item at index 0 in result plus item at index 1 in result
+    routine main of type action implements
+        create original of type list of integer set to list of integer containing 4
+        show interpolate "{total taking original}"
+        show length of original

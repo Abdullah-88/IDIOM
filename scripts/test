@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PYTHONDONTWRITEBYTECODE=1
+export IDIOM_CC=${CC:-gcc}
+exe=$PWD/build/bin/idiom
+test -x "$exe" || scripts/build
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+python3 scripts/stdlib.py | diff -u docs/stdlib.md -
+check_output(){
+    "$exe" check "examples/$1.idiom"
+    "$exe" run "examples/$1.idiom" >"$tmp/result"
+    printf '%s\n' "$2" | diff -u - "$tmp/result"
+}
+check_output hello 'Hello, IDIOM!'
+check_output total 15
+check_output sum 42
+check_output orders $'Standard delivery\nFree delivery'
+sed 's/ of type integer set to/ set to/' examples/total.idiom >"$tmp/invalid.idiom"
+if "$exe" check "$tmp/invalid.idiom" >"$tmp/log" 2>&1;then exit 1;fi
+grep -q 'IDIOM-S1|' "$tmp/log"
+scripts/install "$tmp/installed"
+"$tmp/installed/bin/idiom" run examples/sum.idiom | grep -qx 42
+cd compiler
+python3 tests/r102/workspace.py "$exe"
+if [[ ${1:-} == --extended ]]; then
+    python3 tests/r102/check.py "$exe" "$IDIOM_CC"
+    bash tests/r102/run.sh
+fi
+echo 'IDIOM checks passed'

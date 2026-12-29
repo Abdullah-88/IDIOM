@@ -1,0 +1,12 @@
+module Borrowing contains
+    routine chooseSecond of type calculation taking first of type borrowed FileResource and second of type borrowed FileResource giving back borrowed FileResource implements
+        give back second
+    routine main of type action implements
+        attempt
+            create leftFile of type FileResource set to read resource open at "/dev/null"
+            create rightFile of type FileResource set to read resource open at "/dev/zero"
+            create selected of type borrowed FileResource set to chooseSecond taking leftFile and rightFile
+            show read resource close at leftFile
+            show read resource byte at selected
+        recover taking failure of type FileResourceFailure then
+            show "caught"

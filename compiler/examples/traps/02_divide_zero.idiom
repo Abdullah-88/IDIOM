@@ -1,0 +1,5 @@
+module Divide contains
+    routine main of type action implements
+        create zero of type integer set to 0
+        create result of type integer set to 5 divided by zero
+        show result

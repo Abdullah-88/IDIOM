@@ -1,0 +1,12 @@
+module Nested contains
+    blueprint Person defines
+        property name of type string
+        property address of type Address
+    blueprint Address defines
+        property city of type string
+    routine main of type action implements
+        create p of type Person set to build Person providing
+            name as "Sam"
+            address as build Address providing
+                city as "Erbil"
+        show city from address from p

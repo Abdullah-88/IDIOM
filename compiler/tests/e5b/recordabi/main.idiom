@@ -1,0 +1,19 @@
+module App contains
+    import Parcel from Alpha as A
+    import makeParcel from Alpha as A
+    import changeParcel from Alpha as A
+    import Parcel from Beta as B
+    import makeParcel from Beta as B
+    routine main of type action implements
+        create first of type Parcel from A set to makeParcel from A taking "saved"
+        create second of type Parcel from B set to makeParcel from B taking true
+        create changed of type Parcel from A set to changeParcel from A taking first
+        create mutable i of type integer set to 0
+        while i less than 5000 loop
+            create transient of type Parcel from A set to makeParcel from A taking text of integer i
+            set i to i plus 1
+        show labelText from first
+        show labelText from changed
+        create savedNumbers of type list of integer set to numbers from first
+        show item at index 0 in savedNumbers
+        show flagValue from second

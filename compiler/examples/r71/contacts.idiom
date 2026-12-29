@@ -1,0 +1,23 @@
+module Contacts contains
+    import TextEntry from StdDictionary
+    import putText from StdDictionary
+    import getText from StdDictionary
+    import removeText from StdDictionary
+    import hasKey from StdDictionary
+    import dictionaryKeys from StdDictionary
+    import joinText from StdText
+    routine main of type action implements
+        create mutable contacts of type list of TextEntry set to empty list of TextEntry
+        set contacts to putText taking contacts and "Ana" and "123"
+        set contacts to putText taking contacts and "Ali" and "456"
+        set contacts to putText taking contacts and "Ana" and "789"
+        create names of type list of string set to dictionaryKeys taking contacts
+        show joinText taking names and ", "
+        create result of type optional string set to getText taking contacts and "Ana"
+        match result with
+            when present of string as phone of type string then
+                show phone
+            when absent of string then
+                show "Unknown"
+        set contacts to removeText taking contacts and "Ana"
+        show hasKey taking contacts and "Ana"

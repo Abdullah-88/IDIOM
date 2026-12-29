@@ -1,0 +1,4 @@
+module StdFiles contains
+    export pathExists
+    routine pathExists of type calculation taking pathText of type string giving back boolean implements
+        give back file exists at pathText

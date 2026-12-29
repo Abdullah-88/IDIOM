@@ -1,0 +1,20 @@
+{
+  "bad_constructor_signature": "E6R-C001",
+  "bad_destructor_signature": "E6R-C001",
+  "missing_destructor": "E6R-C001",
+  "indirect_effect": "E6R-C002",
+  "direct_effect": "E6R-C002",
+  "recursive_destructor": "E6R-C002",
+  "wrong_input": "S0-T004",
+  "byte_custom": "E6R-T001",
+  "payload_file": "E6R-T001",
+  "copy_custom": "E6R-T002",
+  "use_moved": "E6R-OWN002",
+  "double_close": "E6R-OWN002",
+  "cross_family": "S0-T004",
+  "unknown_payload": "E6R-C001",
+  "acquisition_effect": "E6R-C002",
+  "cross_scope": "E6R-OWN002",
+  "resource_parameter": "E6R-T002",
+  "resource_return": "E6R-T002"
+}

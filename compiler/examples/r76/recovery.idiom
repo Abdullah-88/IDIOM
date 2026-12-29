@@ -1,0 +1,22 @@
+module RecoverFiles contains
+    routine consumeFile of type action taking itemFile of type FileResource and witness of type borrowed FileResource implements
+        show read resource byte at witness
+        create missing of type FileResource set to read resource open at "/dev/null/invalid"
+        show read resource close at itemFile
+    routine transferFile of type action taking input of type FileResource and witness of type borrowed FileResource implements
+        create localView of type borrowed FileResource set to witness
+        perform consumeFile taking input and localView
+    routine main of type action implements
+        attempt
+            create input of type FileResource set to read resource open at "/dev/null"
+            create witness of type FileResource set to read resource open at "/dev/zero"
+            perform transferFile taking input and witness
+            show read resource close at witness
+        recover taking failure of type FileResourceFailure then
+            show message from failure
+        attempt
+            create restored of type FileResource set to read resource open at "/dev/zero"
+            show read resource byte at restored
+            show read resource close at restored
+        recover taking secondFailure of type FileResourceFailure then
+            show "failed"

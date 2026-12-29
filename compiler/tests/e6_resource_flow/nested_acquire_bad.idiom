@@ -1,0 +1,7 @@
+module NestedAcquireBad contains
+    routine main of type action implements
+        attempt
+            if true then
+                create file_token of type FileResource set to read resource open at "/dev/zero"
+        recover taking err of type FileResourceFailure then
+            verify false

@@ -1,0 +1,16 @@
+module GC contains
+    routine main of type action implements
+        create mutable i of type integer set to 0
+        create mutable saved of type list of string set to empty list of string
+        while i less than 3000 loop
+            set i to i plus 1
+            create mutable values of type list of string set to list of string containing text of integer i
+            exclusive values guarding
+                append "live" into values
+                if i less than 2999 then
+                    continue
+                append item at index 0 in values into saved
+                break
+        show length of saved
+        show item at index 0 in saved
+        show i

@@ -1,0 +1,12 @@
+module Test contains
+    blueprint Point defines
+        property n of type integer
+    routine first of type calculation generic over T taking items of type list of T giving back T implements
+        create result of type T set to item at index 0 in items
+        give back result
+    routine main of type action implements
+        create p of type Point set to build Point providing
+            n as 71
+        create items of type list of Point set to list of Point containing p
+        create result of type Point set to first of type Point taking items
+        show n from result

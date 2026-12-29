@@ -1,0 +1,5 @@
+module Direct contains
+    blueprint Tree defines
+        property child of type Tree
+    routine main of type action implements
+        show "invalid"

@@ -1,0 +1,7 @@
+module Scoped contains
+    routine main of type action implements
+        create value of type string set to "outer"
+        if true then
+            create value of type string set to slice of "ABCDEF" from index 1 taking 3
+            show value
+        show value

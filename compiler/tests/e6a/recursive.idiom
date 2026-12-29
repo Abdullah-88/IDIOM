@@ -1,0 +1,20 @@
+module RecursiveEffects contains
+    issue Failure carries
+        property message of type integer
+    issue Secondary carries
+        property message of type string
+    routine firstCall of type action taking n of type integer implements
+        if n is 0 then
+            raise Failure taking n
+        perform secondCall taking n minus 1
+    routine secondCall of type action taking n of type integer implements
+        if n is 0 then
+            raise Secondary taking "zero"
+        perform firstCall taking n minus 1
+    routine main of type action implements
+        attempt
+            perform firstCall taking 3
+        recover taking err of type Failure then
+            show message from err
+        recover taking err of type Secondary then
+            show message from err

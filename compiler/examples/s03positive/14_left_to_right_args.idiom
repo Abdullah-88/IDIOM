@@ -1,0 +1,13 @@
+module Sequencing contains
+    routine left of type calculation taking s of type string giving back integer implements
+        show s
+        give back 1
+    routine right of type calculation taking s of type string giving back integer implements
+        show s
+        give back 2
+    routine combine of type calculation taking a of type integer and b of type integer giving back integer implements
+        create out of type integer set to a plus b
+        give back out
+    routine main of type action implements
+        create total of type integer set to mathematical (left taking "L" + right taking "R")
+        show total

@@ -1,0 +1,26 @@
+module RecursiveOptionalValues contains
+    blueprint Node defines
+        property value of type integer
+        property child of type optional Node
+    routine main of type action implements
+        create mutable current of type Node set to build Node providing
+            value as 0
+            child as absent of Node
+        create mutable i of type integer set to 1
+        while i at most 30 loop
+            create next of type Node set to build Node providing
+                value as i
+                child as present of Node taking current
+            set current to move next
+            set i to i plus 1
+        create mutable count of type integer set to 0
+        create mutable running of type boolean set to true
+        while running loop
+            create child of type optional Node set to child from current
+            match child with
+                when absent of Node then
+                    set running to false
+                when present of Node as tail of type Node then
+                    set current to tail
+                    set count to count plus 1
+        show count

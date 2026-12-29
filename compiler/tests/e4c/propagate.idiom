@@ -1,0 +1,16 @@
+module Propagation contains
+    issue Fault carries
+        property message of type integer
+    issue OtherFault carries
+        property message of type boolean
+    routine main of type action implements
+        attempt
+            attempt
+                raise Fault taking 42
+            recover taking err of type OtherFault then
+                show "wrong"
+            recover taking err of type Fault then
+                propagate Fault taking err
+        recover taking err of type Fault then
+            show message from err
+        show "done"

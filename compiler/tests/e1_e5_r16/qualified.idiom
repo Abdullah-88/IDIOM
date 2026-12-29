@@ -1,0 +1,34 @@
+module QualifiedVariants contains
+    choices Traffic enumerate
+        choice Stop
+        choice Ready taking integer
+    choices Device enumerate
+        choice Stop
+        choice Ready taking string
+    choices Container enumerate
+        choice Wrapped taking Traffic
+        choice EmptyContainer
+    routine main of type action implements
+        create t of type Traffic set to choice Ready from Traffic taking 42
+        create d of type Device set to choice Ready from Device taking "online"
+        create c of type Container set to choice Wrapped from Container taking t
+        match c with
+            when Wrapped from Container as inner of type Traffic then
+                match inner with
+                    when Stop from Traffic then
+                        show "stop"
+                    when Ready from Traffic as value of type string then
+                        show value
+            when EmptyContainer then
+                show "empty"
+        match d with
+            when Stop from Device then
+                show "off"
+            when Ready from Device as value of type string then
+                show value
+        create stopped of type Traffic set to choice Stop from Traffic
+        match stopped with
+            when Stop from Traffic then
+                show "stopped"
+            when Ready from Traffic as value of type string then
+                show value

@@ -1,0 +1,6 @@
+[
+  {"file":"json_scalar.idiom","title":"Exact JSON scalar conversion","apis":["jsonAsInteger","jsonAsBoolean"],"args":["-9223372036854775808"],"stdout":"-9223372036854775808\nabsent\n"},
+  {"file":"json_strings.idiom","title":"Checked JSON string object serialization","apis":["jsonObjectFromStrings"],"args":["name","name","first","second"],"stdout":"{\"name\":\"first\",\"name\":\"second\"}\n{}\nabsent\n"},
+  {"file":"fractional_time.idiom","title":"Nanosecond timestamps and ISO week dates","apis":["parseRfc3339Fraction","formatRfc3339Fraction","formatUtcWeekDate"],"args":["1969-12-31T23:59:59.5Z"],"stdout":"-1\n500000000\n1969-12-31T23:59:59.500000000Z\n1970-W01-3\n"},
+  {"file":"nested_protected.idiom","title":"Nested exception recovery and mutation","apis":[],"args":[],"stdout":"5\n2\ninner\n8\n2\ninner\n6\n3\n7\n9\n"}
+]

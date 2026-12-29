@@ -1,0 +1,17 @@
+module ChoiceOptional contains
+    choices Result enumerate
+        choice Found taking optional list of integer
+        choice Missing
+    routine main of type action implements
+        create row of type list of integer set to list of integer containing 88
+        create opt of type optional list of integer set to present of list of integer taking row
+        create outer of type Result set to choice Found taking opt
+        match outer with
+            when Found as inner_value of type optional list of integer then
+                match inner_value with
+                    when present of list of integer as values of type list of integer then
+                        show item at index 0 in values
+                    when absent of list of integer then
+                        show "unexpected"
+            when Missing then
+                show "unexpected"

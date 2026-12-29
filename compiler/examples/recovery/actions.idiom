@@ -1,0 +1,19 @@
+module Actions contains
+    issue Problem carries
+        property message of type string
+    routine beginWork of type action implements
+        show "Starting"
+    routine greet of type action taking person of type string implements
+        show interpolate "Hello, {person}!"
+    routine divide of type action taking numerator of type integer and divisor of type integer implements
+        if divisor is 0 then
+            raise Problem taking "Cannot divide by zero."
+        show numerator divided by divisor
+    routine main of type action implements
+        perform beginWork
+        perform greet taking "Alice"
+        attempt
+            perform divide taking 20 and 4
+            perform divide taking 20 and 0
+        recover taking failure of type Problem then
+            show failure

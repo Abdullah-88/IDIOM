@@ -1,0 +1,14 @@
+module Mixed contains
+    export selectPair
+    blueprint Pair defines
+        property reader of type borrowed FileResource
+        property connection of type borrowed SocketResource
+    routine selectPair of type calculation taking first of type borrowed FileResource and peer of type borrowed SocketResource and backup of type borrowed FileResource giving back Pair implements
+        if number of arguments greater than 0 then
+            give back build Pair providing
+                reader as first
+                connection as peer
+        otherwise
+            give back build Pair providing
+                connection as peer
+                reader as backup

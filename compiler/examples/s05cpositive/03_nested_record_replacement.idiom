@@ -1,0 +1,15 @@
+module Nested contains
+    blueprint Bag defines
+        property items of type list of string
+    blueprint Package defines
+        property bag of type Bag
+    routine main of type action implements
+        create mutable values of type list of string set to empty list of string
+        append "first" into values
+        create mutable p of type Package set to build Package providing
+            bag as build Bag providing
+                items as values
+        set p to build Package providing
+            bag as build Bag providing
+                items as list of string containing "new"
+        show item at index 0 in items from bag from p

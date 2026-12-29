@@ -1,0 +1,4 @@
+module MathTools contains
+    export increment
+    routine increment of type calculation taking n of type integer giving back integer implements
+        give back n plus 1

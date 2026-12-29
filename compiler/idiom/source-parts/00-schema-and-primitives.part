@@ -1,0 +1,1551 @@
+module CompactStage1 contains
+    blueprint JNode defines
+        property key of type string
+        property kind of type string
+        property value of type string
+        property parent of type integer
+        property last of type integer
+    blueprint StringResult defines
+        property value of type string
+        property next of type integer
+    blueprint NodeTree defines
+        property items of type list of JNode
+        property error of type string
+    blueprint EmitSymbol defines
+        property name of type string
+        property typ of type string
+        property cname of type string
+    blueprint EmitExpr defines
+        property code of type string
+        property typ of type string
+
+    routine scan_string of type calculation taking source of type string and first_index of type integer giving back StringResult implements
+        create mutable i of type integer set to first_index plus 1
+        create mutable builder of type text buffer set to empty text buffer
+        while i less than length of source loop
+            create b of type integer set to byte at index i in source
+            if b is 34 then
+                give back build StringResult providing
+                    value as contents of builder
+                    next as i plus 1
+            if b is 92 then
+                set i to i plus 1
+                if i at least length of source then
+                    give back build StringResult providing
+                        value as contents of builder
+                        next as i
+                create esc of type integer set to byte at index i in source
+                if esc is 110 then
+                    append text "\n" into builder
+                otherwise
+                    if esc is 116 then
+                        append text "\t" into builder
+                    otherwise
+                        if esc is 114 then
+                            append text "\r" into builder
+                        otherwise
+                            if esc is 117 then
+                                -- Names and AST kind tags are ASCII; preserve escaped Unicode data.
+                                append text "\\u" into builder
+                            otherwise
+                                if esc less than 128 then
+                                    append text text of byte esc into builder
+            otherwise
+                if b less than 128 then
+                    append text text of byte b into builder
+            set i to i plus 1
+        give back build StringResult providing
+            value as contents of builder
+            next as i
+    routine scan_tree of type calculation taking source of type string giving back NodeTree implements
+        create mutable nodes of type list of JNode set to empty list of JNode
+        create mutable stack of type list of integer set to empty list of integer
+        create mutable depth of type integer set to 0
+        create mutable pending of type string set to ""
+        create mutable i of type integer set to 0
+        while i less than length of source loop
+            create b of type integer set to byte at index i in source
+            if b is 123 or b is 91 then
+                create mutable parent_id of type integer set to negative 1
+                if depth greater than 0 then
+                    set parent_id to item at index depth minus 1 in stack
+                create mutable k of type string set to "object"
+                if b is 91 then
+                    set k to "array"
+                create ident of type integer set to length of nodes
+                create node_to_append1 of type JNode set to build JNode providing
+                    key as pending
+                    kind as k
+                    value as ""
+                    parent as parent_id
+                    last as negative 1
+                append node_to_append1 into nodes
+                if depth less than length of stack then
+                    set item at index depth in stack to ident
+                otherwise
+                    append ident into stack
+                set depth to depth plus 1
+                set pending to ""
+                set i to i plus 1
+            otherwise
+                if b is 125 or b is 93 then
+                    if depth is 0 then
+                        give back build NodeTree providing
+                            items as nodes
+                            error as "S1-S13-WIRE"
+                    create ident of type integer set to item at index depth minus 1 in stack
+                    create original of type JNode set to item at index ident in nodes
+                    set item at index ident in nodes to build JNode providing
+                        key as key from original
+                        kind as kind from original
+                        value as value from original
+                        parent as parent from original
+                        last as length of nodes
+                    set depth to depth minus 1
+                    set pending to ""
+                    set i to i plus 1
+                otherwise
+                    if b is 34 then
+                        create start_quote of type integer set to i
+                        create q of type StringResult set to scan_string taking source and i
+                        set i to next from q
+                        create mutable next_byte of type integer set to 0
+                        if i less than length of source then
+                            set next_byte to byte at index i in source
+                        if next_byte is 58 then
+                            set pending to value from q
+                        otherwise
+                            create mutable parent_id of type integer set to negative 1
+                            if depth greater than 0 then
+                                set parent_id to item at index depth minus 1 in stack
+                            create mutable payload of type string set to value from q
+                            if pending is "value" then
+                                set payload to slice of source from index mathematical (start_quote + 1) taking i minus start_quote minus 2
+                            create node_to_append2 of type JNode set to build JNode providing
+                                key as pending
+                                kind as "string"
+                                value as payload
+                                parent as parent_id
+                                last as length of nodes plus 1
+                            append node_to_append2 into nodes
+                            set pending to ""
+                    otherwise
+                        if b is 45 or b at least 48 and b at most 57 or b is 116 or b is 102 or b is 110 then
+                            create mutable j of type integer set to i
+                            create mutable scanning of type boolean set to true
+                            while scanning and j less than length of source loop
+                                create cb of type integer set to byte at index j in source
+                                if cb is 44 or cb is 125 or cb is 93 or cb is 32 or cb is 10 then
+                                    set scanning to false
+                                otherwise
+                                    set j to j plus 1
+                            create width of type integer set to j minus i
+                            create literal of type string set to slice of source from index mathematical (i) taking width
+                            create mutable parent_id of type integer set to negative 1
+                            if depth greater than 0 then
+                                set parent_id to item at index depth minus 1 in stack
+                            create node_to_append3 of type JNode set to build JNode providing
+                                key as pending
+                                kind as "scalar"
+                                value as literal
+                                parent as parent_id
+                                last as length of nodes plus 1
+                            append node_to_append3 into nodes
+                            set pending to ""
+                            set i to j
+                        otherwise
+                            set i to i plus 1
+        if depth is not 0 or length of nodes is 0 then
+            give back build NodeTree providing
+                items as nodes
+                error as "S1-S13-WIRE"
+        give back build NodeTree providing
+            items as nodes
+            error as ""
+    routine member of type calculation taking items of type list of JNode and parent_id of type integer and wanted of type string giving back integer implements
+        if parent_id less than 0 then
+            give back negative 1
+        create p of type JNode set to item at index parent_id in items
+        create mutable i of type integer set to parent_id plus 1
+        while i less than last from p loop
+            create node of type JNode set to item at index i in items
+            if parent from node is parent_id and key from node is wanted then
+                give back i
+            set i to last from node
+        give back negative 1
+    routine text_of of type calculation taking items of type list of JNode and node of type integer giving back string implements
+        if node less than 0 then
+            give back ""
+        create target of type JNode set to item at index node in items
+        give back value from target
+    routine field_text of type calculation taking items of type list of JNode and node of type integer and field of type string giving back string implements
+        create child of type integer set to member taking items and node and field
+        give back text_of taking items and child
+    routine s1g031_schema_flat of type calculation taking items of type list of JNode giving back boolean implements
+        create count of type integer set to length of items
+        if count less than 1 or count greater than 1048576 then
+            give back false
+        create top of type JNode set to item at index 0 in items
+        if kind from top is not "object" or parent from top is not negative 1 or last from top is not count or key from top is not "" then
+            give back false
+        create mutable active of type integer set to 0
+        create mutable i of type integer set to 1
+        while i less than count loop
+            create mutable searching of type boolean set to true
+            while searching loop
+                if active less than 0 or active at least i then
+                    give back false
+                create p of type JNode set to item at index active in items
+                if i less than last from p then
+                    set searching to false
+                otherwise
+                    if i is not last from p then
+                        give back false
+                    set active to parent from p
+            create p of type JNode set to item at index active in items
+            create current of type JNode set to item at index i in items
+            if parent from current is not active or last from current at most i or last from current greater than last from p then
+                give back false
+            if kind from p is "array" then
+                if key from current is not "" then
+                    give back false
+            otherwise
+                if kind from p is not "object" or key from current is "" then
+                    give back false
+            if kind from current is "object" or kind from current is "array" then
+                set active to i
+            otherwise
+                if kind from current is not "string" and kind from current is not "scalar" then
+                    give back false
+                if last from current is not i plus 1 then
+                    give back false
+            set i to i plus 1
+        give back true
+    -- Called only after schema_flat; exact sibling traversal, rejecting duplicates.
+    routine s1g031_schema_unique of type calculation taking items of type list of JNode and owner of type integer and wanted of type string giving back integer implements
+        if owner less than 0 or owner at least length of items then
+            give back negative 1
+        create obj of type JNode set to item at index owner in items
+        if kind from obj is not "object" then
+            give back negative 1
+        create mutable found of type integer set to negative 1
+        create mutable i of type integer set to owner plus 1
+        while i less than last from obj loop
+            create child of type JNode set to item at index i in items
+            if key from child is wanted then
+                if found at least 0 then
+                    give back negative 1
+                set found to i
+            set i to last from child
+        give back found
+    routine abi_find_unique of type calculation taking nodes of type list of JNode and arr of type integer and nm of type string giving back integer implements
+        if arr less than 0 or arr at least length of nodes then
+            give back negative 1
+        create group of type JNode set to item at index arr in nodes
+        if kind from group is not "array" or last from group at most arr or last from group greater than length of nodes then
+            give back negative 1
+        create mutable cur of type integer set to arr plus 1
+        create mutable found of type integer set to negative 1
+        while cur less than last from group loop
+            create entry of type JNode set to item at index cur in nodes
+            if kind from entry is not "object" or parent from entry is not arr or last from entry at most cur or last from entry greater than last from group then
+                give back negative 1
+            create entry_name of type string set to field_text taking nodes and cur and "name"
+            if entry_name is nm then
+                if found at least 0 then
+                    give back negative 1
+                set found to cur
+            set cur to last from entry
+        give back found
+    blueprint S1G031Allocation defines
+        property valid of type boolean
+        property symbols of type integer
+        property temps of type integer
+    routine guard_count_children of type calculation taking nodes of type list of JNode and arr of type integer giving back integer implements
+        if arr less than 0 or arr at least length of nodes then
+            give back negative 1
+        create n of type JNode set to item at index arr in nodes
+        if kind from n is not "array" then
+            give back negative 1
+        create mutable p of type integer set to arr plus 1
+        create mutable count of type integer set to 0
+        while p less than last from n loop
+            create child of type JNode set to item at index p in nodes
+            set count to count plus 1
+            set p to last from child
+        give back count
+    routine guard_alloc_bad of type calculation taking ignored of type integer giving back S1G031Allocation implements
+        give back build S1G031Allocation providing
+            valid as false
+            symbols as 0
+            temps as 0
+    -- Additive accounting for the actual legacy emitter's supported syntax.
+    -- Count a whole subtree only: evaluation order affects numbering within it,
+    -- but not the total number of allocations when all statements are emitted.
+    routine guard_alloc_span of type calculation taking nodes of type list of JNode and first of type integer and end_at of type integer giving back S1G031Allocation implements
+        if first less than 0 or end_at greater than length of nodes or first greater than end_at then
+            give back guard_alloc_bad taking 0
+        create mutable symbols of type integer set to 0
+        create mutable temps of type integer set to 0
+        create mutable p of type integer set to first
+        while p less than end_at loop
+            create n of type JNode set to item at index p in nodes
+            if key from n is "node" and kind from n is "string" then
+                create tag of type string set to value from n
+                create obj of type integer set to parent from n
+                if obj less than first then
+                    give back guard_alloc_bad taking 0
+                if tag is "Create" or tag is "For" or tag is "Param" then
+                    set symbols to symbols plus 1
+                if tag is "Create" or tag is "SetVar" or tag is "SetField" or tag is "ClearBuffer" or tag is "Show" or tag is "Assert" or tag is "Invoke" or tag is "Break" or tag is "Continue" then
+                    set temps to temps plus 1
+                otherwise
+                    if tag is "Append" or tag is "AppendText" or tag is "Return" or tag is "Borrow" then
+                        set temps to temps plus 2
+                    otherwise
+                        if tag is "SetIndex" or tag is "WriteFile" then
+                            set temps to temps plus 3
+                        otherwise
+                            if tag is "While" then
+                                set temps to temps plus 4
+                            otherwise
+                                if tag is "For" then
+                                    set temps to temps plus 5
+                                otherwise
+                                    if tag is "If" then
+                                        create e of type integer set to s1g031_schema_unique taking nodes and obj and "else_body"
+                                        create children of type integer set to guard_count_children taking nodes and e
+                                        if children less than 0 then
+                                            give back guard_alloc_bad taking 0
+                                        set temps to temps plus 3
+                                        if children greater than 0 then
+                                            set temps to temps plus 1
+                                    otherwise
+                                        if tag is "Binary" then
+                                            set temps to temps plus 2
+                                            create op of type string set to field_text taking nodes and obj and "op"
+                                            if op is "and" or op is "or" then
+                                                set temps to temps plus 1
+                                        otherwise
+                                            if tag is "Call" or tag is "Build" then
+                                                create mutable member_name of type string set to "args"
+                                                if tag is "Build" then
+                                                    set member_name to "fields"
+                                                create a of type integer set to s1g031_schema_unique taking nodes and obj and member_name
+                                                create count of type integer set to guard_count_children taking nodes and a
+                                                if count less than 0 then
+                                                    give back guard_alloc_bad taking 0
+                                                set temps to temps plus count
+                                            otherwise
+                                                if tag is "Unary" then
+                                                    create op of type string set to field_text taking nodes and obj and "op"
+                                                    create v of type integer set to s1g031_schema_unique taking nodes and obj and "value"
+                                                    create vtag of type string set to field_text taking nodes and v and "node"
+                                                    create literal of type string set to field_text taking nodes and v and "value"
+                                                    if op is not "negative" or vtag is not "Literal" or literal is not "9223372036854775808" then
+                                                        set temps to temps plus 1
+                                                otherwise
+                                                    if tag is "Length" or tag is "ReadFile" or tag is "FileExists" or tag is "Argument" or tag is "TextFromByte" or tag is "TextFromInteger" or tag is "SingleList" or tag is "Move" then
+                                                        set temps to temps plus 1
+                                                    otherwise
+                                                        if tag is "Index" or tag is "ByteAt" then
+                                                            set temps to temps plus 2
+                                                        otherwise
+                                                            if tag is "Slice" then
+                                                                set temps to temps plus 3
+                                                            otherwise
+                                                                if tag is not "Literal" and tag is not "Name" and tag is not "Field" and tag is not "EmptyList" and tag is not "EmptyBuffer" and tag is not "BufferContents" and tag is not "ArgumentCount" and tag is not "Type" and tag is not "BuildField" and tag is not "Routine" and tag is not "Param" then
+                                                                    give back guard_alloc_bad taking 0
+            set p to p plus 1
+        give back build S1G031Allocation providing
+            valid as true
+            symbols as symbols
+            temps as temps
+    routine guard_temp of type calculation taking id of type integer giving back string implements
+        create mutable b of type text buffer set to empty text buffer
+        append text "_idiom_t" into b
+        append text text of integer id into b
+        give back contents of b
+    routine guard_symbol of type calculation taking id of type integer and nm of type string giving back string implements
+        create mutable b of type text buffer set to empty text buffer
+        append text "s" into b
+        append text text of integer id into b
+        append text "_" into b
+        append text nm into b
+        give back contents of b
+    -- Generic checked-wire backend, no source-specific routine names or schedules.
+    -- Trusted canonical checked AST is required; this is not a semantic checker.
+    blueprint GLLayout defines
+        property valid of type boolean
+        property seen of type list of string
+        property emitted of type string
+    routine gl_type of type calculation taking nodes of type list of JNode and pos of type integer giving back string implements
+        create mutable current of type integer set to pos
+        create mutable nm of type string set to field_text taking nodes and current and "name"
+        create mutable levels of type integer set to 0
+        while nm is "list" loop
+            set levels to levels plus 1
+            if levels greater than 32 then
+                give back ""
+            set current to s1g031_schema_unique taking nodes and current and "element"
+            if current less than 0 then
+                give back ""
+            set nm to field_text taking nodes and current and "name"
+        if levels is 0 then
+            if nm is "real" then
+                give back "double"
+            if nm is "integer" then
+                give back "int64_t"
+            if nm is "boolean" then
+                give back "bool"
+            if nm is "string" then
+                give back "const char *"
+            if nm is "action" then
+                give back "void"
+            if nm is "text buffer" then
+                give back "idiom_text_buffer"
+            if nm is "BufferResource" then
+                give back "idiom_buffer_token"
+            if e6r_custom_type taking nodes and nm then
+                give back "idiom_custom_token"
+            if e6r_is_type taking nm then
+                give back "idiom_file_token"
+            if not gl_ident taking nm then
+                give back ""
+            give back gl_join taking "idiom_record_" and nm
+        create mutable suffix of type string set to ""
+        if nm is "integer" then
+            set suffix to "int"
+        otherwise
+            if nm is "boolean" then
+                set suffix to "bool"
+            otherwise
+                if nm is "string" then
+                    set suffix to "str"
+                otherwise
+                    if nm is "action" or nm is "text buffer" then
+                        give back ""
+                    if not gl_ident taking nm then
+                        give back ""
+                    set suffix to gl_join taking "rec_" and nm
+        create mutable out of type text buffer set to empty text buffer
+        append text "idiom_" into out
+        while levels greater than 0 loop
+            append text "list_" into out
+            set levels to levels minus 1
+        append text suffix into out
+        give back contents of out
+    routine gl_join of type calculation taking a of type string and b of type string giving back string implements
+        create mutable buf of type text buffer set to empty text buffer
+        append text a into buf
+        append text b into buf
+        give back contents of buf
+    routine gl_ident of type calculation taking nm of type string giving back boolean implements
+        if length of nm is 0 then
+            give back false
+        create mutable i of type integer set to 0
+        while i less than length of nm loop
+            create b of type integer set to byte at index i in nm
+            create allowed of type boolean set to b at least 65 and b at most 90 or b at least 97 and b at most 122 or b is 95 or i greater than 0 and b at least 48 and b at most 57
+            if not allowed then
+                give back false
+            set i to i plus 1
+        give back true
+    routine gl_has of type calculation taking seen of type list of string and nm of type string giving back boolean implements
+        create mutable i of type integer set to 0
+        while i less than length of seen loop
+            create value_at of type string set to item at index i in seen
+            if value_at is nm then
+                give back true
+            set i to i plus 1
+        give back false
+    routine gl_bad_layout of type calculation taking ignored of type integer giving back GLLayout implements
+        give back build GLLayout providing
+            valid as false
+            seen as empty list of string
+            emitted as ""
+    routine gl_trace of type calculation taking ct of type string giving back string implements
+        if ct is "double" or ct is "int64_t" or ct is "bool" or ct is "void" or ct is "idiom_file_token" or ct is "idiom_buffer_token" or ct is "idiom_custom_token" then
+            give back ""
+        if ct is "const char *" then
+            give back "idiom_gc_trace_string"
+        if ct is "idiom_text_buffer" then
+            give back "idiom_gc_trace_buffer"
+        if length of ct greater than 6 then
+            create width of type integer set to length of ct minus 6
+            create suffix of type string set to slice of ct from index 6 taking width
+            give back gl_join taking "idiom_gc_trace_" and suffix
+        give back ""
+    routine gl_copy of type calculation taking ct of type string and expr of type string giving back string implements
+        if ct is "double" or ct is "int64_t" or ct is "bool" or ct is "const char *" or ct is "void" or ct is "idiom_text_buffer" then
+            give back expr
+        give back gl_join taking ct and gl_join taking "_copy(" and gl_join taking expr and ")"
+    routine gl_shared_context_shape of type calculation taking nm of type string and declaration of type string giving back boolean implements
+        if nm is "Symbol" then
+            give back declaration is "typedef struct {\n    const char * f_name;\n    const char * f_typ;\n    bool f_writable;\n    int64_t f_depth;\n    bool f_moved;\n} idiom_record_Symbol;\n"
+        if nm is "Loan" then
+            give back declaration is "typedef struct {\n    const char * f_name;\n    bool f_exclusive_mode;\n    int64_t f_owner_depth;\n} idiom_record_Loan;\n"
+        if nm is "CGRequest" then
+            give back declaration is "typedef struct {\n    int64_t f_decl_id;\n    const char * f_actual;\n    int64_t f_site;\n} idiom_record_CGRequest;\n"
+        if nm is "Verdict" then
+            give back declaration is "typedef struct {\n    const char * f_code;\n    int64_t f_line;\n    int64_t f_column;\n    const char * f_typ;\n    int64_t f_checked;\n    bool f_returns;\n    idiom_list_rec_Symbol f_flow_symbols;\n    idiom_list_str f_move_events;\n    idiom_list_rec_CGRequest f_discoveries;\n} idiom_record_Verdict;\n"
+        if nm is "ExpressionCheckFrame" then
+            give back declaration is "typedef struct {\n    idiom_record_ExpressionCheck f_job;\n    idiom_list_rec_Verdict f_completed;\n    idiom_record_SemBuildState f_build_state;\n} idiom_record_ExpressionCheckFrame;\n"
+        if nm is "SemanticContinuation" then
+            give back declaration is "typedef struct {\n    int64_t f_resume_at;\n    int64_t f_limit_at;\n    int64_t f_scope_depth;\n    int64_t f_saved_checked;\n    bool f_saved_returned;\n    idiom_list_rec_Symbol f_saved_symbols;\n    idiom_list_rec_Loan f_saved_loans;\n    idiom_list_str f_saved_events;\n    idiom_list_rec_CGRequest f_saved_requests;\n    idiom_record_CGContext f_saved_ctx;\n    const char * f_phase;\n    idiom_record_Verdict f_first_result;\n} idiom_record_SemanticContinuation;\n"
+        give back false
+    routine gl_context_detach of type calculation taking rec of type string and target of type string giving back string implements
+        create mutable buf of type text buffer set to empty text buffer
+        append text "    if (idiom_cow_shared(" into buf
+        append text target into buf
+        append text "->data)) {\n        if (" into buf
+        append text target into buf
+        append text "->cap > SIZE_MAX / sizeof(" into buf
+        append text rec into buf
+        append text ")) idiom_panic(\"list size overflow\");\n        " into buf
+        append text rec into buf
+        append text " *buf = idiom_alloc(" into buf
+        append text target into buf
+        append text "->cap * sizeof(" into buf
+        append text rec into buf
+        append text "));\n" into buf
+        if rec is "idiom_record_Verdict" or rec is "idiom_record_ExpressionCheckFrame" or rec is "idiom_record_SemanticContinuation" then
+            append text "        for (size_t i = 0; i < " into buf
+            append text target into buf
+            append text "->len; ++i) buf[i] = " into buf
+            append text rec into buf
+            append text "_copy(" into buf
+            append text target into buf
+            append text "->data[i]);\n" into buf
+        otherwise
+            append text "        if (" into buf
+            append text target into buf
+            append text "->len) memcpy(buf, " into buf
+            append text target into buf
+            append text "->data, " into buf
+            append text target into buf
+            append text "->len * sizeof(" into buf
+            append text rec into buf
+            append text "));\n" into buf
+        append text "        " into buf
+        append text target into buf
+        append text "->data = buf;\n    }\n" into buf
+        give back contents of buf
+    routine gl_self_list_layout of type calculation taking nodes of type list of JNode and bp of type integer giving back boolean implements
+        create nm of type string set to field_text taking nodes and bp and "name"
+        create param of type string set to field_text taking nodes and bp and "type_param"
+        if param is not "null" then
+            give back false
+        create ps of type integer set to s1g031_schema_unique taking nodes and bp and "properties"
+        if ps less than 0 then
+            give back false
+        create pn of type JNode set to item at index ps in nodes
+        create self_ct of type string set to gl_join taking "idiom_list_rec_" and nm
+        create mutable recursive_field of type boolean set to false
+        create mutable i of type integer set to ps plus 1
+        while i less than last from pn loop
+            create tp of type integer set to s1g031_schema_unique taking nodes and i and "typ"
+            create ct of type string set to gl_type taking nodes and tp
+            if ct is self_ct then
+                set recursive_field to true
+            otherwise
+                if ct is "" or ct is "void" or ct is "idiom_text_buffer" then
+                    give back false
+                create mutable leaf_at of type integer set to tp
+                create mutable leaf_name of type string set to field_text taking nodes and leaf_at and "name"
+                while leaf_name is "list" loop
+                    set leaf_at to s1g031_schema_unique taking nodes and leaf_at and "element"
+                    if leaf_at less than 0 then
+                        give back false
+                    set leaf_name to field_text taking nodes and leaf_at and "name"
+                if leaf_name is nm then
+                    give back false
+            create prop of type JNode set to item at index i in nodes
+            set i to last from prop
+        give back recursive_field
+    routine gl_recursive_record of type calculation taking nodes of type list of JNode and bp of type integer giving back string implements
+        create nm of type string set to field_text taking nodes and bp and "name"
+        create rec of type string set to gl_join taking "idiom_record_" and nm
+        create lst of type string set to gl_join taking "idiom_list_rec_" and nm
+        create ps of type integer set to s1g031_schema_unique taking nodes and bp and "properties"
+        create pn of type JNode set to item at index ps in nodes
+        create mutable buf of type text buffer set to empty text buffer
+        append text "typedef struct " into buf
+        append text rec into buf
+        append text " " into buf
+        append text rec into buf
+        append text ";\ntypedef struct { " into buf
+        append text rec into buf
+        append text " *data; size_t len; size_t cap; } " into buf
+        append text lst into buf
+        append text ";\nstruct " into buf
+        append text rec into buf
+        append text " {\n" into buf
+        create mutable i of type integer set to ps plus 1
+        while i less than last from pn loop
+            create prop of type JNode set to item at index i in nodes
+            create fn of type string set to field_text taking nodes and i and "name"
+            create tp of type integer set to s1g031_schema_unique taking nodes and i and "typ"
+            create ct of type string set to gl_type taking nodes and tp
+            append text "    " into buf
+            append text ct into buf
+            append text " f_" into buf
+            append text fn into buf
+            append text ";\n" into buf
+            set i to last from prop
+        append text "};\nstatic void *" into buf
+        append text rec into buf
+        append text "_work_grow(void *old, size_t *cap, size_t len, size_t width) {\n    if (len < *cap) return old;\n    size_t next = *cap ? *cap * 2 : 32;\n    if (next <= *cap || next > SIZE_MAX / width) idiom_panic(\"recursive worklist overflow\");\n    void *p = realloc(old, next * width);\n    if (!p) idiom_panic(\"recursive worklist allocation\");\n    *cap = next;\n    return p;\n}\nstatic " into buf
+        append text rec into buf
+        append text " " into buf
+        append text rec into buf
+        append text "_copy(" into buf
+        append text rec into buf
+        append text " src) {\n    typedef struct { const " into buf
+        append text rec into buf
+        append text " *src; " into buf
+        append text rec into buf
+        append text " *dst; } Task;\n    Task *work = NULL;\n    size_t len = 0, cap = 0;\n    " into buf
+        append text rec into buf
+        append text " result = {0};\n    work = " into buf
+        append text rec into buf
+        append text "_work_grow(work, &cap, len, sizeof *work);\n    work[len++] = (Task){&src, &result};\n    while (len) {\n        Task t = work[--len];\n        *t.dst = *t.src;\n" into buf
+        set i to ps plus 1
+        while i less than last from pn loop
+            create prop of type JNode set to item at index i in nodes
+            create fn of type string set to field_text taking nodes and i and "name"
+            create tp of type integer set to s1g031_schema_unique taking nodes and i and "typ"
+            create ct of type string set to gl_type taking nodes and tp
+            if ct is lst then
+                append text "        {\n            const " into buf
+                append text lst into buf
+                append text " *a = &t.src->f_" into buf
+                append text fn into buf
+                append text ";\n            " into buf
+                append text lst into buf
+                append text " *b = &t.dst->f_" into buf
+                append text fn into buf
+                append text ";\n            *b = (" into buf
+                append text lst into buf
+                append text "){0};\n            if (a->len) {\n                if (a->len > SIZE_MAX / sizeof(" into buf
+                append text rec into buf
+                append text ")) idiom_panic(\"recursive list overflow\");\n                b->data = idiom_alloc(a->len * sizeof(" into buf
+                append text rec into buf
+                append text "));\n                b->len = b->cap = a->len;\n                for (size_t j = 0; j < a->len; ++j) {\n                    work = " into buf
+                append text rec into buf
+                append text "_work_grow(work, &cap, len, sizeof *work);\n                    work[len++] = (Task){&a->data[j], &b->data[j]};\n                }\n            }\n        }\n" into buf
+            otherwise
+                if ct is not "int64_t" and ct is not "bool" and ct is not "const char *" then
+                    create expr of type string set to gl_join taking "t.src->f_" and fn
+                    create copied of type string set to gl_copy taking ct and expr
+                    append text "        t.dst->f_" into buf
+                    append text fn into buf
+                    append text " = " into buf
+                    append text copied into buf
+                    append text ";\n" into buf
+            set i to last from prop
+        append text "    }\n    free(work);\n    return result;\n}\nstatic void idiom_gc_trace_record_" into buf
+        append text nm into buf
+        append text "(const void *slot) {\n    const " into buf
+        append text rec into buf
+        append text " **work = NULL;\n    size_t len = 0, cap = 0;\n    work = " into buf
+        append text rec into buf
+        append text "_work_grow(work, &cap, len, sizeof *work);\n    work[len++] = slot;\n    while (len) {\n        const " into buf
+        append text rec into buf
+        append text " *v = work[--len];\n" into buf
+        set i to ps plus 1
+        while i less than last from pn loop
+            create prop of type JNode set to item at index i in nodes
+            create fn of type string set to field_text taking nodes and i and "name"
+            create tp of type integer set to s1g031_schema_unique taking nodes and i and "typ"
+            create ct of type string set to gl_type taking nodes and tp
+            if ct is lst then
+                append text "        idiom_gc_mark_ptr(v->f_" into buf
+                append text fn into buf
+                append text ".data);\n        for (size_t j = 0; j < v->f_" into buf
+                append text fn into buf
+                append text ".len; ++j) {\n            work = " into buf
+                append text rec into buf
+                append text "_work_grow(work, &cap, len, sizeof *work);\n            work[len++] = &v->f_" into buf
+                append text fn into buf
+                append text ".data[j];\n        }\n" into buf
+            otherwise
+                create tr of type string set to gl_trace taking ct
+                if tr is not "" then
+                    append text "        " into buf
+                    append text tr into buf
+                    append text "(&v->f_" into buf
+                    append text fn into buf
+                    append text ");\n" into buf
+            set i to last from prop
+        append text "    }\n    free(work);\n}\n\n" into buf
+        create share_context of type boolean set to false
+        append text "static " into buf
+        append text lst into buf
+        append text " " into buf
+        append text lst into buf
+        append text "_empty(void) { " into buf
+        append text lst into buf
+        append text " s = {0}; return s; }\nstatic void " into buf
+        append text lst into buf
+        append text "_append(" into buf
+        append text lst into buf
+        append text " *s, " into buf
+        append text rec into buf
+        append text " value) {\n" into buf
+        if share_context then
+            append text gl_context_detach taking rec and "s" into buf
+        append text "    if (s->len == s->cap) {\n        size_t cap = s->cap ? s->cap * 2 : 4;\n        if (cap < s->cap || cap > SIZE_MAX / sizeof(" into buf
+        append text rec into buf
+        append text ")) idiom_panic(\"list size overflow\");\n        s->data = s->data ? idiom_resize(s->data, cap * sizeof(" into buf
+        append text rec into buf
+        append text ")) : idiom_alloc(cap * sizeof(" into buf
+        append text rec into buf
+        append text "));\n        s->cap = cap;\n    }\n    s->data[s->len++] = " into buf
+        append text rec into buf
+        append text "_copy(value);\n}\nstatic " into buf
+        append text lst into buf
+        append text " " into buf
+        append text lst into buf
+        append text "_single(" into buf
+        append text rec into buf
+        append text " value) {\n    " into buf
+        append text lst into buf
+        append text " result = " into buf
+        append text lst into buf
+        append text "_empty(); " into buf
+        append text lst into buf
+        append text "_append(&result, value); return result;\n}\nstatic " into buf
+        append text lst into buf
+        append text " " into buf
+        append text lst into buf
+        append text "_copy(" into buf
+        append text lst into buf
+        append text " src) {\n" into buf
+        if share_context then
+            append text "    idiom_cow_share(src.data);\n    return src;\n" into buf
+        otherwise
+            append text "    " into buf
+            append text lst into buf
+            append text " result = " into buf
+            append text lst into buf
+            append text "_empty();\n    for (size_t i = 0; i < src.len; ++i) " into buf
+            append text lst into buf
+            append text "_append(&result, src.data[i]);\n    return result;\n" into buf
+        append text "}\nstatic void idiom_gc_trace_list_rec_" into buf
+        append text nm into buf
+        append text "(const void *slot) {\n    const " into buf
+        append text lst into buf
+        append text " *values = slot;\n    idiom_gc_mark_ptr(values->data);\n    for (size_t i = 0; i < values->len; ++i) idiom_gc_trace_record_" into buf
+        append text nm into buf
+        append text "(&values->data[i]);\n}\nstatic " into buf
+        append text rec into buf
+        append text " " into buf
+        append text lst into buf
+        append text "_get(" into buf
+        append text lst into buf
+        append text " src, int64_t idx) { return src.data[idiom_check_index(idx, src.len)]; }\nstatic void " into buf
+        append text lst into buf
+        append text "_set(" into buf
+        append text lst into buf
+        append text " *src, int64_t idx, " into buf
+        append text rec into buf
+        append text " value) {\n" into buf
+        if share_context then
+            append text "    size_t pos = idiom_check_index(idx, src->len);\n" into buf
+            append text gl_context_detach taking rec and "src" into buf
+            append text "    src->data[pos] = " into buf
+        otherwise
+            append text "    src->data[idiom_check_index(idx, src->len)] = " into buf
+        append text rec into buf
+        append text "_copy(value);\n}\n\n" into buf
+        give back contents of buf
+    routine gl_record of type calculation taking nodes of type list of JNode and bp of type integer and context_profile of type boolean giving back string implements
+        if gl_self_list_layout taking nodes and bp then
+            give back gl_recursive_record taking nodes and bp
+        create nm of type string set to field_text taking nodes and bp and "name"
+        create rec of type string set to gl_join taking "idiom_record_" and nm
+        create lst of type string set to gl_join taking "idiom_list_rec_" and nm
+        create ps of type integer set to s1g031_schema_unique taking nodes and bp and "properties"
+        if ps less than 0 then
+            give back ""
+        create pn of type JNode set to item at index ps in nodes
+        create mutable buf of type text buffer set to empty text buffer
+        append text "typedef struct {\n" into buf
+        create mutable i of type integer set to ps plus 1
+        while i less than last from pn loop
+            create prop of type JNode set to item at index i in nodes
+            create fn of type string set to field_text taking nodes and i and "name"
+            create tp of type integer set to s1g031_schema_unique taking nodes and i and "typ"
+            create ct of type string set to gl_type taking nodes and tp
+            create fn_ok of type boolean set to gl_ident taking fn
+            if not fn_ok or ct is "" or ct is "void" or ct is "idiom_text_buffer" then
+                give back ""
+            append text "    " into buf
+            append text ct into buf
+            append text " f_" into buf
+            append text fn into buf
+            append text ";\n" into buf
+            set i to last from prop
+        append text "} " into buf
+        append text rec into buf
+        append text ";\n" into buf
+        create mutable share_context of type boolean set to false
+        if context_profile then
+            set share_context to gl_shared_context_shape taking nm and contents of buf
+        append text "static " into buf
+        append text rec into buf
+        append text " " into buf
+        append text rec into buf
+        append text "_copy(" into buf
+        append text rec into buf
+        append text " src) {\n    " into buf
+        append text rec into buf
+        append text " result = src;\n" into buf
+        set i to ps plus 1
+        while i less than last from pn loop
+            create prop of type JNode set to item at index i in nodes
+            create fn of type string set to field_text taking nodes and i and "name"
+            create ct of type string set to gl_type taking nodes and s1g031_schema_unique taking nodes and i and "typ"
+            if ct is not "int64_t" and ct is not "bool" and ct is not "const char *" then
+                create copied of type string set to gl_copy taking ct and gl_join taking "src.f_" and fn
+                append text "    result.f_" into buf
+                append text fn into buf
+                append text " = " into buf
+                append text copied into buf
+                append text ";\n" into buf
+            set i to last from prop
+        append text "    return result;\n}\nstatic void idiom_gc_trace_record_" into buf
+        append text nm into buf
+        append text "(const void *slot) {\n    const " into buf
+        append text rec into buf
+        append text " *value = slot;\n    (void)value;\n" into buf
+        set i to ps plus 1
+        while i less than last from pn loop
+            create prop of type JNode set to item at index i in nodes
+            create fn of type string set to field_text taking nodes and i and "name"
+            create ct of type string set to gl_type taking nodes and s1g031_schema_unique taking nodes and i and "typ"
+            create tr of type string set to gl_trace taking ct
+            if tr is not "" then
+                append text "    " into buf
+                append text tr into buf
+                append text "(&value->f_" into buf
+                append text fn into buf
+                append text ");\n" into buf
+            set i to last from prop
+        append text "}\n\ntypedef struct { " into buf
+        append text rec into buf
+        append text " *data; size_t len; size_t cap; } " into buf
+        append text lst into buf
+        append text ";\nstatic " into buf
+        append text lst into buf
+        append text " " into buf
+        append text lst into buf
+        append text "_empty(void) { " into buf
+        append text lst into buf
+        append text " s = {0}; return s; }\nstatic void " into buf
+        append text lst into buf
+        append text "_append(" into buf
+        append text lst into buf
+        append text " *s, " into buf
+        append text rec into buf
+        append text " value) {\n" into buf
+        if share_context then
+            append text gl_context_detach taking rec and "s" into buf
+        append text "    if (s->len == s->cap) {\n        size_t cap = s->cap ? s->cap * 2 : 4;\n        if (cap < s->cap || cap > SIZE_MAX / sizeof(" into buf
+        append text rec into buf
+        append text ")) idiom_panic(\"list size overflow\");\n        s->data = s->data ? idiom_resize(s->data, cap * sizeof(" into buf
+        append text rec into buf
+        append text ")) : idiom_alloc(cap * sizeof(" into buf
+        append text rec into buf
+        append text "));\n        s->cap = cap;\n    }\n    s->data[s->len++] = " into buf
+        append text rec into buf
+        append text "_copy(value);\n}\nstatic " into buf
+        append text lst into buf
+        append text " " into buf
+        append text lst into buf
+        append text "_single(" into buf
+        append text rec into buf
+        append text " value) {\n    " into buf
+        append text lst into buf
+        append text " result = " into buf
+        append text lst into buf
+        append text "_empty(); " into buf
+        append text lst into buf
+        append text "_append(&result, value); return result;\n}\nstatic " into buf
+        append text lst into buf
+        append text " " into buf
+        append text lst into buf
+        append text "_copy(" into buf
+        append text lst into buf
+        append text " src) {\n" into buf
+        if share_context then
+            append text "    idiom_cow_share(src.data);\n    return src;\n" into buf
+        otherwise
+            append text "    " into buf
+            append text lst into buf
+            append text " result = " into buf
+            append text lst into buf
+            append text "_empty();\n    for (size_t i = 0; i < src.len; ++i) " into buf
+            append text lst into buf
+            append text "_append(&result, src.data[i]);\n    return result;\n" into buf
+        append text "}\nstatic void idiom_gc_trace_list_rec_" into buf
+        append text nm into buf
+        append text "(const void *slot) {\n    const " into buf
+        append text lst into buf
+        append text " *values = slot;\n    idiom_gc_mark_ptr(values->data);\n    for (size_t i = 0; i < values->len; ++i) idiom_gc_trace_record_" into buf
+        append text nm into buf
+        append text "(&values->data[i]);\n}\nstatic " into buf
+        append text rec into buf
+        append text " " into buf
+        append text lst into buf
+        append text "_get(" into buf
+        append text lst into buf
+        append text " src, int64_t idx) { return src.data[idiom_check_index(idx, src.len)]; }\nstatic void " into buf
+        append text lst into buf
+        append text "_set(" into buf
+        append text lst into buf
+        append text " *src, int64_t idx, " into buf
+        append text rec into buf
+        append text " value) {\n" into buf
+        if share_context then
+            append text "    size_t pos = idiom_check_index(idx, src->len);\n" into buf
+            append text gl_context_detach taking rec and "src" into buf
+            append text "    src->data[pos] = " into buf
+        otherwise
+            append text "    src->data[idiom_check_index(idx, src->len)] = " into buf
+        append text rec into buf
+        append text "_copy(value);\n}\n\n" into buf
+        give back contents of buf
+    blueprint LayoutFrame defines
+        property blueprint_id of type integer
+        property property_at of type integer
+        property limit_at of type integer
+        property label of type string
+    blueprint NestedNeed defines
+        property leaf of type string
+        property levels of type integer
+    routine gl_nested_needs of type calculation taking nodes of type list of JNode giving back list of NestedNeed implements
+        create mutable needs of type list of NestedNeed set to empty list of NestedNeed
+        create mutable i of type integer set to 0
+        while i less than length of nodes loop
+            create n of type JNode set to item at index i in nodes
+            if key from n is "name" and value from n is "list" then
+                create origin of type integer set to parent from n
+                create mutable current of type integer set to origin
+                create mutable leaf of type string set to "list"
+                create mutable levels of type integer set to 0
+                while leaf is "list" and levels at most 32 loop
+                    set levels to levels plus 1
+                    set current to s1g031_schema_unique taking nodes and current and "element"
+                    if current less than 0 then
+                        set leaf to ""
+                    otherwise
+                        set leaf to field_text taking nodes and current and "name"
+                create original of type JNode set to item at index origin in nodes
+                if key from original is "element" and parent from original at least 0 then
+                    create owner_kind of type string set to field_text taking nodes and parent from original and "node"
+                    if owner_kind is "SingleList" or owner_kind is "EmptyList" then
+                        set levels to levels plus 1
+                create mutable base_depth of type integer set to 1
+                if leaf is "integer" or leaf is "boolean" or leaf is "string" then
+                    set base_depth to 2
+                if levels greater than base_depth and levels at most 32 and leaf is not "" then
+                    create mutable found of type boolean set to false
+                    create mutable j of type integer set to 0
+                    while j less than length of needs loop
+                        create entry of type NestedNeed set to item at index j in needs
+                        if leaf from entry is leaf then
+                            set found to true
+                            if levels greater than levels from entry then
+                                create replacement of type NestedNeed set to build NestedNeed providing
+                                    leaf as leaf
+                                    levels as levels
+                                set item at index j in needs to replacement
+                        set j to j plus 1
+                    if not found then
+                        create entry of type NestedNeed set to build NestedNeed providing
+                            leaf as leaf
+                            levels as levels
+                        append entry into needs
+            set i to i plus 1
+        give back needs
+    routine gl_nested_emit of type calculation taking needs of type list of NestedNeed and leaf of type string giving back string implements
+        create mutable wanted of type integer set to 0
+        for every entry of type NestedNeed in needs loop
+            if leaf from entry is leaf then
+                set wanted to levels from entry
+        if wanted is 0 then
+            give back ""
+        create mutable level of type integer set to 1
+        create mutable inner of type string set to gl_join taking "idiom_list_rec_" and leaf
+        if leaf is "integer" then
+            set inner to "idiom_list_list_int"
+            set level to 2
+        if leaf is "boolean" then
+            set inner to "idiom_list_list_bool"
+            set level to 2
+        if leaf is "string" then
+            set inner to "idiom_list_list_str"
+            set level to 2
+        create mutable buf of type text buffer set to empty text buffer
+        while level less than wanted loop
+            create tag of type string set to slice of inner from index 11 taking length of inner minus 11
+            create trace of type string set to gl_trace taking inner
+            append text "IDIOM_NESTED_LIST(" into buf
+            append text tag into buf
+            append text ", " into buf
+            append text inner into buf
+            append text ", " into buf
+            append text inner into buf
+            append text "_copy, " into buf
+            append text trace into buf
+            append text ")\n" into buf
+            create rest of type string set to slice of inner from index 6 taking length of inner minus 6
+            set inner to gl_join taking "idiom_list_" and rest
+            set level to level plus 1
+        give back contents of buf
+    routine gl_visit of type calculation taking nodes of type list of JNode and bs of type integer and bp of type integer and prior of type list of string and active of type list of string and context_profile of type boolean and nested of type list of NestedNeed giving back GLLayout implements
+        create mutable frames of type list of LayoutFrame set to empty list of LayoutFrame
+        create mutable top of type integer set to 0
+        create mutable current of type integer set to bp
+        create mutable seen of type list of string set to prior
+        create mutable code of type text buffer set to empty text buffer
+        while current at least 0 or top greater than 0 loop
+            if current at least 0 then
+                create nm of type string set to field_text taking nodes and current and "name"
+                create nm_ok of type boolean set to gl_ident taking nm
+                create generic_kind of type string set to field_text taking nodes and current and "type_param"
+                if not nm_ok or generic_kind is not "null" then
+                    give back gl_bad_layout taking 0
+                if gl_has taking active and nm then
+                    give back gl_bad_layout taking 0
+                create mutable d of type integer set to 0
+                while d less than top loop
+                    create parent_frame of type LayoutFrame set to item at index d in frames
+                    if label from parent_frame is nm then
+                        give back gl_bad_layout taking 0
+                    set d to d plus 1
+                if not gl_has taking seen and nm then
+                    create props of type integer set to s1g031_schema_unique taking nodes and current and "properties"
+                    if props less than 0 then
+                        give back gl_bad_layout taking 0
+                    create arr of type JNode set to item at index props in nodes
+                    create frame of type LayoutFrame set to build LayoutFrame providing
+                        blueprint_id as current
+                        property_at as props plus 1
+                        limit_at as last from arr
+                        label as nm
+                    if top is length of frames then
+                        append frame into frames
+                    otherwise
+                        set item at index top in frames to frame
+                    set top to top plus 1
+                set current to negative 1
+            otherwise
+                create index_at of type integer set to top minus 1
+                create mutable frame of type LayoutFrame set to item at index index_at in frames
+                create i of type integer set to property_at from frame
+                if i at least limit_at from frame then
+                    create chunk of type string set to gl_record taking nodes and blueprint_id from frame and context_profile
+                    if chunk is "" then
+                        give back gl_bad_layout taking 0
+                    append text chunk into code
+                    create extra of type string set to gl_nested_emit taking nested and label from frame
+                    append text extra into code
+                    append label from frame into seen
+                    set top to index_at
+                otherwise
+                    create prop of type JNode set to item at index i in nodes
+                    set property_at from frame to last from prop
+                    set item at index index_at in frames to frame
+                    create mutable tp of type integer set to s1g031_schema_unique taking nodes and i and "typ"
+                    create mutable tn of type string set to field_text taking nodes and tp and "name"
+                    while tn is "list" loop
+                        set tp to s1g031_schema_unique taking nodes and tp and "element"
+                        if tp less than 0 then
+                            give back gl_bad_layout taking 0
+                        set tn to field_text taking nodes and tp and "name"
+                    if tn is not "integer" and tn is not "boolean" and tn is not "string" then
+                        set current to abi_find_unique taking nodes and bs and tn
+                        if current less than 0 then
+                            give back gl_bad_layout taking 0
+                        if current is blueprint_id from frame then
+                            create recursive_layout of type boolean set to gl_self_list_layout taking nodes and current
+                            if recursive_layout then
+                                set current to negative 1
+        give back build GLLayout providing
+            valid as true
+            seen as seen
+            emitted as contents of code
+    routine gl_family_list_api of type calculation taking nm of type string giving back string implements
+        create rec of type string set to gl_join taking "idiom_record_" and nm
+        create lst of type string set to gl_join taking "idiom_list_rec_" and nm
+        create mutable buf of type text buffer set to empty text buffer
+        create share_context of type boolean set to false
+        append text "static " into buf
+        append text lst into buf
+        append text " " into buf
+        append text lst into buf
+        append text "_empty(void) { " into buf
+        append text lst into buf
+        append text " s = {0}; return s; }\nstatic void " into buf
+        append text lst into buf
+        append text "_append(" into buf
+        append text lst into buf
+        append text " *s, " into buf
+        append text rec into buf
+        append text " value) {\n" into buf
+        if share_context then
+            append text gl_context_detach taking rec and "s" into buf
+        append text "    if (s->len == s->cap) {\n        size_t cap = s->cap ? s->cap * 2 : 4;\n        if (cap < s->cap || cap > SIZE_MAX / sizeof(" into buf
+        append text rec into buf
+        append text ")) idiom_panic(\"list size overflow\");\n        s->data = s->data ? idiom_resize(s->data, cap * sizeof(" into buf
+        append text rec into buf
+        append text ")) : idiom_alloc(cap * sizeof(" into buf
+        append text rec into buf
+        append text "));\n        s->cap = cap;\n    }\n    s->data[s->len++] = " into buf
+        append text rec into buf
+        append text "_copy(value);\n}\nstatic " into buf
+        append text lst into buf
+        append text " " into buf
+        append text lst into buf
+        append text "_single(" into buf
+        append text rec into buf
+        append text " value) {\n    " into buf
+        append text lst into buf
+        append text " result = " into buf
+        append text lst into buf
+        append text "_empty(); " into buf
+        append text lst into buf
+        append text "_append(&result, value); return result;\n}\nstatic " into buf
+        append text lst into buf
+        append text " " into buf
+        append text lst into buf
+        append text "_copy(" into buf
+        append text lst into buf
+        append text " src) {\n" into buf
+        if share_context then
+            append text "    idiom_cow_share(src.data);\n    return src;\n" into buf
+        otherwise
+            append text "    " into buf
+            append text lst into buf
+            append text " result = " into buf
+            append text lst into buf
+            append text "_empty();\n    for (size_t i = 0; i < src.len; ++i) " into buf
+            append text lst into buf
+            append text "_append(&result, src.data[i]);\n    return result;\n" into buf
+        append text "}\nstatic void idiom_gc_trace_list_rec_" into buf
+        append text nm into buf
+        append text "(const void *slot) {\n    const " into buf
+        append text lst into buf
+        append text " *values = slot;\n    idiom_gc_mark_ptr(values->data);\n    for (size_t i = 0; i < values->len; ++i) idiom_gc_trace_record_" into buf
+        append text nm into buf
+        append text "(&values->data[i]);\n}\nstatic " into buf
+        append text rec into buf
+        append text " " into buf
+        append text lst into buf
+        append text "_get(" into buf
+        append text lst into buf
+        append text " src, int64_t idx) { return src.data[idiom_check_index(idx, src.len)]; }\nstatic void " into buf
+        append text lst into buf
+        append text "_set(" into buf
+        append text lst into buf
+        append text " *src, int64_t idx, " into buf
+        append text rec into buf
+        append text " value) {\n" into buf
+        if share_context then
+            append text "    size_t pos = idiom_check_index(idx, src->len);\n" into buf
+            append text gl_context_detach taking rec and "src" into buf
+            append text "    src->data[pos] = " into buf
+        otherwise
+            append text "    src->data[idiom_check_index(idx, src->len)] = " into buf
+        append text rec into buf
+        append text "_copy(value);\n}\n\n" into buf
+        give back contents of buf
+    routine gl_family_nested of type calculation taking needs of type list of NestedNeed and nm of type string and phase of type string giving back string implements
+        create mutable wanted of type integer set to 0
+        for every entry of type NestedNeed in needs loop
+            if leaf from entry is nm then
+                set wanted to levels from entry
+        create mutable buf of type text buffer set to empty text buffer
+        create mutable inner of type string set to gl_join taking "idiom_record_" and nm
+        create mutable inner_tag of type string set to gl_join taking "idiom_family_tag_" and nm
+        create mutable ct of type string set to gl_join taking "idiom_list_rec_" and nm
+        create mutable level of type integer set to 1
+        while level at most wanted loop
+            create tag of type string set to gl_join taking "idiom_family_nested_tag_" and ct
+            if phase is "types" and level greater than 1 then
+                append text "typedef struct { " into buf
+                append text inner into buf
+                append text " *data; size_t len; size_t cap; } " into buf
+                append text ct into buf
+                append text ";\n" into buf
+            if phase is "tags" then
+                append text "    " into buf
+                append text tag into buf
+                append text ",\n" into buf
+            if phase is "cases" then
+                append text "        case " into buf
+                append text tag into buf
+                append text ": {\n            const " into buf
+                append text ct into buf
+                append text " *a = t.src;\n            " into buf
+                append text ct into buf
+                append text " *b = t.dst;\n            if (b) {\n                *b = (" into buf
+                append text ct into buf
+                append text "){0};\n                if (a->len) {\n                    if (a->len > SIZE_MAX / sizeof *a->data) idiom_panic(\"recursive list overflow\");\n                    b->data = idiom_alloc(a->len * sizeof *a->data);\n                    b->len = b->cap = a->len;\n                }\n            } else idiom_gc_mark_ptr(a->data);\n            for (size_t j = 0; j < a->len; ++j)\n                idiom_family_push(&w, &a->data[j], b ? &b->data[j] : NULL, " into buf
+                append text inner_tag into buf
+                append text ");\n            break;\n        }\n" into buf
+            if phase is "api" and level greater than 1 then
+                create tr of type string set to gl_trace taking ct
+                append text "static " into buf
+                append text ct into buf
+                append text " " into buf
+                append text ct into buf
+                append text "_empty(void) { " into buf
+                append text ct into buf
+                append text " s = {0}; return s; }\nstatic " into buf
+                append text ct into buf
+                append text " " into buf
+                append text ct into buf
+                append text "_copy(" into buf
+                append text ct into buf
+                append text " src) { " into buf
+                append text ct into buf
+                append text " result = {0}; idiom_family_walk(&src, &result, " into buf
+                append text tag into buf
+                append text "); return result; }\nstatic void " into buf
+                append text tr into buf
+                append text "(const void *slot) { idiom_family_walk(slot, NULL, " into buf
+                append text tag into buf
+                append text "); }\nstatic void " into buf
+                append text ct into buf
+                append text "_append(" into buf
+                append text ct into buf
+                append text " *s, " into buf
+                append text inner into buf
+                append text " value) {\n    if (s->len == s->cap) {\n        size_t cap = s->cap ? s->cap * 2 : 4;\n        if (cap < s->cap || cap > SIZE_MAX / sizeof *s->data) idiom_panic(\"list size overflow\");\n        s->data = s->data ? idiom_resize(s->data, cap * sizeof *s->data) : idiom_alloc(cap * sizeof *s->data);\n        s->cap = cap;\n    }\n    s->data[s->len++] = " into buf
+                append text inner into buf
+                append text "_copy(value);\n}\nstatic " into buf
+                append text ct into buf
+                append text " " into buf
+                append text ct into buf
+                append text "_single(" into buf
+                append text inner into buf
+                append text " value) { " into buf
+                append text ct into buf
+                append text " s = " into buf
+                append text ct into buf
+                append text "_empty(); " into buf
+                append text ct into buf
+                append text "_append(&s, value); return s; }\nstatic " into buf
+                append text inner into buf
+                append text " " into buf
+                append text ct into buf
+                append text "_get(" into buf
+                append text ct into buf
+                append text " s, int64_t i) { return s.data[idiom_check_index(i,s.len)]; }\nstatic void " into buf
+                append text ct into buf
+                append text "_set(" into buf
+                append text ct into buf
+                append text " *s, int64_t i, " into buf
+                append text inner into buf
+                append text " value) { s->data[idiom_check_index(i,s->len)] = " into buf
+                append text inner into buf
+                append text "_copy(value); }\n" into buf
+            set inner to ct
+            set inner_tag to tag
+            create rest of type string set to slice of ct from index 6 taking length of ct minus 6
+            set ct to gl_join taking "idiom_list_" and rest
+            set level to level plus 1
+        give back contents of buf
+    routine gl_family_emit of type calculation taking nodes of type list of JNode and bs of type integer and ords of type list of integer and nested of type list of NestedNeed giving back string implements
+        create mutable buf of type text buffer set to empty text buffer
+        for every bp of type integer in ords loop
+            create nm of type string set to field_text taking nodes and bp and "name"
+            if not gl_ident taking nm then
+                give back ""
+            create rec of type string set to gl_join taking "idiom_record_" and nm
+            create lst of type string set to gl_join taking "idiom_list_rec_" and nm
+            append text "typedef struct " into buf
+            append text rec into buf
+            append text " " into buf
+            append text rec into buf
+            append text ";\ntypedef struct { " into buf
+            append text rec into buf
+            append text " *data; size_t len; size_t cap; } " into buf
+            append text lst into buf
+            append text ";\n" into buf
+        for every bp of type integer in ords loop
+            create nm of type string set to field_text taking nodes and bp and "name"
+            append text gl_family_nested taking nested and nm and "types" into buf
+        append text "enum { idiom_family_invalid = 0,\n" into buf
+        for every bp of type integer in ords loop
+            create nm of type string set to field_text taking nodes and bp and "name"
+            create tag of type string set to gl_join taking "idiom_family_tag_" and nm
+            append text "    " into buf
+            append text tag into buf
+            append text ",\n" into buf
+        for every bp of type integer in ords loop
+            create nm of type string set to field_text taking nodes and bp and "name"
+            append text gl_family_nested taking nested and nm and "tags" into buf
+        append text "};\n" into buf
+        for every bp of type integer in ords loop
+            create nm of type string set to field_text taking nodes and bp and "name"
+            create rec of type string set to gl_join taking "idiom_record_" and nm
+            create ps of type integer set to s1g031_schema_unique taking nodes and bp and "properties"
+            create pn of type JNode set to item at index ps in nodes
+            append text "struct " into buf
+            append text rec into buf
+            append text " {\n" into buf
+            create mutable i of type integer set to ps plus 1
+            while i less than last from pn loop
+                create prop of type JNode set to item at index i in nodes
+                create fn of type string set to field_text taking nodes and i and "name"
+                create tp of type integer set to s1g031_schema_unique taking nodes and i and "typ"
+                create ct of type string set to gl_type taking nodes and tp
+                create fn_ok of type boolean set to gl_ident taking fn
+                if not fn_ok or ct is "" or ct is "void" or ct is "idiom_text_buffer" then
+                    give back ""
+                create field of type string set to gl_join taking "f_" and fn
+                append text "    " into buf
+                append text ct into buf
+                append text " " into buf
+                append text field into buf
+                append text ";\n" into buf
+                set i to last from prop
+            append text "};\n" into buf
+        append text "typedef struct { const void *src; void *dst; unsigned tag; } idiom_family_task;\ntypedef struct { idiom_family_task *data; size_t len, cap; } idiom_family_work;\nstatic void idiom_family_push(idiom_family_work *w, const void *src, void *dst, unsigned tag) {\n    if (w->len == w->cap) {\n        size_t next = w->cap ? w->cap * 2 : 32;\n        if (next <= w->cap || next > SIZE_MAX / sizeof *w->data) idiom_panic(\"recursive worklist overflow\");\n        void *p = realloc(w->data, next * sizeof *w->data);\n        if (!p) idiom_panic(\"recursive worklist allocation\");\n        w->data = p; w->cap = next;\n    }\n    w->data[w->len++] = (idiom_family_task){src, dst, tag};\n}\nstatic void idiom_family_walk(const void *src, void *dst, unsigned tag) {\n    idiom_family_work w = {0};\n    idiom_family_push(&w, src, dst, tag);\n    while (w.len) {\n        idiom_family_task t = w.data[--w.len];\n        switch (t.tag) {\n" into buf
+        for every bp of type integer in ords loop
+            create nm of type string set to field_text taking nodes and bp and "name"
+            create rec of type string set to gl_join taking "idiom_record_" and nm
+            create tag of type string set to gl_join taking "idiom_family_tag_" and nm
+            create ps of type integer set to s1g031_schema_unique taking nodes and bp and "properties"
+            create pn of type JNode set to item at index ps in nodes
+            append text "        case " into buf
+            append text tag into buf
+            append text ": {\n            const " into buf
+            append text rec into buf
+            append text " *a = t.src;\n            " into buf
+            append text rec into buf
+            append text " *b = t.dst;\n            if (b) *b = *a;\n" into buf
+            create mutable i of type integer set to ps plus 1
+            while i less than last from pn loop
+                create prop of type JNode set to item at index i in nodes
+                create fn of type string set to field_text taking nodes and i and "name"
+                create field of type string set to gl_join taking "f_" and fn
+                create tp of type integer set to s1g031_schema_unique taking nodes and i and "typ"
+                create ct of type string set to gl_type taking nodes and tp
+                create tn of type string set to field_text taking nodes and tp and "name"
+                create mutable leaf of type string set to tn
+                create mutable depth of type integer set to 0
+                create mutable el of type integer set to tp
+                while leaf is "list" loop
+                    set depth to depth plus 1
+                    set el to s1g031_schema_unique taking nodes and el and "element"
+                    set leaf to field_text taking nodes and el and "name"
+                create target of type integer set to abi_find_unique taking nodes and bs and leaf
+                if target at least 0 then
+                    create target_tag of type string set to gl_join taking "idiom_family_tag_" and leaf
+                    if depth greater than 1 then
+                        create nested_tag of type string set to gl_join taking "idiom_family_nested_tag_" and ct
+                        append text "            idiom_family_push(&w, &a->" into buf
+                        append text field into buf
+                        append text ", b ? &b->" into buf
+                        append text field into buf
+                        append text " : NULL, " into buf
+                        append text nested_tag into buf
+                        append text ");\n" into buf
+                    otherwise
+                        if tn is "list" then
+                            append text "            if (b) {\n                b->" into buf
+                            append text field into buf
+                            append text " = (" into buf
+                            append text ct into buf
+                            append text "){0};\n                if (a->" into buf
+                            append text field into buf
+                            append text ".len) {\n                    if (a->" into buf
+                            append text field into buf
+                            append text ".len > SIZE_MAX / sizeof *a->" into buf
+                            append text field into buf
+                            append text ".data) idiom_panic(\"recursive list overflow\");\n                    b->" into buf
+                            append text field into buf
+                            append text ".data = idiom_alloc(a->" into buf
+                            append text field into buf
+                            append text ".len * sizeof *a->" into buf
+                            append text field into buf
+                            append text ".data);\n                    b->" into buf
+                            append text field into buf
+                            append text ".len = b->" into buf
+                            append text field into buf
+                            append text ".cap = a->" into buf
+                            append text field into buf
+                            append text ".len;\n                }\n            } else idiom_gc_mark_ptr(a->" into buf
+                            append text field into buf
+                            append text ".data);\n            for (size_t j = 0; j < a->" into buf
+                            append text field into buf
+                            append text ".len; ++j)\n                idiom_family_push(&w, &a->" into buf
+                            append text field into buf
+                            append text ".data[j], b ? &b->" into buf
+                            append text field into buf
+                            append text ".data[j] : NULL, " into buf
+                            append text target_tag into buf
+                            append text ");\n" into buf
+                        otherwise
+                            append text "            idiom_family_push(&w, &a->" into buf
+                            append text field into buf
+                            append text ", b ? &b->" into buf
+                            append text field into buf
+                            append text " : NULL, " into buf
+                            append text target_tag into buf
+                            append text ");\n" into buf
+                otherwise
+                    if ct is not "int64_t" and ct is not "bool" and ct is not "const char *" then
+                        create expr of type string set to gl_join taking "a->" and field
+                        create copied of type string set to gl_copy taking ct and expr
+                        append text "            if (b) b->" into buf
+                        append text field into buf
+                        append text " = " into buf
+                        append text copied into buf
+                        append text ";\n" into buf
+                    create tr of type string set to gl_trace taking ct
+                    if tr is not "" then
+                        append text "            if (!b) " into buf
+                        append text tr into buf
+                        append text "(&a->" into buf
+                        append text field into buf
+                        append text ");\n" into buf
+                set i to last from prop
+            append text "            break;\n        }\n" into buf
+        for every bp of type integer in ords loop
+            create nm of type string set to field_text taking nodes and bp and "name"
+            append text gl_family_nested taking nested and nm and "cases" into buf
+        append text "        default: idiom_panic(\"invalid recursive type tag\");\n        }\n    }\n    free(w.data);\n}\n" into buf
+        for every bp of type integer in ords loop
+            create nm of type string set to field_text taking nodes and bp and "name"
+            create rec of type string set to gl_join taking "idiom_record_" and nm
+            create copy_name of type string set to gl_join taking rec and "_copy"
+            create trace_name of type string set to gl_join taking "idiom_gc_trace_record_" and nm
+            create tag of type string set to gl_join taking "idiom_family_tag_" and nm
+            append text "static " into buf
+            append text rec into buf
+            append text " " into buf
+            append text copy_name into buf
+            append text "(" into buf
+            append text rec into buf
+            append text " src) {\n    " into buf
+            append text rec into buf
+            append text " result = {0}; idiom_family_walk(&src, &result, " into buf
+            append text tag into buf
+            append text "); return result;\n}\nstatic void " into buf
+            append text trace_name into buf
+            append text "(const void *slot) { idiom_family_walk(slot, NULL, " into buf
+            append text tag into buf
+            append text "); }\n" into buf
+            append text gl_family_list_api taking nm into buf
+            append text gl_family_nested taking nested and nm and "api" into buf
+        give back contents of buf
+    routine gl_prefix of type calculation taking nodes of type list of JNode and context_profile of type boolean giving back string implements
+        if not s1g031_schema_flat taking nodes then
+            give back ""
+        create root of type integer set to s1g031_schema_unique taking nodes and 0 and "root"
+        create bs of type integer set to s1g031_schema_unique taking nodes and root and "blueprints"
+        create rs of type integer set to s1g031_schema_unique taking nodes and root and "routines"
+        create cs of type integer set to s1g031_schema_unique taking nodes and root and "contracts"
+        create impls of type integer set to s1g031_schema_unique taking nodes and root and "implementations"
+        create nc of type integer set to guard_count_children taking nodes and cs
+        create ni of type integer set to guard_count_children taking nodes and impls
+        if bs less than 0 or rs less than 0 or nc is not 0 or ni is not 0 then
+            give back ""
+        create bn of type JNode set to item at index bs in nodes
+        create rn of type JNode set to item at index rs in nodes
+        create mutable seen of type list of string set to empty list of string
+        create mutable buf of type text buffer set to empty text buffer
+        append text "/* Generated by independent IDIOM Python Stage 0 S0.3. Strict C99. */\n#include \"idiom_stage0_runtime.h\"\n\n" into buf
+        create nested of type list of NestedNeed set to gl_nested_needs taking nodes
+        append text gl_nested_emit taking nested and "integer" into buf
+        append text gl_nested_emit taking nested and "boolean" into buf
+        append text gl_nested_emit taking nested and "string" into buf
+        create mutable i of type integer set to bs plus 1
+        create layout_plan of type SGInventory set to sg_inventory taking nodes and bs
+        if okInput from layout_plan then
+            if not supportedLayout from layout_plan then
+                give back ""
+            create ords of type list of integer set to orderedIds from layout_plan
+            if familyLayout from layout_plan then
+                create family_chunk of type string set to gl_family_emit taking nodes and bs and ords and nested
+                if family_chunk is "" then
+                    give back ""
+                append text family_chunk into buf
+            otherwise
+                for every bp of type integer in ords loop
+                    create nm of type string set to field_text taking nodes and bp and "name"
+                    create found of type integer set to abi_find_unique taking nodes and bs and nm
+                    create nm_ok of type boolean set to gl_ident taking nm
+                    if found is not bp or not nm_ok then
+                        give back ""
+                    create chunk of type string set to gl_record taking nodes and bp and context_profile
+                    if chunk is "" then
+                        give back ""
+                    append text chunk into buf
+                    append text gl_nested_emit taking nested and nm into buf
+        otherwise
+            while i less than last from bn loop
+                create bp of type JNode set to item at index i in nodes
+                create nm of type string set to field_text taking nodes and i and "name"
+                create found of type integer set to abi_find_unique taking nodes and bs and nm
+                if found is not i then
+                    give back ""
+                create sub of type GLLayout set to gl_visit taking nodes and bs and i and seen and empty list of string and context_profile and nested
+                if not valid from sub then
+                    give back ""
+                set seen to seen from sub
+                append text emitted from sub into buf
+                set i to last from bp
+        set i to rs plus 1
+        create mutable symbols of type integer set to 0
+        while i less than last from rn loop
+            create rr of type JNode set to item at index i in nodes
+            create nm of type string set to field_text taking nodes and i and "name"
+            create nm_ok of type boolean set to gl_ident taking nm
+            create generic_tag of type string set to field_text taking nodes and i and "type_param"
+            create found of type integer set to abi_find_unique taking nodes and rs and nm
+            if not nm_ok or generic_tag is not "null" or found is not i then
+                give back ""
+            create ct of type string set to gl_type taking nodes and s1g031_schema_unique taking nodes and i and "result"
+            create ps of type integer set to s1g031_schema_unique taking nodes and i and "params"
+            if ct is "" or ps less than 0 then
+                give back ""
+            create pn of type JNode set to item at index ps in nodes
+            append text ct into buf
+            append text " idiom_r_" into buf
+            append text nm into buf
+            append text "(" into buf
+            create mutable j of type integer set to ps plus 1
+            create mutable sym of type integer set to symbols
+            if j is last from pn then
+                append text "void" into buf
+            while j less than last from pn loop
+                create param of type JNode set to item at index j in nodes
+                create ident of type string set to field_text taking nodes and j and "ident"
+                create pt of type string set to gl_type taking nodes and s1g031_schema_unique taking nodes and j and "typ"
+                create ident_ok of type boolean set to gl_ident taking ident
+                if not ident_ok or pt is "" or pt is "void" then
+                    give back ""
+                if j greater than ps plus 1 then
+                    append text ", " into buf
+                set sym to sym plus 1
+                append text pt into buf
+                append text " " into buf
+                append text guard_symbol taking sym and ident into buf
+                set j to last from param
+            append text ");\n" into buf
+            create counts of type S1G031Allocation set to guard_alloc_span taking nodes and i and last from rr
+            if not valid from counts then
+                give back ""
+            set symbols to symbols plus symbols from counts
+            set i to last from rr
+        append text "\n" into buf
+        give back contents of buf
+    -- Generic recursive ANF subset over canonical checked exchange nodes.

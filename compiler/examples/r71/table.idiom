@@ -1,0 +1,24 @@
+module TableTool contains
+    import readTextChecked from StdCheckedFiles
+    import CsvRow from StdCsv
+    import parseCsv from StdCsv
+    import tableJson from StdTableJson
+    routine main of type action implements
+        if number of arguments is 1 then
+            attempt
+                create inputText of type string set to readTextChecked taking argument at index 0
+                create parsed of type optional list of CsvRow set to parseCsv taking inputText
+                match parsed with
+                    when present of list of CsvRow as rows of type list of CsvRow then
+                        create converted of type optional string set to tableJson taking rows
+                        match converted with
+                            when present of string as document of type string then
+                                show document
+                            when absent of string then
+                                show "Invalid or oversized table"
+                    when absent of list of CsvRow then
+                        show "Invalid CSV"
+            recover taking failure of type FileReadFailure then
+                show "Cannot read file"
+        otherwise
+            show "Usage: table FILE.csv"

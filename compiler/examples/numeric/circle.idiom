@@ -1,0 +1,7 @@
+module Circle contains
+    routine main of type action implements
+        create radius of type real set to 2.5
+        create area of type real set to mathematical(pi * radius ^ 2)
+        create perimeter of type real set to mathematical(2 * pi * radius)
+        show interpolate "Area: {area}"
+        show interpolate "Circumference: {perimeter}"

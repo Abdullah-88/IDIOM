@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Run the R81 integration suites against an extracted distribution.
+set -euo pipefail
+test "$#" = 2 || { echo 'usage: qualify-r81.sh R81_ROOT NEW_OUTPUT' >&2;exit 2; }
+root=$(realpath "$1")
+out=$(realpath -m "$2")
+cd "$root"
+sha256sum --quiet -c SHA256SUMS
+mkdir "$out"
+export PYTHONDONTWRITEBYTECODE=1
+export IDIOM_RUNTIME_DIR="$root/share/idiom/runtime"
+export IDIOM_STDLIB_DIR="$root/share/idiom/stdlib"
+cd source
+sha256sum --quiet -c tests/r81/profile.sha256
+tools/assemble-native-source.sh --check
+for cc in gcc clang;do
+    export IDIOM_CC=$cc
+    exe="$root/bin/idiom"
+    if [ "$cc" = clang ];then exe="$exe-clang";fi
+    "$exe" doctor
+    python3 -B tests/r81/check.py "$exe"
+    python3 -B tests/r81/ownership.py "$exe"
+    python3 -B tests/r81/diagnostics.py "$exe"
+    python3 -B tests/r81/stress.py "$exe" "$cc"
+    for test in check guards cache boundaries;do python3 -B "tests/r80/$test.py" "$exe";done
+    python3 -B tests/r80/stream.py "$exe" "$cc"
+    for test in check modes forwarding;do
+        python3 -B "tests/r79/$test.py" "$exe"
+    done
+    python3 -B tests/r79/recovery.py "$exe" "$cc"
+    for test in check graphs origins;do
+        python3 -B "tests/r78/$test.py" "$exe"
+    done
+    python3 -B tests/r78/sanitize.py "$exe" "$cc"
+    python3 -B tests/r78/depth.py "$exe" "$out/$cc-depth.json"
+    python3 -B tests/r74/corpus.py "$exe"
+done
+python3 -B tests/r79/cross.py "$root/bin/idiom" "$root/bin/idiom-clang"
+python3 -B tests/r80/matrix.py "$root/bin/idiom" "$root/bin/idiom-clang"
+python3 -B tests/r81/matrix.py "$root/bin/idiom" "$root/bin/idiom-clang"
+python3 -B tests/r81/cross.py "$root/bin/idiom" "$root/bin/idiom-clang"

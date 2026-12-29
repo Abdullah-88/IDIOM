@@ -1,0 +1,11 @@
+module SnapshotRecovery contains
+    routine main of type action implements
+        create mutable values of type list of integer set to list of integer containing 1
+        append 2 into values
+        for every n of type integer in values loop
+            attempt
+                create textValue of type string set to read checked file at "/nonexistent-idiom-snapshot-test"
+                show textValue
+            recover taking err of type FileReadFailure then
+                show n
+        show length of values

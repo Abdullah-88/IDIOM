@@ -1,0 +1,4 @@
+module Leaf contains
+    routine leaf of type calculation taking inputFile of type FileResource giving back FileResource implements
+        show read resource byte at inputFile
+        give back inputFile

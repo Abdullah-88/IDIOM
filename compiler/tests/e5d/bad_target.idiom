@@ -1,0 +1,8 @@
+module BadTask contains
+    routine worker of type calculation taking text of type string giving back integer implements
+        give back length of text
+    routine main of type action implements
+        attempt
+            show start task worker taking "bad"
+        recover taking err of type TaskFailure then
+            show message from err

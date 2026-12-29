@@ -1,0 +1,26 @@
+module DynamicTree contains
+    import Tree from StdTree
+    import leafNode from StdTree
+    import branchNode from StdTree
+    import nodeCount from StdTree
+    import treeHeight from StdTree
+    import nodeAtPath from StdTree
+    import withChild from StdTree
+    import subtreeSizes from StdTreeIndex
+    import truncateTree from StdTreeIndex
+    routine main of type action implements
+        create mutable nodes of type list of Tree of string set to empty list of Tree of string
+        create mutable position of type integer set to 0
+        while position less than number of arguments loop
+            create child of type Tree of string set to leafNode of type string taking argument at index position
+            append child into nodes
+            set position to position plus 1
+        create root of type Tree of string set to branchNode of type string taking "root" and nodes
+        show nodeCount of type string taking root
+        create parent of type Tree of string set to leafNode of type string taking "parent"
+        create combined of type Tree of string set to withChild of type string taking parent and root
+        create indexed of type Tree of integer set to subtreeSizes of type string taking combined
+        show payload from indexed
+        create shortTree of type Tree of integer set to truncateTree of type integer taking indexed and 1
+        show nodeCount of type integer taking shortTree
+        show nodeCount of type integer taking indexed

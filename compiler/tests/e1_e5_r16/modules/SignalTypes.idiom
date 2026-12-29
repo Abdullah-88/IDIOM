@@ -1,0 +1,9 @@
+module SignalTypes contains
+    export Traffic
+    export Device
+    choices Traffic enumerate
+        choice Stop
+        choice Ready taking integer
+    choices Device enumerate
+        choice Stop
+        choice Ready taking string

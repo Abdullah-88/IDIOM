@@ -1,0 +1,5 @@
+module BadRecord contains
+    blueprint Container defines
+        property resource_field of type FileResource
+    routine main of type action implements
+        show "not allowed"

@@ -1,0 +1,5 @@
+module Invalid contains
+    blueprint Item defines
+        property items of type list of list of Item
+    routine main of type action implements
+        show "bad"

@@ -1,0 +1,7 @@
+module Bad contains
+    blueprint Box generic over T defines
+        property value of type T
+    blueprint Box defines
+        property value of type integer
+    routine main of type action implements
+        show "x"

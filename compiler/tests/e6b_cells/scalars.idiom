@@ -1,0 +1,27 @@
+module ScalarCells contains
+    issue Fault carries
+        property message of type integer
+    routine failValue of type calculation taking ignored of type integer giving back integer implements
+        raise Fault taking 9
+    routine main of type action implements
+        create mutable value of type integer set to 1
+        create mutable flag of type boolean set to false
+        attempt
+            set value to 2
+            set flag to true
+            raise Fault taking 7
+        recover taking err of type Fault then
+            verify value is 2
+            verify flag is true
+            verify message from err is 7
+        attempt
+            set value to failValue taking 0
+        recover taking err of type Fault then
+            verify value is 2
+            verify message from err is 9
+        attempt
+            set value to 3
+        recover taking err of type Fault then
+            verify false
+        verify value is 3
+        show "scalar cells"

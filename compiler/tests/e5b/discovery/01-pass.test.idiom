@@ -1,0 +1,4 @@
+module PassOne contains
+    routine main of type action implements
+        verify true
+        show "first"

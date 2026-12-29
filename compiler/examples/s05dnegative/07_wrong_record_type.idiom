@@ -1,0 +1,4 @@
+module Numeric contains
+    routine main of type action implements
+        create name of type string set to "hello"
+        show text of integer name

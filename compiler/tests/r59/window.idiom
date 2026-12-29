@@ -1,0 +1,11 @@
+module StreamTest contains
+    import readWindow from StdStreams
+    routine main of type action implements
+        create result of type optional list of integer set to readWindow taking argument at index 0 and 2 and 3
+        match result with
+            when absent of list of integer then
+                show "failed"
+            when present of list of integer as bytes of type list of integer then
+                show length of bytes
+                for every b of type integer in bytes loop
+                    show b

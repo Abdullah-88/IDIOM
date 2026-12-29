@@ -1,0 +1,15 @@
+module Roots contains
+    import floorSquareRoot from StdIntegerMath
+    import floorCubeRoot from StdIntegerMath
+    import sumInts from StdIntegerMath
+    import absoluteInt from StdIntegerMath
+    routine main of type action implements
+        show floorSquareRoot taking 9223372036854775807
+        show floorSquareRoot taking 81
+        show floorCubeRoot taking negative 9
+        show floorCubeRoot taking negative 9223372036854775808
+        show floorCubeRoot taking 9223372036854775807
+        show absoluteInt taking negative 4
+        create mutable numbers of type list of integer set to list of integer containing 2
+        append 3 into numbers
+        show sumInts taking numbers

@@ -1,0 +1,34 @@
+module NestedProtected contains
+    issue Fault carries
+        property message of type integer
+    blueprint Counter defines
+        property amount of type integer
+    routine main of type action implements
+        create mutable number of type integer set to 1
+        create mutable textValue of type string set to "before"
+        create mutable values of type list of integer set to list of integer containing 1
+        create mutable recordValue of type Counter set to build Counter providing
+            amount as 1
+        attempt
+            attempt
+                set number to 2
+                set textValue to "inner"
+                append 3 into values
+                set amount from recordValue to 4
+                raise Fault taking 5
+            recover taking innerErr of type Fault then
+                show message from innerErr
+                show number
+                show textValue
+                set item at index 0 in values to 6
+                set amount from recordValue to 7
+                raise Fault taking 8
+        recover taking outerErr of type Fault then
+            show message from outerErr
+            show number
+            show textValue
+            show item at index 0 in values
+            show item at index 1 in values
+            show amount from recordValue
+            set number to 9
+        show number

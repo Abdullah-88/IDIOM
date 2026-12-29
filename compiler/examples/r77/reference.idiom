@@ -1,0 +1,19 @@
+module BorrowedFiles contains
+    routine referenceOf of type calculation taking original of type borrowed FileResource giving back borrowed FileResource implements
+        give back original
+    routine inspectFile of type action taking stream of type borrowed FileResource implements
+        show read resource byte at stream
+    routine forwardFile of type action taking input of type borrowed FileResource implements
+        create localView of type borrowed FileResource set to referenceOf taking input
+        perform inspectFile taking localView
+    routine main of type action implements
+        attempt
+            create source of type FileResource set to read resource open at "/dev/zero"
+            if true then
+                create first of type borrowed FileResource set to source
+                create second of type borrowed FileResource set to referenceOf taking first
+                perform forwardFile taking second
+                show read resource byte at first
+            show read resource close at source
+        recover taking failure of type FileResourceFailure then
+            show "caught"

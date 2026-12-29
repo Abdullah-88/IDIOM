@@ -1,0 +1,14 @@
+module Storage contains
+    export choose
+    blueprint View defines
+        property book of type borrowed Ledger
+        property log of type borrowed Journal
+    routine choose of type calculation taking left of type borrowed Ledger and right of type borrowed Ledger and first of type borrowed Journal and second of type borrowed Journal giving back View implements
+        if number of arguments greater than 0 then
+            give back build View providing
+                book as left
+                log as second
+        otherwise
+            give back build View providing
+                log as first
+                book as right

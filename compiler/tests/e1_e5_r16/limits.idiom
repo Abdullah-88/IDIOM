@@ -1,0 +1,20 @@
+module DecimalLimits contains
+    import JsonTree from StdJsonTree
+    import JsonDecimal from StdJsonTree
+    import jsonTreeDecimal from StdJsonTree
+    import jsonTreeBigInteger from StdJsonTree
+    routine checkSize of type action taking token of type string implements
+        create tree of type JsonTree set to choice TreeNumber taking token
+        create result of type optional string set to jsonTreeBigInteger taking tree
+        match result with
+            when present of string as expanded of type string then
+                show length of expanded
+                show byte at index 0 in expanded
+                show byte at index length of expanded minus 1 in expanded
+            when absent of string then
+                show "absent"
+    routine main of type action implements
+        perform checkSize taking "1e65535"
+        perform checkSize taking "-1e65535"
+        perform checkSize taking "1e65536"
+        perform checkSize taking "0e999999999999999999999999999999999"

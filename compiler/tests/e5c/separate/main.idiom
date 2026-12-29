@@ -1,0 +1,4 @@
+module WorkerDemo contains
+    import compute from Worker
+    routine main of type action implements
+        show compute taking 1

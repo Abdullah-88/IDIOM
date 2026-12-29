@@ -1,0 +1,5 @@
+module Read contains
+    routine main of type action implements
+        create data of type string set to read file at "input.txt"
+        show length of data
+        show data

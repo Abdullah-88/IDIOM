@@ -1,0 +1,6 @@
+module Unhandled contains
+    issue Failure carries
+        property message of type string
+    routine main of type action implements
+        raise Failure taking "unhandled payload"
+        show "unreachable"

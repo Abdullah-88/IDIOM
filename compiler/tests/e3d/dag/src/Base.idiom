@@ -1,0 +1,7 @@
+module Base contains
+    export label
+    export adjust
+    routine label of type calculation taking n of type integer giving back string implements
+        give back interpolate "base-{n}"
+    routine adjust of type calculation taking n of type integer giving back integer implements
+        give back n plus 1

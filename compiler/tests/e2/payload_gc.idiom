@@ -1,0 +1,15 @@
+module PayloadGC contains
+    choices Message enumerate
+        choice TextValue taking string
+        choice EmptyValue
+    routine main of type action implements
+        create mutable value of type Message set to choice EmptyValue
+        create mutable i of type integer set to 0
+        while i less than 3000 loop
+            set value to choice TextValue taking text of integer i
+            set i to i plus 1
+        match value with
+            when TextValue as data of type string then
+                show data
+            when EmptyValue then
+                show "empty"

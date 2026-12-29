@@ -1,0 +1,4 @@
+module Probe contains
+    routine main of type action implements
+        create n of type integer set to 7
+        show n

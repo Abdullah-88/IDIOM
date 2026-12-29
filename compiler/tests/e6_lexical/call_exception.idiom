@@ -1,0 +1,14 @@
+module CallForward contains
+    routine probe of type action taking flag of type boolean implements
+        resources
+            create local_file of type FileResource set to read resource open at "/dev/zero"
+            create bad_file of type FileResource set to read resource open at "/dev/null/nonexistent"
+    routine main of type action implements
+        create mutable counter of type integer set to 0
+        while counter less than 200 loop
+            attempt
+                perform probe taking true
+                verify false
+            recover taking err of type FileResourceFailure then
+                set counter to counter plus 1
+        show "call forwarding passed"

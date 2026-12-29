@@ -1,0 +1,4 @@
+module Worker contains
+    export compute
+    routine compute of type calculation taking n of type integer giving back integer implements
+        give back n plus 10

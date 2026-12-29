@@ -1,0 +1,7 @@
+module ForStrings contains
+    routine main of type action implements
+        create mutable words of type list of string set to empty list of string
+        append "alpha" into words
+        append "beta" into words
+        for every word of type string in words loop
+            show word

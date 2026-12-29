@@ -1,0 +1,9 @@
+module PopHandler contains
+    issue Failure carries
+        property message of type string
+    routine main of type action implements
+        attempt
+            show "normal"
+        recover taking err of type Failure then
+            show "stale handler"
+        raise Failure taking "outside"

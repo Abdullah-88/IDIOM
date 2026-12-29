@@ -1,0 +1,26 @@
+module NormalizeCsv contains
+    import CsvRow from StdCsv
+    import readCsvChecked from StdCsvFiles
+    import writeCsvChecked from StdCsvFiles
+    import pathExists from StdFiles
+    routine main of type action implements
+        if number of arguments is 2 then
+            create inputPath of type string set to argument at index 0
+            create outputPath of type string set to argument at index 1
+            if pathExists taking outputPath then
+                show "Destination exists"
+            otherwise
+                attempt
+                    create parsed of type optional list of CsvRow set to readCsvChecked taking inputPath
+                    match parsed with
+                        when present of list of CsvRow as rows of type list of CsvRow then
+                            perform writeCsvChecked taking outputPath and rows
+                            show length of rows
+                        when absent of list of CsvRow then
+                            show "Invalid CSV"
+                recover taking failure of type FileReadFailure then
+                    show "Cannot read file"
+                recover taking problem of type FileWriteFailure then
+                    show "Cannot write file"
+        otherwise
+            show "Usage: normalize INPUT.csv OUTPUT.csv"

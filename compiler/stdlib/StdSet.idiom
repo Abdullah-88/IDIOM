@@ -1,0 +1,39 @@
+module StdSet contains
+    export hasElement
+    export insertElement
+    export uniqueValues
+    export setUnion
+    export setIntersection
+    export setDifference
+    routine hasElement of type calculation generic over T taking values of type list of T and target of type T giving back boolean implements
+        for every candidate of type T in values loop
+            if candidate is target then
+                give back true
+        give back false
+    routine insertElement of type calculation generic over T taking values of type list of T and target of type T giving back list of T implements
+        create mutable result of type list of T set to values
+        if not hasElement of type T taking values and target then
+            append target into result
+        give back result
+    routine setUnion of type calculation generic over T taking lhs of type list of T and rhs of type list of T giving back list of T implements
+        create mutable result of type list of T set to empty list of T
+        for every candidate of type T in lhs loop
+            set result to insertElement of type T taking result and candidate
+        for every candidate of type T in rhs loop
+            set result to insertElement of type T taking result and candidate
+        give back result
+    routine uniqueValues of type calculation generic over T taking values of type list of T giving back list of T implements
+        create blank of type list of T set to empty list of T
+        give back setUnion of type T taking values and blank
+    routine setIntersection of type calculation generic over T taking lhs of type list of T and rhs of type list of T giving back list of T implements
+        create mutable result of type list of T set to empty list of T
+        for every candidate of type T in lhs loop
+            if hasElement of type T taking rhs and candidate then
+                set result to insertElement of type T taking result and candidate
+        give back result
+    routine setDifference of type calculation generic over T taking lhs of type list of T and rhs of type list of T giving back list of T implements
+        create mutable result of type list of T set to empty list of T
+        for every candidate of type T in lhs loop
+            if not hasElement of type T taking rhs and candidate then
+                set result to insertElement of type T taking result and candidate
+        give back result

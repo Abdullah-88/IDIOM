@@ -1,0 +1,11 @@
+module ParamMove contains
+    issue Fault carries
+        property message of type integer
+    routine work of type action taking source of type string implements
+        attempt
+            create taken of type string set to move source
+            raise Fault taking 1
+        recover taking err of type Fault then
+            show message from err
+    routine main of type action implements
+        perform work taking "initial"

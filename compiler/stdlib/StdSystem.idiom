@@ -1,0 +1,420 @@
+module StdSystem contains
+    export runProcessChecked
+    export getEnvironmentChecked
+    export clockChecked
+    export UtcCalendar
+    export utcToEpoch
+    export epochToUtc
+    export utcLeapYear
+    export utcMonthDays
+    export offsetToEpoch
+    export epochToOffset
+    export parseUtcOffset
+    export formatUtcOffset
+    export parseRfc3339Seconds
+    export formatRfc3339Seconds
+    export utcOrdinalDay
+    export utcIsoWeekday
+    export formatUtcOrdinalDate
+    export TimestampParts
+    export parseRfc3339Fraction
+    export formatRfc3339Fraction
+    export formatUtcWeekDate
+    export parseUtcOrdinalDate
+    export parseUtcWeekDate
+    blueprint TimestampParts defines
+        property epochSeconds of type integer
+        property nanoseconds of type integer
+    blueprint UtcCalendar defines
+        property year of type integer
+        property month of type integer
+        property day of type integer
+        property hour of type integer
+        property minute of type integer
+        property second of type integer
+    routine runProcessChecked of type calculation taking argv of type list of string giving back integer implements
+        give back execute checked process taking argv
+    routine getEnvironmentChecked of type calculation taking nameText of type string giving back string implements
+        give back read checked environment at nameText
+    routine clockChecked of type calculation taking selector of type string giving back string implements
+        give back read checked clock at selector
+    -- Proleptic Gregorian civil time, UTC without leap seconds, years 1..9999.
+    routine utcLeapYear of type calculation taking yearValue of type integer giving back boolean implements
+        if yearValue less than 1 or yearValue greater than 9999 then
+            give back false
+        if yearValue remainder 400 is 0 then
+            give back true
+        give back yearValue remainder 4 is 0 and yearValue remainder 100 is not 0
+    routine utcMonthDays of type calculation taking yearValue of type integer and monthValue of type integer giving back integer implements
+        if yearValue less than 1 or yearValue greater than 9999 or monthValue less than 1 or monthValue greater than 12 then
+            give back 0
+        if monthValue is 2 then
+            if utcLeapYear taking yearValue then
+                give back 29
+            give back 28
+        if monthValue is 4 or monthValue is 6 or monthValue is 9 or monthValue is 11 then
+            give back 30
+        give back 31
+    routine utcDaysBeforeYear of type calculation taking yearValue of type integer giving back integer implements
+        create y of type integer set to yearValue minus 1
+        give back mathematical (365 * y + y / 4 - y / 100 + y / 400)
+    routine utcToEpoch of type calculation taking civil of type UtcCalendar giving back optional integer implements
+        create y of type integer set to year from civil
+        create m of type integer set to month from civil
+        create d of type integer set to day from civil
+        create h of type integer set to hour from civil
+        create n of type integer set to minute from civil
+        create s of type integer set to second from civil
+        create maxDay of type integer set to utcMonthDays taking y and m
+        if d less than 1 or d greater than maxDay or h less than 0 or h greater than 23 or n less than 0 or n greater than 59 or s less than 0 or s greater than 59 then
+            give back absent of integer
+        create mutable days of type integer set to utcDaysBeforeYear taking y
+        create mutable i of type integer set to 1
+        while i less than m loop
+            create count of type integer set to utcMonthDays taking y and i
+            set days to days plus count
+            set i to i plus 1
+        create epoch of type integer set to mathematical ((days + d - 1 - 719162) * 86400 + h * 3600 + n * 60 + s)
+        give back present of integer taking epoch
+    routine epochToUtc of type calculation taking epoch of type integer giving back optional UtcCalendar implements
+        if epoch less than negative 62135596800 or epoch greater than 253402300799 then
+            give back absent of UtcCalendar
+        create mutable days of type integer set to epoch divided by 86400
+        create mutable seconds of type integer set to epoch remainder 86400
+        if seconds less than 0 then
+            set seconds to seconds plus 86400
+            set days to days minus 1
+        set days to days plus 719162
+        create mutable lo of type integer set to 1
+        create mutable hi of type integer set to 10000
+        while hi minus lo greater than 1 loop
+            create mid of type integer set to mathematical ((lo + hi) / 2)
+            create before of type integer set to utcDaysBeforeYear taking mid
+            if before greater than days then
+                set hi to mid
+            otherwise
+                set lo to mid
+        create before of type integer set to utcDaysBeforeYear taking lo
+        set days to days minus before
+        create mutable m of type integer set to 1
+        create mutable count of type integer set to utcMonthDays taking lo and m
+        while days at least count loop
+            set days to days minus count
+            set m to m plus 1
+            set count to utcMonthDays taking lo and m
+        create civil of type UtcCalendar set to build UtcCalendar providing
+            year as lo
+            month as m
+            day as days plus 1
+            hour as seconds divided by 3600
+            minute as mathematical ((seconds / 60) % 60)
+            second as seconds remainder 60
+        give back present of UtcCalendar taking civil
+    -- Fixed offsets in minutes east of UTC. Both UTC and local civil dates
+    -- must remain in the supported 0001..9999 interval.
+    routine offsetToEpoch of type calculation taking civil of type UtcCalendar and offsetMinutes of type integer giving back optional integer implements
+        if offsetMinutes less than negative 1439 or offsetMinutes greater than 1439 then
+            give back absent of integer
+        create localValue of type optional integer set to utcToEpoch taking civil
+        match localValue with
+            when present of integer as epoch of type integer then
+                create shifted of type integer set to epoch minus offsetMinutes times 60
+                if shifted less than negative 62135596800 or shifted greater than 253402300799 then
+                    give back absent of integer
+                give back present of integer taking shifted
+            when absent of integer then
+                give back absent of integer
+    routine epochToOffset of type calculation taking epoch of type integer and offsetMinutes of type integer giving back optional UtcCalendar implements
+        if epoch less than negative 62135596800 or epoch greater than 253402300799 or offsetMinutes less than negative 1439 or offsetMinutes greater than 1439 then
+            give back absent of UtcCalendar
+        create shifted of type integer set to epoch plus offsetMinutes times 60
+        give back epochToUtc taking shifted
+    -- Accept Z or signed HH:MM. Reject RFC3339's unknown offset -00:00.
+    routine parseUtcOffset of type calculation taking offsetText of type string giving back optional integer implements
+        if offsetText is "Z" then
+            give back present of integer taking 0
+        if length of offsetText is not 6 then
+            give back absent of integer
+        create signCode of type integer set to byte at index 0 in offsetText
+        if signCode is not 43 and signCode is not 45 or byte at index 3 in offsetText is not 58 then
+            give back absent of integer
+        create a of type integer set to byte at index 1 in offsetText minus 48
+        create b of type integer set to byte at index 2 in offsetText minus 48
+        create c of type integer set to byte at index 4 in offsetText minus 48
+        create d of type integer set to byte at index 5 in offsetText minus 48
+        if a less than 0 or a greater than 9 or b less than 0 or b greater than 9 or c less than 0 or c greater than 9 or d less than 0 or d greater than 9 then
+            give back absent of integer
+        create h of type integer set to a times 10 plus b
+        create m of type integer set to c times 10 plus d
+        if h greater than 23 or m greater than 59 then
+            give back absent of integer
+        create total of type integer set to h times 60 plus m
+        if signCode is 45 then
+            if total is 0 then
+                give back absent of integer
+            create signedValue of type integer set to 0 minus total
+            give back present of integer taking signedValue
+        give back present of integer taking total
+    -- Canonical known fixed offset. UTC is represented by Z.
+    routine utcTwoDigits of type calculation taking value of type integer giving back string implements
+        if value less than 10 then
+            give back interpolate "0{value}"
+        give back text of integer value
+    routine formatUtcOffset of type calculation taking offsetMinutes of type integer giving back optional string implements
+        if offsetMinutes less than negative 1439 or offsetMinutes greater than 1439 then
+            give back absent of string
+        if offsetMinutes is 0 then
+            give back present of string taking "Z"
+        create mutable signText of type string set to "+"
+        create mutable magnitude of type integer set to offsetMinutes
+        if offsetMinutes less than 0 then
+            set signText to "-"
+            set magnitude to 0 minus offsetMinutes
+        create hoursText of type string set to utcTwoDigits taking magnitude divided by 60
+        create minutesText of type string set to utcTwoDigits taking magnitude remainder 60
+        create resultText of type string set to interpolate "{signText}{hoursText}:{minutesText}"
+        give back present of string taking resultText
+    -- Strict ASCII whole-second RFC3339 subset: uppercase T/Z, known offsets.
+    routine utcReadDigits of type calculation taking sourceText of type string and startAt of type integer and count of type integer giving back integer implements
+        create mutable value of type integer set to 0
+        create mutable i of type integer set to 0
+        while i less than count loop
+            create digit of type integer set to byte at index startAt plus i in sourceText minus 48
+            if digit less than 0 or digit greater than 9 then
+                give back negative 1
+            set value to value times 10 plus digit
+            set i to i plus 1
+        give back value
+    routine parseRfc3339Seconds of type calculation taking sourceText of type string giving back optional integer implements
+        create size of type integer set to length of sourceText
+        if size is not 20 and size is not 25 then
+            give back absent of integer
+        if byte at index 4 in sourceText is not 45 or byte at index 7 in sourceText is not 45 or byte at index 10 in sourceText is not 84 or byte at index 13 in sourceText is not 58 or byte at index 16 in sourceText is not 58 then
+            give back absent of integer
+        create y of type integer set to utcReadDigits taking sourceText and 0 and 4
+        create m of type integer set to utcReadDigits taking sourceText and 5 and 2
+        create d of type integer set to utcReadDigits taking sourceText and 8 and 2
+        create h of type integer set to utcReadDigits taking sourceText and 11 and 2
+        create n of type integer set to utcReadDigits taking sourceText and 14 and 2
+        create s of type integer set to utcReadDigits taking sourceText and 17 and 2
+        create civil of type UtcCalendar set to build UtcCalendar providing
+            year as y
+            month as m
+            day as d
+            hour as h
+            minute as n
+            second as s
+        create offsetText of type string set to slice of sourceText from index 19 taking mathematical (size - 19)
+        create offsetValue of type optional integer set to parseUtcOffset taking offsetText
+        match offsetValue with
+            when absent of integer then
+                give back absent of integer
+            when present of integer as offsetMinutes of type integer then
+                give back offsetToEpoch taking civil and offsetMinutes
+    routine formatRfc3339Seconds of type calculation taking epoch of type integer and offsetMinutes of type integer giving back optional string implements
+        create localValue of type optional UtcCalendar set to epochToOffset taking epoch and offsetMinutes
+        match localValue with
+            when absent of UtcCalendar then
+                give back absent of string
+            when present of UtcCalendar as civil of type UtcCalendar then
+                create yearNumber of type integer set to year from civil
+                create mutable yearText of type string set to text of integer yearNumber
+                if length of yearText is 1 then
+                    set yearText to interpolate "000{yearText}"
+                if length of yearText is 2 then
+                    set yearText to interpolate "00{yearText}"
+                if length of yearText is 3 then
+                    set yearText to interpolate "0{yearText}"
+                create monthText of type string set to utcTwoDigits taking month from civil
+                create dayText of type string set to utcTwoDigits taking day from civil
+                create hourText of type string set to utcTwoDigits taking hour from civil
+                create minuteText of type string set to utcTwoDigits taking minute from civil
+                create secondText of type string set to utcTwoDigits taking second from civil
+                create offsetValue of type optional string set to formatUtcOffset taking offsetMinutes
+                match offsetValue with
+                    when absent of string then
+                        give back absent of string
+                    when present of string as offsetText of type string then
+                        create resultText of type string set to interpolate "{yearText}-{monthText}-{dayText}T{hourText}:{minuteText}:{secondText}{offsetText}"
+                        give back present of string taking resultText
+    -- Gregorian day of year (1..366); invalid civil time returns absent.
+    routine utcOrdinalDay of type calculation taking civil of type UtcCalendar giving back optional integer implements
+        create validated of type optional integer set to utcToEpoch taking civil
+        match validated with
+            when absent of integer then
+                give back absent of integer
+            when present of integer as epoch of type integer then
+                create mutable ordinal of type integer set to day from civil
+                create mutable m of type integer set to 1
+                create yearNumber of type integer set to year from civil
+                create monthNumber of type integer set to month from civil
+                while m less than monthNumber loop
+                    create count of type integer set to utcMonthDays taking yearNumber and m
+                    set ordinal to ordinal plus count
+                    set m to m plus 1
+                give back present of integer taking ordinal
+    -- ISO weekday Monday=1 ... Sunday=7; floor division before Unix epoch.
+    routine utcIsoWeekday of type calculation taking civil of type UtcCalendar giving back optional integer implements
+        create validated of type optional integer set to utcToEpoch taking civil
+        match validated with
+            when absent of integer then
+                give back absent of integer
+            when present of integer as epoch of type integer then
+                create mutable days of type integer set to epoch divided by 86400
+                if epoch remainder 86400 less than 0 then
+                    set days to days minus 1
+                create mutable weekday of type integer set to mathematical ((days + 3) % 7)
+                if weekday less than 0 then
+                    set weekday to weekday plus 7
+                create resultDay of type integer set to weekday plus 1
+                give back present of integer taking resultDay
+    -- ISO ordinal date YYYY-DDD in the same bounded Gregorian profile.
+    routine formatUtcOrdinalDate of type calculation taking civil of type UtcCalendar giving back optional string implements
+        create ordinalValue of type optional integer set to utcOrdinalDay taking civil
+        match ordinalValue with
+            when absent of integer then
+                give back absent of string
+            when present of integer as ordinal of type integer then
+                create yearNumber of type integer set to year from civil
+                create mutable yearText of type string set to text of integer yearNumber
+                if length of yearText is 1 then
+                    set yearText to interpolate "000{yearText}"
+                if length of yearText is 2 then
+                    set yearText to interpolate "00{yearText}"
+                if length of yearText is 3 then
+                    set yearText to interpolate "0{yearText}"
+                create mutable dayText of type string set to text of integer ordinal
+                if length of dayText is 1 then
+                    set dayText to interpolate "00{dayText}"
+                if length of dayText is 2 then
+                    set dayText to interpolate "0{dayText}"
+                create answer of type string set to interpolate "{yearText}-{dayText}"
+                give back present of string taking answer
+    -- Exact fractional timestamps, normalized as floor seconds and 0..999999999 ns.
+    routine parseRfc3339Fraction of type calculation taking sourceText of type string giving back optional TimestampParts implements
+        create size of type integer set to length of sourceText
+        if size less than 20 or size greater than 35 then
+            give back absent of TimestampParts
+        create mutable suffixAt of type integer set to 19
+        create mutable nanos of type integer set to 0
+        if byte at index 19 in sourceText is 46 then
+            set suffixAt to 20
+            while suffixAt less than size loop
+                create digit of type integer set to byte at index suffixAt in sourceText minus 48
+                if digit less than 0 or digit greater than 9 then
+                    break
+                if suffixAt is 29 then
+                    give back absent of TimestampParts
+                set nanos to nanos times 10 plus digit
+                set suffixAt to suffixAt plus 1
+            if suffixAt is 20 then
+                give back absent of TimestampParts
+            create mutable count of type integer set to suffixAt minus 20
+            while count less than 9 loop
+                set nanos to nanos times 10
+                set count to count plus 1
+        if suffixAt at least size then
+            give back absent of TimestampParts
+        create prefixText of type string set to slice of sourceText from index 0 taking 19
+        create suffixText of type string set to slice of sourceText from index mathematical (suffixAt) taking mathematical (size - suffixAt)
+        create wholeText of type string set to interpolate "{prefixText}{suffixText}"
+        create epochValue of type optional integer set to parseRfc3339Seconds taking wholeText
+        match epochValue with
+            when absent of integer then
+                give back absent of TimestampParts
+            when present of integer as epoch of type integer then
+                create answer of type TimestampParts set to build TimestampParts providing
+                    epochSeconds as epoch
+                    nanoseconds as nanos
+                give back present of TimestampParts taking answer
+    routine formatRfc3339Fraction of type calculation taking stamp of type TimestampParts and offsetMinutes of type integer giving back optional string implements
+        create nanos of type integer set to nanoseconds from stamp
+        if nanos less than 0 or nanos greater than 999999999 then
+            give back absent of string
+        create wholeValue of type optional string set to formatRfc3339Seconds taking epochSeconds from stamp and offsetMinutes
+        match wholeValue with
+            when absent of string then
+                give back absent of string
+            when present of string as wholeText of type string then
+                create mutable fractionText of type string set to text of integer nanos
+                while length of fractionText less than 9 loop
+                    set fractionText to interpolate "0{fractionText}"
+                create prefixText of type string set to slice of wholeText from index 0 taking 19
+                create suffixSize of type integer set to length of wholeText minus 19
+                create suffixText of type string set to slice of wholeText from index 19 taking suffixSize
+                create answer of type string set to interpolate "{prefixText}.{fractionText}{suffixText}"
+                give back present of string taking answer
+    -- ISO 8601 week date; the Thursday determines the week-year.
+    routine formatUtcWeekDate of type calculation taking civil of type UtcCalendar giving back optional string implements
+        create epochValue of type optional integer set to utcToEpoch taking civil
+        create weekdayValue of type optional integer set to utcIsoWeekday taking civil
+        match epochValue with
+            when absent of integer then
+                give back absent of string
+            when present of integer as epoch of type integer then
+                match weekdayValue with
+                    when absent of integer then
+                        give back absent of string
+                    when present of integer as weekday of type integer then
+                        create thursdayEpoch of type integer set to mathematical (epoch + (4 - weekday) * 86400)
+                        create thursdayValue of type optional UtcCalendar set to epochToUtc taking thursdayEpoch
+                        match thursdayValue with
+                            when absent of UtcCalendar then
+                                give back absent of string
+                            when present of UtcCalendar as thursday of type UtcCalendar then
+                                create ordinalValue of type optional integer set to utcOrdinalDay taking thursday
+                                match ordinalValue with
+                                    when absent of integer then
+                                        give back absent of string
+                                    when present of integer as ordinal of type integer then
+                                        create weekNumber of type integer set to mathematical ((ordinal - 1) / 7 + 1)
+                                        create weekText of type string set to utcTwoDigits taking weekNumber
+                                        create yearNumber of type integer set to year from thursday
+                                        create mutable yearText of type string set to text of integer yearNumber
+                                        while length of yearText less than 4 loop
+                                            set yearText to interpolate "0{yearText}"
+                                        create answer of type string set to interpolate "{yearText}-W{weekText}-{weekday}"
+                                        give back present of string taking answer
+    -- Strict YYYY-DDD at UTC midnight, with Gregorian year validation.
+    routine parseUtcOrdinalDate of type calculation taking sourceText of type string giving back optional UtcCalendar implements
+        if length of sourceText is not 8 then
+            give back absent of UtcCalendar
+        if byte at index 4 in sourceText is not 45 then
+            give back absent of UtcCalendar
+        create y of type integer set to utcReadDigits taking sourceText and 0 and 4
+        create ordinal of type integer set to utcReadDigits taking sourceText and 5 and 3
+        if y less than 1 or y greater than 9999 or ordinal less than 1 or ordinal greater than 366 then
+            give back absent of UtcCalendar
+        if ordinal is 366 and not utcLeapYear taking y then
+            give back absent of UtcCalendar
+        create days of type integer set to utcDaysBeforeYear taking y
+        create epoch of type integer set to mathematical ((days + ordinal - 1 - 719162) * 86400)
+        give back epochToUtc taking epoch
+    -- Strict YYYY-Www-D at UTC midnight. Round-trip rejects nonexistent week 53.
+    routine parseUtcWeekDate of type calculation taking sourceText of type string giving back optional UtcCalendar implements
+        if length of sourceText is not 10 then
+            give back absent of UtcCalendar
+        if byte at index 4 in sourceText is not 45 or byte at index 5 in sourceText is not 87 or byte at index 8 in sourceText is not 45 then
+            give back absent of UtcCalendar
+        create y of type integer set to utcReadDigits taking sourceText and 0 and 4
+        create w of type integer set to utcReadDigits taking sourceText and 6 and 2
+        create d of type integer set to utcReadDigits taking sourceText and 9 and 1
+        if y less than 1 or y greater than 9999 or w less than 1 or w greater than 53 or d less than 1 or d greater than 7 then
+            give back absent of UtcCalendar
+        create days of type integer set to utcDaysBeforeYear taking y
+        create januaryFour of type integer set to days plus 3
+        create weekday of type integer set to januaryFour remainder 7
+        create epoch of type integer set to mathematical ((januaryFour - weekday + (w - 1) * 7 + d - 1 - 719162) * 86400)
+        create resultValue of type optional UtcCalendar set to epochToUtc taking epoch
+        match resultValue with
+            when absent of UtcCalendar then
+                give back absent of UtcCalendar
+            when present of UtcCalendar as civil of type UtcCalendar then
+                create roundtrip of type optional string set to formatUtcWeekDate taking civil
+                match roundtrip with
+                    when absent of string then
+                        give back absent of UtcCalendar
+                    when present of string as formatted of type string then
+                        if formatted is not sourceText then
+                            give back absent of UtcCalendar
+                        give back present of UtcCalendar taking civil

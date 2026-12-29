@@ -1,0 +1,26 @@
+module ExceptionalFieldWrite contains
+    blueprint Leaf defines
+        property value of type integer
+    blueprint Pair defines
+        property left of type Leaf
+        property leftmost of type Leaf
+    issue Fault carries
+        property message of type integer
+    routine fail of type calculation taking n of type integer giving back Leaf implements
+        raise Fault taking n
+    routine main of type action implements
+        create mutable pair of type Pair set to build Pair providing
+            left as build Leaf providing
+                value as 1
+            leftmost as build Leaf providing
+                value as 2
+        attempt
+            set left from pair to fail taking 9
+        recover taking err of type Fault then
+            verify message from err is 9
+            verify value from left from pair is 1
+            verify value from leftmost from pair is 2
+        set left from pair to build Leaf providing
+            value as 3
+        verify value from left from pair is 3
+        show "exception field write"

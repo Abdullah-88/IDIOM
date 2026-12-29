@@ -1,0 +1,5 @@
+module Negate contains
+    routine main of type action implements
+        create a of type integer set to negative 9223372036854775808
+        create b of type integer set to negative a
+        show b

@@ -1,0 +1,5 @@
+module Observers contains
+    routine observe of type action taking server of type borrowed TcpListener and peer of type borrowed TcpResource and input of type FileResource implements
+        show read resource port at server
+        show read resource byte at peer
+        show read resource byte at input

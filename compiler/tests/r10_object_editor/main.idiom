@@ -1,0 +1,31 @@
+module Application contains
+    import number from Maybe
+    import message from Maybe
+    import invert from Maybe
+    routine main of type action implements
+        create n of type optional integer set to number taking 42
+        match n with
+            when present of integer as val of type integer then
+                show val
+            when absent of integer then
+                show "absent"
+        create s of type optional string set to message taking "managed"
+        match s with
+            when present of string as val of type string then
+                show val
+            when absent of string then
+                show "absent"
+        create b of type optional boolean set to present of boolean taking true
+        create result of type optional boolean set to invert taking b
+        match result with
+            when present of boolean as val of type boolean then
+                show val
+            when absent of boolean then
+                show "absent"
+        create missing of type optional boolean set to absent of boolean
+        create empty_result of type optional boolean set to invert taking missing
+        match empty_result with
+            when present of boolean as val of type boolean then
+                show val
+            when absent of boolean then
+                show "absent"

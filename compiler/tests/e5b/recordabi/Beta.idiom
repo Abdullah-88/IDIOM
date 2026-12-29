@@ -1,0 +1,8 @@
+module Beta contains
+    export Parcel
+    export makeParcel
+    blueprint Parcel defines
+        property flagValue of type boolean
+    routine makeParcel of type calculation taking flagInput of type boolean giving back Parcel implements
+        give back build Parcel providing
+            flagValue as flagInput

@@ -1,0 +1,14 @@
+module MoveCells contains
+    issue Fault carries
+        property message of type integer
+    routine main of type action implements
+        create mutable source of type list of string set to list of string containing "before"
+        attempt
+            create taken of type list of string set to move source
+            verify item at index 0 in taken is "before"
+            raise Fault taking 7
+        recover taking err of type Fault then
+            verify message from err is 7
+            set source to list of string containing "restored"
+        verify item at index 0 in source is "restored"
+        show "move reset"

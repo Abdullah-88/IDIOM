@@ -1,0 +1,13 @@
+module Storage contains
+    routine worker of type action taking outgoing of type channel of integer and leftGate of type borrowed mutex and rightGate of type borrowed mutex implements
+        under lock leftGate
+            send 1 into outgoing
+        under lock rightGate
+            send 2 into outgoing
+    routine main of type action implements
+        graph interleaved
+            create mutable locks of type list of mutex set to new list of mutex of size number of arguments
+            create first of type borrowed mutex set to item at index 0 in locks
+            create second of type borrowed mutex set to item at index integer from argument at index 0 times 3 plus 5 modulo number of arguments in locks
+            start worker as alpha taking first and second
+            start worker as beta taking second and first

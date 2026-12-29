@@ -1,0 +1,15 @@
+module OptionalNestedGeneric contains
+    routine wrap of type calculation generic over T taking value of type T giving back optional optional T implements
+        create inner of type optional T set to present of T taking value
+        give back present of optional T taking inner
+    routine main of type action implements
+        create result of type optional optional string set to wrap of type string taking "nested"
+        match result with
+            when absent of optional string then
+                show "outer absent"
+            when present of optional string as inner of type optional string then
+                match inner with
+                    when absent of string then
+                        show "inner absent"
+                    when present of string as value of type string then
+                        show value

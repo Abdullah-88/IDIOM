@@ -1,0 +1,9 @@
+module NestedMoves contains
+    routine main of type action implements
+        create row of type list of integer set to list of integer containing 5
+        create mutable rows of type list of list of integer set to list of list of integer containing row
+        create moved_rows of type list of list of integer set to move rows
+        set rows to empty list of list of integer
+        create inner of type list of integer set to item at index 0 in moved_rows
+        show item at index 0 in inner
+        show length of rows

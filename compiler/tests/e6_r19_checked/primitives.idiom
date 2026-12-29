@@ -1,0 +1,39 @@
+module CheckedPrimitives contains
+    routine getMissing of type calculation taking pathText of type string giving back string implements
+        give back read checked file at pathText
+    routine main of type action implements
+        create mutable valueText of type string set to "original"
+        attempt
+            write checked file at "r19-good.txt" containing "hello"
+        recover taking err of type FileWriteFailure then
+            verify false
+        attempt
+            set valueText to read checked file at "r19-good.txt"
+        recover taking err of type FileReadFailure then
+            verify false
+        show valueText
+        attempt
+            set valueText to getMissing taking "r19-missing.txt"
+        recover taking err of type FileReadFailure then
+            show valueText
+        attempt
+            set valueText to read checked environment at "IDIOM_R19_TEST"
+        recover taking err of type EnvironmentFailure then
+            verify false
+        show valueText
+        attempt
+            set valueText to read checked clock at "bad"
+        recover taking err of type ClockFailure then
+            show valueText
+        attempt
+            show execute checked process taking list of string containing "/bin/true"
+        recover taking err of type ProcessFailure then
+            verify false
+        attempt
+            show execute checked process taking empty list of string
+        recover taking err of type ProcessFailure then
+            show "process failed"
+        attempt
+            write checked file at "r19-missing-dir/out" containing "no"
+        recover taking err of type FileWriteFailure then
+            show "write failed"

@@ -1,0 +1,14 @@
+module NormalPathBad contains
+    issue Fault carries
+        property message of type integer
+    routine exercise of type action taking n of type integer implements
+        create mutable source of type string set to "before"
+        attempt
+            create taken of type string set to move source
+            if n is 0 then
+                raise Fault taking 1
+        recover taking err of type Fault then
+            set source to "restored"
+        show source
+    routine main of type action implements
+        perform exercise taking 1

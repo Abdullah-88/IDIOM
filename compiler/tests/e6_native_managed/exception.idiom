@@ -1,0 +1,23 @@
+module NativeManagedException contains
+    blueprint Detail defines
+        property code of type integer
+        property words of type list of string
+    resource family Tracked payload Detail acquire makeDetail dispose dropDetail
+    routine makeDetail of type calculation taking input_number of type integer giving back Detail implements
+        create rendered of type string set to text of integer input_number
+        give back build Detail providing
+            code as input_number
+            words as list of string containing rendered
+    routine dropDetail of type action taking payload_record of type Detail implements
+        show code from payload_record
+        show item at index 0 in words from payload_record
+    routine main of type action implements
+        attempt
+            resources
+                create first_owner of type resource Tracked set to read resource open Tracked at 12
+                create second_owner of type resource Tracked set to read resource move at first_owner
+                create third_owner of type resource Tracked set to read resource open Tracked at 34
+                create fail_buffer of type BufferResource set to read resource allocate at 16777217
+                verify false
+        recover taking err of type FileResourceFailure then
+            show "recovered"

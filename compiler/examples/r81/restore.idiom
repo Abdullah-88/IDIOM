@@ -1,0 +1,12 @@
+module Restore contains
+    routine inspectInput of type action taking fileOwner of type borrowed FileResource implements
+        show read resource byte at fileOwner
+    routine main of type action implements
+        attempt
+            create original of type FileResource set to read resource open at "/dev/zero"
+            create unavailable of type FileResource set to read resource open at "/dev/null/absent"
+            show read resource byte at original
+        recover taking failure of type FileResourceFailure then
+            create replacement of type FileResource set to read resource open at "/dev/null"
+            perform inspectInput taking replacement
+        show "done"

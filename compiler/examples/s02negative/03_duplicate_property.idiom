@@ -1,0 +1,6 @@
+module Bad contains
+    blueprint Point defines
+        property x of type integer
+        property x of type integer
+    routine main of type action implements
+        show 1

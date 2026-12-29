@@ -1,0 +1,16 @@
+module MixedReturn contains
+    routine probe of type calculation taking n of type integer giving back integer implements
+        resources
+            create outer_file of type FileResource set to read resource open at "/dev/zero"
+            attempt
+                create inner_file of type FileResource set to read resource open at "/dev/zero"
+                give back n
+            recover taking err of type FileResourceFailure then
+                give back negative 1
+    routine main of type action implements
+        create mutable counter of type integer set to 0
+        while counter less than 200 loop
+            create got of type integer set to probe taking counter
+            verify got is counter
+            set counter to counter plus 1
+        show "mixed return passed"

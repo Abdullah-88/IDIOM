@@ -1,0 +1,13 @@
+module SystemEffects contains
+    routine reader of type calculation taking filename of type string giving back string implements
+        give back read checked file at filename
+    routine writer of type action taking filename of type string implements
+        write checked file at filename containing "payload"
+    routine envReader of type calculation taking name of type string giving back string implements
+        give back read checked environment at name
+    routine clockReader of type calculation taking clock_kind of type string giving back string implements
+        give back read checked clock at clock_kind
+    routine processRunner of type calculation taking args of type list of string giving back integer implements
+        give back execute checked process taking args
+    routine main of type action implements
+        show "no system operations executed"

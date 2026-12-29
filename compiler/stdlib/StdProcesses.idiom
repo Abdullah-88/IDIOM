@@ -1,0 +1,33 @@
+module StdProcesses contains
+    export ProcessRequest
+    export ProcessResult
+    export runRequest
+    export runRequests
+    blueprint ProcessRequest defines
+        property programName of type string
+        property parameters of type list of string
+    blueprint ProcessResult defines
+        property completed of type boolean
+        property status of type integer
+        property detail of type string
+    routine runRequest of type calculation taking request of type ProcessRequest giving back ProcessResult implements
+        create mutable argv of type list of string set to list of string containing programName from request
+        create parameters of type list of string set to parameters from request
+        for every parameter of type string in parameters loop
+            append parameter into argv
+        create mutable status of type integer set to negative 1
+        create mutable detail of type string set to ""
+        attempt
+            set status to execute checked process taking argv
+        recover taking failure of type ProcessFailure then
+            set detail to message from failure
+        give back build ProcessResult providing
+            completed as status at least 0
+            status as status
+            detail as detail
+    routine runRequests of type calculation taking requests of type list of ProcessRequest giving back list of ProcessResult implements
+        create mutable results of type list of ProcessResult set to empty list of ProcessResult
+        for every request of type ProcessRequest in requests loop
+            create response of type ProcessResult set to runRequest taking request
+            append response into results
+        give back results

@@ -1,0 +1,12 @@
+module RecordSet contains
+    blueprint Point defines
+        property n of type integer
+    routine main of type action implements
+        create mutable a of type Point set to build Point providing
+            n as 1
+        create mutable b of type Point set to build Point providing
+            n as 9
+        set a to b
+        set n from b to 13
+        show n from a
+        show n from b

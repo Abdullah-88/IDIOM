@@ -1,0 +1,7 @@
+module Numeric contains
+    routine main of type action implements
+        create mutable b of type text buffer set to empty text buffer
+        append text "count:" into b
+        append text text of integer 42 into b
+        append text "\u{3B1}" into b
+        show contents of b

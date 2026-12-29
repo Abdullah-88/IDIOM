@@ -1,0 +1,20 @@
+module Example contains
+    choices Outcome enumerate
+        choice Success taking integer
+        choice Failure taking string
+        choice Pending
+    routine print_outcome of type action taking outcome of type Outcome implements
+        match outcome with
+            when Success as count of type integer then
+                show interpolate "ok={count}"
+            when Failure as message of type string then
+                show message
+            when Pending then
+                show "pending"
+    routine main of type action implements
+        create mutable result of type Outcome set to choice Success taking 42
+        perform print_outcome taking result
+        set result to choice Failure taking "bad"
+        perform print_outcome taking result
+        set result to choice Pending
+        perform print_outcome taking result

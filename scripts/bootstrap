@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root=$PWD
+cc=${CC:-gcc}
+scripts/build --verify
+cd compiler
+export IDIOM_RUNTIME_DIR=$PWD/bootstrap/user_runtime IDIOM_STDLIB_DIR=$PWD/stdlib
+work=$(mktemp -d "$root/build/bootstrap.XXXXXXXX")
+gzip -dc ../seed/compiler.c.gz >"$work/1.c"
+for n in 1 2 3;do
+    patch --batch --silent --fuzz=0 -o - "$work/$n.c" < bootstrap/compiler_profile.patch >"$work/profile.c"
+    "$cc" -std=c99 -O0 -pthread -Ibootstrap/compiler_runtime "-DIDIOM_BOOTSTRAP_C=\"$work/profile.c\"" bootstrap/adapter.c -o "$work/gen$n"
+    cmp "$work/gen1" "$work/gen$n"
+    "$work/gen$n" emit idiom/compiler.idiom "$work/$((n+1)).c"
+    cmp "$work/1.c" "$work/$((n+1)).c"
+done
+sha256sum "$work"/{1,2,3,4}.c "$work"/gen{1,2,3}

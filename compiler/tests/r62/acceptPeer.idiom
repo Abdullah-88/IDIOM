@@ -1,0 +1,4 @@
+module AcceptPeer contains
+    routine acceptPeer of type calculation taking server of type TcpListener giving back TcpResource implements
+        create peer of type TcpResource set to read resource accept at server
+        give back peer

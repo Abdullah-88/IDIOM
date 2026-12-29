@@ -1,0 +1,9 @@
+module ResourceLoanProbe contains
+    routine main of type action implements
+        attempt
+            create ownedFile of type FileResource set to read resource open at "/dev/zero"
+            borrow ownedFile within
+                show read resource byte at ownedFile
+            show read resource close at ownedFile
+        recover taking failure of type FileResourceFailure then
+            show 0

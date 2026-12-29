@@ -1,0 +1,160 @@
+{
+  "cases": [
+    {
+      "file": "examples/s02positive/01_point.idiom",
+      "stdout": "2\n9\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/02_mutate.idiom",
+      "stdout": "5\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/03_nested.idiom",
+      "stdout": "Erbil\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/04_list_records.idiom",
+      "stdout": "5\n5\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/05_copy.idiom",
+      "stdout": "5\n7\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/06_move.idiom",
+      "stdout": "5\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/07_short_circuit.idiom",
+      "stdout": "true\nsafe\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/08_record_list.idiom",
+      "stdout": "1\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/09_record_functions.idiom",
+      "stdout": "13\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/10_list_record_set.idiom",
+      "stdout": "9\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/11_move_reinit.idiom",
+      "stdout": "9\n1\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/12_boolean_fields.idiom",
+      "stdout": "connected\ntrue\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/13_list_record_deepcopy.idiom",
+      "stdout": "1\n1\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/14_forward_and_list.idiom",
+      "stdout": "1\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/15_boolean_precedence.idiom",
+      "stdout": "false\ntrue\ntrue\ntrue\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/16_move_string.idiom",
+      "stdout": "owned\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/17_move_list.idiom",
+      "stdout": "2\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/18_construct_reorder.idiom",
+      "stdout": "9\nnine\ntrue\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/19_branch_local_move.idiom",
+      "stdout": "20\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/20_move_parameter.idiom",
+      "stdout": "11\n11\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/21_field_from_call.idiom",
+      "stdout": "42\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/22_pass_list_record.idiom",
+      "stdout": "17\n1\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/23_nested_compound.idiom",
+      "stdout": "73\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/24_record_return_move.idiom",
+      "stdout": "77\n77\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/25_record_list_snapshot.idiom",
+      "stdout": "1\n2\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    },
+    {
+      "file": "examples/s02positive/26_set_record_copy.idiom",
+      "stdout": "9\n13\n",
+      "exit_code": 0,
+      "origin": "s0.2-new"
+    }
+  ]
+}

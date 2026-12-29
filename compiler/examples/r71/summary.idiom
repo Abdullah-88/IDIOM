@@ -1,0 +1,24 @@
+module JsonStats contains
+    import parseJsonInts from StdJsonNumbers
+    import summarizeInts from StdStatistics
+    import IntegerSummary from StdStatistics
+    routine main of type action implements
+        if number of arguments is 1 then
+            create decoded of type optional list of integer set to parseJsonInts taking argument at index 0
+            match decoded with
+                when present of list of integer as values of type list of integer then
+                    create result of type optional IntegerSummary set to summarizeInts taking values
+                    match result with
+                        when present of IntegerSummary as summary of type IntegerSummary then
+                            show sampleCount from summary
+                            show minimum from summary
+                            show maximum from summary
+                            show lowerMiddle from summary
+                            show upperMiddle from summary
+                            show total from summary
+                        when absent of IntegerSummary then
+                            show "Empty sample or sum overflow"
+                when absent of list of integer then
+                    show "Expected a JSON integer array"
+        otherwise
+            show "Usage: summary JSON_ARRAY"

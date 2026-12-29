@@ -1,0 +1,12 @@
+module Net contains
+    routine main of type action implements
+        attempt
+            create first of type task handle set to start task connect at "localhost:12345"
+            create second of type task handle set to start task connect at "localhost:12345"
+            cancel task second
+            create client of type TcpResource set to await task first
+            send 65 into client
+            show read resource byte at client
+            show read resource close at client
+        recover taking failure of type FileResourceFailure then
+            show "caught"

@@ -1,0 +1,10 @@
+module SnapshotReentry contains
+    routine main of type action implements
+        create mutable outer of type list of integer set to list of integer containing 1
+        append 2 into outer
+        create mutable values of type list of integer set to list of integer containing 7
+        for every n of type integer in outer loop
+            for every m of type integer in values loop
+                show m
+            append n plus 7 into values
+        show length of values

@@ -1,0 +1,35 @@
+module Marks contains
+    issue Fault carries
+        property message of type integer
+    routine exitRoutine of type calculation taking n of type integer giving back integer implements
+        attempt
+            if n is 0 then
+                give back 17
+            raise Fault taking 19
+        recover taking err of type Fault then
+            give back message from err
+    routine main of type action implements
+        attempt
+            show exitRoutine taking 0
+            show exitRoutine taking 1
+            create nums of type list of integer set to list of integer containing 3
+            for every x of type integer in nums loop
+                break
+            raise Fault taking 23
+        recover taking err of type Fault then
+            show message from err
+        create mutable n of type integer set to 0
+        while n less than 80 loop
+            set n to n plus 1
+            attempt
+                attempt
+                    continue
+                recover taking err of type Fault then
+                    show "wrong inner"
+            recover taking err of type Fault then
+                show "wrong outer"
+        show n
+        attempt
+            raise Fault taking 31
+        recover taking err of type Fault then
+            show message from err

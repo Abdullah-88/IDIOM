@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root=$PWD
+out=$root/build
+cc=${CC:-gcc}
+unset IDIOM_RUNTIME_DIR IDIOM_STDLIB_DIR
+export IDIOM_CC=$cc
+mkdir -p "$out"
+tmp=$(mktemp -d "$out/stage.XXXXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+cd compiler
+tools/assemble-native-source.sh --check
+if [[ ${1:-} == --verify ]]; then sha256sum --quiet -c tests/r102/profile.sha256
+elif (($#)); then echo 'usage: scripts/build [--verify]' >&2; exit 2; fi
+gzip -dc "$root/seed/compiler.c.gz" >"$tmp/generation1.c"
+patch --batch --silent --fuzz=0 -o - "$tmp/generation1.c" < bootstrap/compiler_profile.patch >"$tmp/profile1.c"
+(cd "$tmp"; sha256sum --quiet -c "$root/seed/SHA256SUMS")
+mkdir -p "$tmp/bin" "$tmp/share/idiom"
+cp -R bootstrap/user_runtime "$tmp/share/idiom/runtime"
+cp -R stdlib "$tmp/share/idiom/stdlib"
+cp tools/r72.py "$tmp/share/idiom/"
+"$cc" -std=c99 -O0 -pthread -Ibootstrap/compiler_runtime "-DIDIOM_BOOTSTRAP_C=\"$tmp/profile1.c\"" bootstrap/adapter.c -o "$tmp/bin/idiom"
+"$tmp/bin/idiom" build examples/r71/table.idiom -o "$tmp/share/idiom/table-json"
+"$tmp/bin/idiom" doctor
+mkdir -p "$out/bin" "$out/share"
+rm -rf "$out/share/idiom"
+mv "$tmp/share/idiom" "$out/share/"
+mv "$tmp/bin/idiom" "$out/bin/"
+echo "Built $out/bin/idiom"

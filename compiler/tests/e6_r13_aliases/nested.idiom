@@ -1,0 +1,14 @@
+module NestedLoans contains
+    blueprint Inner defines
+        property value of type string
+    blueprint Outer defines
+        property inner_value of type Inner
+    routine main of type action implements
+        create mutable outer_value of type Outer set to build Outer providing
+            inner_value as build Inner providing
+                value as "nested"
+        exclusive value from inner_value from outer_value as parent_loan guarding
+            borrow parent_loan as child_loan within
+                show child_loan
+            show parent_loan
+        show value from inner_value from outer_value

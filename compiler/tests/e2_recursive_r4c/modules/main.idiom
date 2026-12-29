@@ -1,0 +1,15 @@
+module UseFamily contains
+    import A from Family as F
+    import B from Family as F
+    import leaf from Family as F
+    routine main of type action implements
+        create leaf_value of type A from F set to leaf from F taking 17
+        create branch of type B from F set to build B from F providing
+            payload as leaf_value
+        create root of type A from F set to build A from F providing
+            value as 42
+            branches as list of list of B from F containing list of B from F containing branch
+        create cp of type A from F set to root
+        create batch of type list of B from F set to item at index 0 in branches from cp
+        create child of type B from F set to item at index 0 in batch
+        show value from payload from child

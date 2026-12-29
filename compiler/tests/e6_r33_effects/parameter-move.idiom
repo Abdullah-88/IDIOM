@@ -1,0 +1,6 @@
+module ParameterMove contains
+    routine render of type calculation taking val of type string giving back string implements
+        create result of type string set to move val
+        give back result
+    routine main of type action implements
+        show interpolate "{render taking \"text\"}"

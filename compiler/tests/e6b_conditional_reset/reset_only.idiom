@@ -1,0 +1,24 @@
+module ResetOnly contains
+    issue Fault carries
+        property message of type integer
+    routine exercise of type action taking flag of type boolean and other of type boolean implements
+        create mutable source of type string set to "before"
+        attempt
+            create taken of type string set to move source
+            verify taken is "before"
+            raise Fault taking 1
+        recover taking err of type Fault then
+            if other then
+                set source to "after"
+            otherwise
+                if flag then
+                    set source to "after"
+                otherwise
+                    set source to "after"
+        verify source is "after"
+    routine main of type action implements
+        perform exercise taking true and true
+        perform exercise taking true and false
+        perform exercise taking false and true
+        perform exercise taking false and false
+        show "reset only"

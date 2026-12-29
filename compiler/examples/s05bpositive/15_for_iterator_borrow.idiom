@@ -1,0 +1,8 @@
+module BorrowTests contains
+    routine main of type action implements
+        create mutable nums of type list of integer set to empty list of integer
+        append 3 into nums
+        append 5 into nums
+        for every number of type integer in nums loop
+            borrow number within
+                show number

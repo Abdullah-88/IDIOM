@@ -1,0 +1,7 @@
+module TestTimeout contains
+    suite Timing groups
+        test Slow checks
+            while true loop
+                create x of type integer set to 1
+        test After checks
+            show "after timeout"

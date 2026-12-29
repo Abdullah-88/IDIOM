@@ -1,0 +1,12 @@
+module MixedFrames contains
+    routine main of type action implements
+        resources
+            create outer_file of type FileResource set to read resource open at "/dev/zero"
+            attempt
+                create inner_file of type FileResource set to read resource open at "/dev/zero"
+                create bad_file of type FileResource set to read resource open at "/dev/null/nonexistent"
+                verify false
+            recover taking err of type FileResourceFailure then
+                show "inner recovered"
+            show read resource byte at outer_file
+        show "outer disposed"

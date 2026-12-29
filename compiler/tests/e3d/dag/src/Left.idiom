@@ -1,0 +1,9 @@
+module Left contains
+    import adjust from Base
+    import label from Base
+    export leftValue
+    export leftLabel
+    routine leftValue of type calculation taking n of type integer giving back integer implements
+        give back adjust taking n
+    routine leftLabel of type calculation taking n of type integer giving back string implements
+        give back label taking n

@@ -1,0 +1,9 @@
+module HistoricalProbe contains
+    import tzifLoadHistoricalOffsetSeconds from StdTzifFiles
+    routine main of type action implements
+        create result of type optional integer set to tzifLoadHistoricalOffsetSeconds taking argument at index 0 and 0
+        match result with
+            when absent of integer then
+                show "absent"
+            when present of integer as seconds of type integer then
+                show seconds

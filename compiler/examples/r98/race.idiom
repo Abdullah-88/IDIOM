@@ -1,0 +1,11 @@
+module Requests contains
+    routine main of type action implements
+        attempt
+            create slow of type TcpStream set to start stream to "127.0.0.1" at port 38587
+            create fast of type TcpStream set to start stream to "127.0.0.1" at port 38587
+            start exchange on slow sending hex argument at index 0 receiving 4 bytes within 5000 milliseconds
+            start exchange on fast sending hex argument at index 1 receiving 4 bytes within 2000 milliseconds
+            create result of type ByteBuffer set to await first exchange within 1500 milliseconds
+            show result
+        recover taking failure of type AsyncFailure then
+            show failure

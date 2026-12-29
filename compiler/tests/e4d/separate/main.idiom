@@ -1,0 +1,19 @@
+module App contains
+    import Fault from Alpha as A
+    import Fault from Beta as B
+    import failAlpha from Alpha
+    import failBeta from Beta
+    routine main of type action implements
+        attempt
+            perform failAlpha taking "alpha"
+        recover taking err of type Fault from B then
+            show "wrong"
+        recover taking err of type Fault from A then
+            create words of type list of string set to message from err
+            show item at index 0 in words
+        attempt
+            perform failBeta taking 7
+        recover taking err of type Fault from A then
+            show "wrong"
+        recover taking err of type Fault from B then
+            show message from err

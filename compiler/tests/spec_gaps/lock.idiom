@@ -1,0 +1,4 @@
+module Probe contains
+    lock guard protects data rank 1 set
+    routine main of type action implements
+        show "ok"

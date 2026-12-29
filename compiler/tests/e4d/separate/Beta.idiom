@@ -1,0 +1,7 @@
+module Beta contains
+    export Fault
+    export failBeta
+    issue Fault carries
+        property message of type integer
+    routine failBeta of type action taking val of type integer implements
+        raise Fault taking val

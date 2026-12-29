@@ -1,0 +1,24 @@
+module StdIntTree contains
+    export IntTree
+    export treeLeaf
+    export treeBranch
+    export treeChildAt
+    export treeChildCount
+    blueprint IntTree defines
+        property value of type integer
+        property children of type list of IntTree
+    routine treeLeaf of type calculation taking number of type integer giving back IntTree implements
+        give back build IntTree providing
+            value as number
+            children as empty list of IntTree
+    routine treeBranch of type calculation taking number of type integer and branches of type list of IntTree giving back IntTree implements
+        give back build IntTree providing
+            value as number
+            children as branches
+    routine treeChildCount of type calculation taking tree of type IntTree giving back integer implements
+        give back length of children from tree
+    routine treeChildAt of type calculation taking tree of type IntTree and position of type integer giving back optional IntTree implements
+        if position less than 0 or position at least length of children from tree then
+            give back absent of IntTree
+        create selected of type IntTree set to item at index position in children from tree
+        give back present of IntTree taking selected

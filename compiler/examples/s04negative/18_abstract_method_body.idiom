@@ -1,0 +1,6 @@
+module Bad contains
+    contract C abstracts
+        routine say of type action taking value of type Self implements
+            show "not allowed"
+    routine main of type action implements
+        show "x"

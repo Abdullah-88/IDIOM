@@ -1,0 +1,7 @@
+module Invalid contains
+    routine main of type action implements
+        create mutable xs of type list of integer set to list of integer containing 1
+        while true loop
+            create moved_value of type list of integer set to move xs
+            break
+        show length of xs

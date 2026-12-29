@@ -1,0 +1,13 @@
+module RealDemo contains
+    routine square of type calculation taking x of type real giving back real implements
+        give back x times x
+    routine main of type action implements
+        create mutable radius of type real set to 2.5
+        create area of type real set to mathematical(pi * radius ^ 2)
+        show area
+        set radius to radius plus 1
+        show square taking radius
+        show mathematical(sqrt(2.25) + sin(pi / 2.0))
+        show mathematical(asInteger(-3.8))
+        show mathematical(asReal(5) / 2)
+        show interpolate "Area: {area}"

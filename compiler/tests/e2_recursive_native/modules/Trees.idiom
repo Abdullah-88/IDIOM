@@ -1,0 +1,10 @@
+module Trees contains
+    export Tree
+    export makeLeaf
+    blueprint Tree defines
+        property value of type integer
+        property children of type list of Tree
+    routine makeLeaf of type calculation taking n of type integer giving back Tree implements
+        give back build Tree providing
+            value as n
+            children as empty list of Tree

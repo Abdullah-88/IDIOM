@@ -1,0 +1,29 @@
+module QueryDecodeTest contains
+    import JsonNode from StdJson
+    import JsonDocument from StdJson
+    import jsonParse from StdJson
+    import jsonObjectValueDecoded from StdJsonQuery
+    routine lookup of type action taking sourceText of type string and keyToken of type string implements
+        create parsed of type JsonDocument set to jsonParse taking sourceText
+        match parsed with
+            when JsonParsed as nodes of type list of JsonNode then
+                create found of type optional JsonNode set to jsonObjectValueDecoded taking sourceText and nodes and 0 and keyToken
+                match found with
+                    when present of JsonNode as node of type JsonNode then
+                        create a of type integer set to startByte from node
+                        create b of type integer set to finishByte from node
+                        show slice of sourceText from index mathematical (a) taking mathematical (b - a)
+                    when absent of JsonNode then
+                        show "absent"
+            when JsonMalformed then
+                verify false
+            when JsonDocumentLimit then
+                verify false
+    routine main of type action implements
+        perform lookup taking "{\"\\u0061\":1,\"a\":2}" and "\"a\""
+        perform lookup taking "{\"😀\":3}" and "\"\\ud83d\\ude00\""
+        perform lookup taking "{\"\\ud800\":4,\"\\u0000\":5}" and "\"\\u0000\""
+        perform lookup taking "{\"é\":6}" and "\"e\\u0301\""
+        perform lookup taking "{\"a\":1}" and "\"\\ud800\""
+        perform lookup taking "{\"nested\":{\"a\":9}}" and "\"a\""
+        perform lookup taking "[]" and "\"a\""

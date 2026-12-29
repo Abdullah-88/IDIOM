@@ -1,0 +1,31 @@
+module SerializeTest contains
+    import JsonTree from StdJsonTree
+    import JsonMember from StdJsonTree
+    import JsonTreeResult from StdJsonTree
+    import jsonParseTree from StdJsonTree
+    import jsonSerializeTree from StdJsonTree
+    routine printResult of type action taking result of type optional string implements
+        match result with
+            when present of string as encoded of type string then
+                show encoded
+            when absent of string then
+                show "absent"
+    routine main of type action implements
+        create parsed of type JsonTreeResult set to jsonParseTree taking "{ \"a\" : [17, null, true, false, \"x\\n\", -0.5e+2], \"a\" : {}, \"b\" : [] }"
+        match parsed with
+            when TreeParsed as root of type JsonTree then
+                perform printResult taking jsonSerializeTree taking root
+            when TreeMalformed then
+                show "malformed"
+            when TreeLimit then
+                show "limit"
+        create invalidNumber of type JsonTree set to choice TreeNumber taking "1,2"
+        perform printResult taking jsonSerializeTree taking invalidNumber
+        create invalidString of type JsonTree set to choice TreeString taking "  \"x\""
+        perform printResult taking jsonSerializeTree taking invalidString
+        create valid of type JsonTree set to choice TreeTrue
+        create invalidKey of type JsonMember set to build JsonMember providing
+            rawKey as "\"a\":0,\"b\""
+            child as valid
+        create badObject of type JsonTree set to choice TreeObject taking list of JsonMember containing invalidKey
+        perform printResult taking jsonSerializeTree taking badObject

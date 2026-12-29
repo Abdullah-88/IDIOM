@@ -1,0 +1,8 @@
+module Observe contains
+    routine observe of type calculation generic over Owned and Witness taking input of type Owned and witness of type borrowed Witness and other of type borrowed Witness giving back Owned implements
+        create inspection of type borrowed Witness set to witness
+        if number of arguments is not BOUND then
+            show read resource byte at inspection
+        otherwise
+            show read resource byte at other
+        give back input

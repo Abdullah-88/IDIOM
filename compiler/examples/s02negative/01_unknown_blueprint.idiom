@@ -1,0 +1,3 @@
+module Bad contains
+    routine main of type action implements
+        create x of type Banana set to 1

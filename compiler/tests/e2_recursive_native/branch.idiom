@@ -1,0 +1,28 @@
+module Branch contains
+    blueprint Tree defines
+        property value of type integer
+        property label of type string
+        property children of type list of Tree
+        property other of type list of Tree
+    routine main of type action implements
+        create leaf of type Tree set to build Tree providing
+            value as 1
+            label as "leaf"
+            children as empty list of Tree
+            other as empty list of Tree
+        create root of type Tree set to build Tree providing
+            value as 2
+            label as "root"
+            children as list of Tree containing leaf
+            other as list of Tree containing leaf
+        create mutable roots of type list of Tree set to list of Tree containing root
+        append leaf into roots
+        create snapshot of type list of Tree set to roots
+        set item at index 0 in roots to leaf
+        create first of type Tree set to item at index 0 in snapshot
+        create left of type Tree set to item at index 0 in children from first
+        create right of type Tree set to item at index 0 in other from first
+        show label from first
+        show value from left
+        show label from right
+        show length of roots

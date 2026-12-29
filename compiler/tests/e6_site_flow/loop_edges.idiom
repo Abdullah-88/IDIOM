@@ -1,0 +1,16 @@
+module LoopEdges contains
+    routine main of type action implements
+        create mutable count of type integer set to 0
+        while true loop
+            set count to count plus 1
+            resources
+                create loop_file of type FileResource set to read resource open at "/dev/zero"
+                create loop_buffer of type BufferResource set to read resource allocate at 32
+                if count less than 200 then
+                    show read resource close at loop_file
+                    continue
+                otherwise
+                    show read resource close at loop_buffer
+                    break
+        verify count is 200
+        show "loop edges passed"

@@ -1,0 +1,104 @@
+{
+  "cases": [
+    {
+      "file": "examples/s05bpositive/01_shared_integer.idiom",
+      "stdout": "4\n4\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05bpositive/02_nested_shared.idiom",
+      "stdout": "4\n4\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05bpositive/03_shared_list.idiom",
+      "stdout": "1\n8\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05bpositive/04_shared_record.idiom",
+      "stdout": "15\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05bpositive/05_shared_buffer.idiom",
+      "stdout": "3\nabc\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05bpositive/06_exclusive_integer.idiom",
+      "stdout": "6\n6\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05bpositive/07_exclusive_list.idiom",
+      "stdout": "11\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05bpositive/08_exclusive_record.idiom",
+      "stdout": "29\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05bpositive/09_exclusive_buffer.idiom",
+      "stdout": "ok\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05bpositive/10_independent_loans.idiom",
+      "stdout": "3\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05bpositive/11_loan_scope_exit.idiom",
+      "stdout": "hello\ndone\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05bpositive/12_move_after_loan.idiom",
+      "stdout": "hello\nhello\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05bpositive/13_shadowed_binding.idiom",
+      "stdout": "9\n5\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05bpositive/14_loop_borrow.idiom",
+      "stdout": "0\n1\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05bpositive/15_for_iterator_borrow.idiom",
+      "stdout": "3\n5\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05bpositive/16_exclusive_while.idiom",
+      "stdout": "2\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05bpositive/17_copy_return_from_loan.idiom",
+      "stdout": "same\nsame\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05bpositive/18_nested_other_loan.idiom",
+      "stdout": "5\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05bpositive/19_generic_borrow.idiom",
+      "stdout": "generic\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05bpositive/20_borrow_if_branches.idiom",
+      "stdout": "11\n",
+      "exit_code": 0
+    }
+  ]
+}

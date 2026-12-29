@@ -1,0 +1,6 @@
+module ForEmpty contains
+    routine main of type action implements
+        create numbers of type list of integer set to empty list of integer
+        for every element of type integer in numbers loop
+            show element
+        show 9

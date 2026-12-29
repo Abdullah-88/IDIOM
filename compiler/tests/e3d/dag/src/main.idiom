@@ -1,0 +1,13 @@
+module App contains
+    import leftValue from Left
+    import leftLabel from Left
+    import rightValue from Right
+    routine main of type action implements
+        show leftValue taking 1
+        show rightValue taking 1
+        create saved of type string set to leftLabel taking 42
+        create mutable n of type integer set to 0
+        while n less than 5000 loop
+            create transient of type string set to leftLabel taking n
+            set n to n plus 1
+        show saved

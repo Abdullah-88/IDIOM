@@ -1,0 +1,16 @@
+module ParameterShadow contains
+    issue Fault carries
+        property message of type integer
+    routine work of type action taking source of type string implements
+        attempt
+            if true then
+                create source of type string set to "shadow"
+                create taken of type string set to move source
+                verify taken is "shadow"
+            raise Fault taking 1
+        recover taking err of type Fault then
+            verify message from err is 1
+            verify source is "initial"
+    routine main of type action implements
+        perform work taking "initial"
+        show "parameter shadow"

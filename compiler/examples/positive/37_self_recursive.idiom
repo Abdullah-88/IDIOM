@@ -1,0 +1,8 @@
+module Recursion contains
+    routine countdown of type action taking n of type integer implements
+        show n
+        if n greater than 0 then
+            create next_n of type integer set to n minus 1
+            perform countdown taking next_n
+    routine main of type action implements
+        perform countdown taking 3

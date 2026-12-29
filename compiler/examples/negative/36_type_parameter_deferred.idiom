@@ -1,0 +1,5 @@
+module Invalid contains
+    routine identity of type calculation generic over T taking x of type T giving back T implements
+        give back x
+    routine main of type action implements
+        show "x"

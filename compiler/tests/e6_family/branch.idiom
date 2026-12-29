@@ -1,0 +1,16 @@
+module BranchFamilies contains
+    resource family Reader
+    resource family Logger
+    routine probe of type action taking flag of type boolean implements
+        resources
+            create input_file of type resource Reader set to read resource open Reader at "/dev/zero"
+            create audit_file of type resource Logger set to read resource open Logger at "/dev/null"
+            if flag then
+                show read resource close at input_file
+            otherwise
+                show read resource close at input_file
+            show read resource byte at audit_file
+    routine main of type action implements
+        perform probe taking true
+        perform probe taking false
+        show "branch families passed"

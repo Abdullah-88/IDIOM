@@ -1,0 +1,8 @@
+module Flow contains
+    routine f of type calculation generic over T taking x of type T giving back T implements
+        create s of type string set to "a"
+        create t of type string set to move s
+        show s
+        give back x
+    routine main of type action implements
+        show f of type integer taking 7

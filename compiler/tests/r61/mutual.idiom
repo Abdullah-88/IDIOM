@@ -1,0 +1,24 @@
+module Recursive contains
+    routine descend of type calculation taking owner of type FileResource and remaining of type integer giving back FileResource implements
+        if remaining greater than 0 then
+            borrow owner within
+                show read resource byte at owner
+            create moved of type FileResource set to ascend taking owner and remaining minus 1
+            give back moved
+        otherwise
+            give back owner
+    routine ascend of type calculation taking owner of type FileResource and remaining of type integer giving back FileResource implements
+        if remaining greater than 0 then
+            borrow owner within
+                show read resource byte at owner
+            create moved of type FileResource set to descend taking owner and remaining minus 1
+            give back moved
+        otherwise
+            give back owner
+    routine main of type action implements
+        attempt
+            create source of type FileResource set to read resource open at "/dev/zero"
+            create resultFile of type FileResource set to descend taking source and 3
+            show read resource close at resultFile
+        recover taking failure of type FileResourceFailure then
+            show "caught"

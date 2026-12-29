@@ -1,0 +1,20 @@
+module Coexist contains
+    routine fileRead of type calculation taking filePath of type string giving back integer implements
+        attempt
+            create coexFile of type FileResource set to read resource open at filePath
+            create value of type integer set to read resource byte at coexFile
+            create status of type integer set to read resource close at coexFile
+            give back value
+        recover taking failure of type FileResourceFailure then
+            give back negative 2
+    routine total of type calculation taking values of type list of integer giving back integer implements
+        create mutable sum of type integer set to 0
+        for every value of type integer in values loop
+            set sum to sum plus value
+        give back sum
+    routine main of type action implements
+        create mutable values of type list of integer set to empty list of integer
+        append fileRead taking "/dev/zero" into values
+        append 17 into values
+        append fileRead taking "/nonexistent-idiom-file" into values
+        show total taking values

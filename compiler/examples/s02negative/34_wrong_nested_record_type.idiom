@@ -1,0 +1,8 @@
+module Bad contains
+    blueprint Point defines
+        property x of type integer
+    blueprint Wrapper defines
+        property point of type Point
+    routine main of type action implements
+        create w of type Wrapper set to build Wrapper providing
+            point as 5

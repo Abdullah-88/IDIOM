@@ -1,0 +1,13 @@
+module Payloads contains
+    export Inner
+    export Outer
+    export Packet
+    blueprint Inner defines
+        property labelText of type string
+        property amount of type integer
+    blueprint Outer defines
+        property child of type Inner
+        property flag of type boolean
+    choices Packet enumerate
+        choice Wrapped taking Outer
+        choice Missing

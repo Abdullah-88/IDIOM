@@ -1,0 +1,174 @@
+{
+  "cases": [
+    {
+      "file": "examples/s03positive/01_text_buffer.idiom",
+      "stdout": "Hello world\n11\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s03positive/02_utf8_buffer.idiom",
+      "stdout": "αβ\n4\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s03positive/03_text_from_byte.idiom",
+      "stdout": "ABC\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s03positive/04_snapshot_contents.idiom",
+      "stdout": "A\nAB\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s03positive/05_program_arguments.idiom",
+      "stdout": "2\nalpha\nbeta\n",
+      "exit_code": 0,
+      "args": [
+        "alpha",
+        "beta"
+      ]
+    },
+    {
+      "file": "examples/s03positive/06_read_utf8.idiom",
+      "stdout": "7\nαβ\nok\n",
+      "exit_code": 0,
+      "files": {
+        "input.txt": "αβ\nok"
+      }
+    },
+    {
+      "file": "examples/s03positive/07_read_empty.idiom",
+      "stdout": "0\n",
+      "exit_code": 0,
+      "files": {
+        "empty.txt": ""
+      }
+    },
+    {
+      "file": "examples/s03positive/08_round_trip_file.idiom",
+      "stdout": "11\n",
+      "exit_code": 0,
+      "files": {
+        "source.txt": "Hello\nWorld"
+      },
+      "expected_files": {
+        "destination.txt": "Hello\nWorld"
+      }
+    },
+    {
+      "file": "examples/s03positive/09_file_exists.idiom",
+      "stdout": "true\nfalse\n",
+      "exit_code": 0,
+      "files": {
+        "source.txt": "A"
+      }
+    },
+    {
+      "file": "examples/s03positive/10_buffer_file.idiom",
+      "stdout": "12\n",
+      "exit_code": 0,
+      "expected_files": {
+        "destination.txt": "first\nsecond"
+      }
+    },
+    {
+      "file": "examples/s03positive/11_byte_scanner.idiom",
+      "stdout": "ABC\n",
+      "exit_code": 0,
+      "files": {
+        "source.txt": "ABC"
+      }
+    },
+    {
+      "file": "examples/s03positive/12_argument_paths.idiom",
+      "stdout": "5\n",
+      "exit_code": 0,
+      "files": {
+        "in.idiom": "ABCDE"
+      },
+      "args": [
+        "in.idiom",
+        "out.c"
+      ],
+      "expected_files": {
+        "out.c": "ABCDE"
+      }
+    },
+    {
+      "file": "examples/s03positive/13_growth.idiom",
+      "stdout": "1000\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s03positive/14_left_to_right_args.idiom",
+      "stdout": "L\nR\n3\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s03positive/15_short_circuit_side_effect.idiom",
+      "stdout": "safe\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s03positive/16_loop_condition_reeval.idiom",
+      "stdout": "once\n",
+      "exit_code": 0,
+      "files": {
+        "state.txt": "go"
+      },
+      "expected_files": {
+        "state.txt": "stop"
+      }
+    },
+    {
+      "file": "examples/s03positive/17_file_in_if.idiom",
+      "stdout": "data\n",
+      "exit_code": 0,
+      "files": {
+        "source.txt": "data"
+      }
+    },
+    {
+      "file": "examples/s03positive/18_buffer_from_loop.idiom",
+      "stdout": "abc\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s03positive/19_write_empty.idiom",
+      "stdout": "true\n",
+      "exit_code": 0,
+      "expected_files": {
+        "destination.txt": ""
+      }
+    },
+    {
+      "file": "examples/s03positive/20_nested_build_order.idiom",
+      "stdout": "first\nsecond\n2\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s03positive/21_long_buffer.idiom",
+      "stdout": "100000\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s03positive/22_four_byte_utf8_read.idiom",
+      "stdout": "4\n🚀\n",
+      "exit_code": 0,
+      "files": {
+        "emoji.txt": "🚀"
+      }
+    },
+    {
+      "file": "examples/s03positive/23_utf8_boundary_slice.idiom",
+      "stdout": "β\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s03positive/24_zero_program_args.idiom",
+      "stdout": "0\n",
+      "exit_code": 0
+    }
+  ]
+}

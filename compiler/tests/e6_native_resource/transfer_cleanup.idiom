@@ -1,0 +1,13 @@
+module ResourceMoveCleanup contains
+    routine main of type action implements
+        create mutable count of type integer set to 0
+        while count less than 200 loop
+            attempt
+                create transfer_source of type FileResource set to read resource open at "/dev/zero"
+                create transfer_dest of type FileResource set to read resource move at transfer_source
+                create b of type integer set to read resource byte at transfer_dest
+                verify b is 0
+            recover taking err of type FileResourceFailure then
+                verify false
+            set count to count plus 1
+        show "transfer cleanup passed"

@@ -1,0 +1,24 @@
+module RecursiveOptionalNow contains
+    blueprint Node defines
+        property number of type integer
+        property child of type optional Node
+    routine main of type action implements
+        create leaf of type Node set to build Node providing
+            number as 7
+            child as absent of Node
+        create root of type Node set to build Node providing
+            number as 9
+            child as present of Node taking leaf
+        create saved of type Node set to root
+        verify number from saved is 9
+        match child from saved with
+            when present of Node as node of type Node then
+                verify number from node is 7
+                match child from node with
+                    when present of Node as impossible of type Node then
+                        verify false
+                    when absent of Node then
+                        verify true
+            when absent of Node then
+                verify false
+        show "recursive optional passed"

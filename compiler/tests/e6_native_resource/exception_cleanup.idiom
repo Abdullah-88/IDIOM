@@ -1,0 +1,12 @@
+module ResourceRecovery contains
+    routine main of type action implements
+        create mutable count of type integer set to 0
+        while count less than 200 loop
+            attempt
+                create good_file of type FileResource set to read resource open at "/dev/zero"
+                create bad_file of type FileResource set to read resource open at "/proc/self/idiom-file-does-not-exist"
+                verify false
+            recover taking err of type FileResourceFailure then
+                set count to count plus 1
+        verify count is 200
+        show "exception cleanup passed"

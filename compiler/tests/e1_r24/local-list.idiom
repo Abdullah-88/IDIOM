@@ -1,0 +1,12 @@
+module Probe contains
+    routine collect of type calculation taking n of type integer giving back list of integer implements
+        create mutable nums of type list of integer set to empty list of integer
+        append n into nums
+        append n plus 1 into nums
+        set item at index 0 in nums to n times 2
+        give back nums
+    routine total of type calculation taking n of type integer giving back integer implements
+        create nums of type list of integer set to collect taking n
+        give back item at index 0 in nums plus item at index 1 in nums
+    routine main of type action implements
+        show interpolate "{total taking 7}"

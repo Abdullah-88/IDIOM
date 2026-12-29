@@ -1,0 +1,5 @@
+module Invalid contains
+    routine bad of type calculation giving back integer implements
+        give back "text"
+    routine main of type action implements
+        show bad

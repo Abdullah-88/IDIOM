@@ -1,0 +1,12 @@
+module OptionalListElements contains
+    routine main of type action implements
+        create mutable values of type list of optional list of integer set to empty list of optional list of integer
+        create row of type list of integer set to list of integer containing 51
+        append absent of list of integer into values
+        append present of list of integer taking row into values
+        for every entry of type optional list of integer in values loop
+            match entry with
+                when absent of list of integer then
+                    show "none"
+                when present of list of integer as items of type list of integer then
+                    show item at index 0 in items

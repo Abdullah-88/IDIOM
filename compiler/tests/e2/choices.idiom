@@ -1,0 +1,14 @@
+module Example contains
+    choices Color enumerate
+        choice Red
+        choice Green
+        choice Blue
+    routine main of type action implements
+        create x of type Color set to choice Green
+        match x with
+            when Red then
+                show "red"
+            when Green then
+                show "green"
+            when Blue then
+                show "blue"

@@ -1,0 +1,15 @@
+module FieldLoans contains
+    blueprint Pair defines
+        property first_value of type integer
+        property second_value of type integer
+    routine main of type action implements
+        create mutable pair_value of type Pair set to build Pair providing
+            first_value as 3
+            second_value as 4
+        exclusive first_value from pair_value as first_loan guarding
+            exclusive second_value from pair_value as second_loan guarding
+                set first_loan to first_loan plus 2
+                set second_loan to second_loan plus 3
+                verify first_loan is 5
+        show first_value from pair_value
+        show second_value from pair_value

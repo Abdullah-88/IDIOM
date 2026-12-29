@@ -1,0 +1,6 @@
+module Limits contains
+    export limit
+    routine limit of type calculation taking left of type integer and right of type integer giving back integer implements
+        create base of type integer set to left plus 1
+        create scaled of type integer set to base times right
+        give back scaled plus 2

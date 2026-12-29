@@ -1,0 +1,14 @@
+module Loops contains
+    routine main of type action implements
+        create mutable stepSize of type integer set to 2
+        for i of type integer from 1 to 10 stepping by stepSize plus 1 loop
+            set stepSize to 0
+            show i
+        create mutable values of type list of integer set to list of integer containing 4
+        append 8 into values
+        append 12 into values
+        for every entry of type integer in values with index idx of type integer loop
+            if idx is 1 then
+                continue
+            show idx
+            show entry

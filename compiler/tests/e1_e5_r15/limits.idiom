@@ -1,0 +1,51 @@
+module LimitTest contains
+    import jsonEncodeScalars from StdJson
+    import jsonDecodeScalars from StdJson
+    routine main of type action implements
+        create mutable scalars of type list of integer set to empty list of integer
+        create mutable i of type integer set to 0
+        while i less than 10922 loop
+            append 65 into scalars
+            set i to i plus 1
+        create encoded of type optional string set to jsonEncodeScalars taking scalars
+        match encoded with
+            when present of string as token of type string then
+                verify length of token is 65534
+                create decoded of type optional list of integer set to jsonDecodeScalars taking token
+                match decoded with
+                    when present of list of integer as values of type list of integer then
+                        verify length of values is 10922
+                        verify item at index 10921 in values is 65
+                        show length of values
+                    when absent of list of integer then
+                        verify false
+            when absent of string then
+                verify false
+        append 65 into scalars
+        create tooLarge of type optional string set to jsonEncodeScalars taking scalars
+        match tooLarge with
+            when present of string as token of type string then
+                verify false
+            when absent of string then
+                show "encode-limit"
+        create mutable buf of type text buffer set to empty text buffer
+        append text "\"" into buf
+        set i to 0
+        while i less than 65534 loop
+            append text "a" into buf
+            set i to i plus 1
+        append text "\"" into buf
+        create maxToken of type string set to contents of buf
+        create maxDecoded of type optional list of integer set to jsonDecodeScalars taking maxToken
+        match maxDecoded with
+            when present of list of integer as values of type list of integer then
+                show length of values
+            when absent of list of integer then
+                verify false
+        append text " " into buf
+        create tooLong of type optional list of integer set to jsonDecodeScalars taking contents of buf
+        match tooLong with
+            when present of list of integer as values of type list of integer then
+                verify false
+            when absent of list of integer then
+                show "decode-limit"

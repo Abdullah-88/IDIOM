@@ -1,0 +1,28 @@
+module Comparisons contains
+    contract Comparable abstracts
+        routine equalTo of type calculation taking lhs of type Self and rhs of type Self giving back boolean
+    blueprint Product defines
+        property code of type integer
+        property label of type string
+    implementation Comparable for Product supplies
+        routine equalTo of type calculation taking lhs of type Product and rhs of type Product giving back boolean implements
+            give back code from lhs is code from rhs
+    routine containsValue of type calculation generic over T where T conforms to Comparable taking values of type list of T and wanted of type T giving back boolean implements
+        for every value of type T in values loop
+            if equalTo taking value and wanted then
+                give back true
+        give back false
+    routine main of type action implements
+        create apple of type Product set to build Product providing
+            code as 42
+            label as "Apple"
+        create sale of type Product set to build Product providing
+            code as 42
+            label as "Sale"
+        create pear of type Product set to build Product providing
+            code as 43
+            label as "Pear"
+        create mutable products of type list of Product set to empty list of Product
+        append apple into products
+        show containsValue of type Product taking products and sale
+        show containsValue of type Product taking products and pear

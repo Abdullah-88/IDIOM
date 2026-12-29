@@ -1,0 +1,6 @@
+module S05 contains
+    routine first of type calculation generic over T taking values of type list of T giving back T implements
+        create result of type T set to item at index 0 in values
+        give back result
+    routine main of type action implements
+        show "ready"

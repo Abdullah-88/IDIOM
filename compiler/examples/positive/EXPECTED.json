@@ -1,0 +1,256 @@
+{
+  "cases": [
+    {
+      "file": "examples/positive/01_hello.idiom",
+      "stdout": "Hello, IDIOM\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/02_scalars.idiom",
+      "stdout": "21\ntrue\nanswer\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/03_mutable.idiom",
+      "stdout": "5\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/04_arithmetic.idiom",
+      "stdout": "10\n4\n21\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/05_math_parentheses.idiom",
+      "stdout": "10\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/06_if_else.idiom",
+      "stdout": "high\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/07_while.idiom",
+      "stdout": "0\n1\n2\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/08_functions.idiom",
+      "stdout": "8\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/09_multiple_args.idiom",
+      "stdout": "10\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/10_actions.idiom",
+      "stdout": "7\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/12_list_literal.idiom",
+      "stdout": "4\n3\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/13_list_replace.idiom",
+      "stdout": "9\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/15_string_escapes.idiom",
+      "stdout": "quote=\" backslash=\\\nline1\nline2\nunicode=α\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/16_nested_if.idiom",
+      "stdout": "between\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/17_recursion.idiom",
+      "stdout": "120\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/18_boolean_logic.idiom",
+      "stdout": "yes\nnot false\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/19_list_strings.idiom",
+      "stdout": "beta\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/20_length_string.idiom",
+      "stdout": "5\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/21_bytes_and_slice.idiom",
+      "stdout": "66\nBC\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/30_import_export.idiom",
+      "stdout": "public\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/33_comment.idiom",
+      "stdout": "comments\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/34_negative_literal.idiom",
+      "stdout": "-3\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/35_implicit_else.idiom",
+      "stdout": "1\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/37_self_recursive.idiom",
+      "stdout": "3\n2\n1\n0\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/38_math_remainder.idiom",
+      "stdout": "1\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/41_for_integer.idiom",
+      "stdout": "1\n2\n3\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/42_for_empty.idiom",
+      "stdout": "9\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/43_for_strings.idiom",
+      "stdout": "alpha\nbeta\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/44_for_snapshot.idiom",
+      "stdout": "1\n2\n4\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/45_for_nested.idiom",
+      "stdout": "1\n7\n2\n7\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/46_for_one.idiom",
+      "stdout": "3\n",
+      "exit_code": 0,
+      "origin": "legacy-v270-executable-oracle"
+    },
+    {
+      "file": "examples/positive/47_string_equality.idiom",
+      "stdout": "equal\nnot equal\n",
+      "exit_code": 0,
+      "origin": "new-stage0-semantic-fixture"
+    },
+    {
+      "file": "examples/positive/48_shadowing.idiom",
+      "stdout": "9\n5\n",
+      "exit_code": 0,
+      "origin": "new-stage0-semantic-fixture"
+    },
+    {
+      "file": "examples/positive/49_nested_for.idiom",
+      "stdout": "8\n",
+      "exit_code": 0,
+      "origin": "new-stage0-semantic-fixture"
+    },
+    {
+      "file": "examples/positive/50_compound_return.idiom",
+      "stdout": "7\n",
+      "exit_code": 0,
+      "origin": "new-stage0-semantic-fixture"
+    },
+    {
+      "file": "examples/positive/51_division.idiom",
+      "stdout": "4\n2\n",
+      "exit_code": 0,
+      "origin": "new-stage0-semantic-fixture"
+    },
+    {
+      "file": "examples/positive/52_for_string_snapshot.idiom",
+      "stdout": "one\n2\n",
+      "exit_code": 0,
+      "origin": "new-stage0-semantic-fixture"
+    },
+    {
+      "file": "examples/positive/53_long_integer.idiom",
+      "stdout": "-9223372036854775808\n9223372036854775807\n",
+      "exit_code": 0,
+      "origin": "new-stage0-semantic-fixture"
+    },
+    {
+      "file": "examples/positive/54_call_forward.idiom",
+      "stdout": "10\n",
+      "exit_code": 0,
+      "origin": "new-stage0-semantic-fixture"
+    },
+    {
+      "file": "examples/positive/55_unicode.idiom",
+      "stdout": "α🙂\n6\n",
+      "exit_code": 0,
+      "origin": "new-stage0-semantic-fixture"
+    },
+    {
+      "file": "examples/positive/56_mod_negative.idiom",
+      "stdout": "-1\n",
+      "exit_code": 0,
+      "origin": "new-stage0-semantic-fixture"
+    },
+    {
+      "file": "examples/positive/57_list_copy_isolation.idiom",
+      "stdout": "1\n2\n",
+      "exit_code": 0,
+      "origin": "new-stage0-semantic-fixture"
+    }
+  ]
+}

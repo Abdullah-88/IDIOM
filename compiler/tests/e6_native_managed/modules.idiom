@@ -1,0 +1,13 @@
+module NativeManagedModules contains
+    import Tracked from Alpha as A
+    import Detail from Alpha as A
+    import Tracked from Beta as B
+    import Detail from Beta as B
+    routine main of type action implements
+        resources
+            create a_owner of type resource Tracked from A set to read resource open Tracked from A at 17
+            create b_owner of type resource Tracked from B set to read resource open Tracked from B at 23
+            create a_value of type Detail from A set to read resource payload at a_owner
+            create b_value of type Detail from B set to read resource payload at b_owner
+            show code from a_value
+            show code from b_value

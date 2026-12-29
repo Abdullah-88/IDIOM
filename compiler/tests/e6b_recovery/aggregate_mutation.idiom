@@ -1,0 +1,9 @@
+module AggregateMutation contains
+    routine main of type action implements
+        create mutable values of type list of integer set to list of integer containing 1
+        append 2 into values
+        show length of values
+        borrow values within
+            show item at index 0 in values
+        append 3 into values
+        show length of values

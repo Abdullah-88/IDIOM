@@ -1,0 +1,17 @@
+module Test contains
+    blueprint Metric defines
+        property number of type integer
+    contract Measurable abstracts
+        routine size of type calculation taking value of type Self giving back integer
+    implementation Measurable for Metric supplies
+        routine size of type calculation taking value of type Metric giving back integer implements
+            create result of type integer set to number from value
+            give back result
+    routine measure of type calculation taking m of type Measurable giving back integer implements
+        create n of type integer set to size taking m
+        give back n
+    routine main of type action implements
+        create obj of type Metric set to build Metric providing
+            number as 8
+        create result of type integer set to measure taking obj
+        show result

@@ -1,0 +1,26 @@
+module Effects contains
+    issue FirstFailure carries
+        property message of type integer
+    issue SecondFailure carries
+        property message of type string
+    routine leaf of type action taking n of type integer implements
+        if n is 0 then
+            raise FirstFailure taking n
+        raise SecondFailure taking "second"
+    routine recursive of type action taking n of type integer implements
+        if n greater than 0 then
+            perform recursive taking n minus 1
+        perform leaf taking n
+    routine reader of type calculation taking location of type string giving back string implements
+        give back read checked file at location
+    routine main of type action implements
+        attempt
+            perform recursive taking 1
+        recover taking err of type FirstFailure then
+            show message from err
+        recover taking err of type SecondFailure then
+            show message from err
+        attempt
+            show reader taking "unavailable"
+        recover taking err of type FileReadFailure then
+            show message from err

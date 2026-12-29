@@ -1,0 +1,15 @@
+module ExclusiveMutation contains
+    blueprint Counter defines
+        property amount of type integer
+    routine main of type action implements
+        create mutable values of type list of integer set to list of integer containing 1
+        exclusive values guarding
+            append 2 into values
+            set item at index 0 in values to 3
+        show item at index 0 in values
+        show length of values
+        create mutable count of type Counter set to build Counter providing
+            amount as 5
+        exclusive count guarding
+            set amount from count to 6
+        show amount from count

@@ -1,0 +1,15 @@
+module NestedSelf contains
+    blueprint Node defines
+        property value of type integer
+        property children of type list of list of Node
+    routine main of type action implements
+        create leaf of type Node set to build Node providing
+            value as 17
+            children as empty list of list of Node
+        create root of type Node set to build Node providing
+            value as 1
+            children as list of list of Node containing list of Node containing leaf
+        create copy of type Node set to root
+        create row of type list of Node set to item at index 0 in children from copy
+        create result of type Node set to item at index 0 in row
+        show value from result

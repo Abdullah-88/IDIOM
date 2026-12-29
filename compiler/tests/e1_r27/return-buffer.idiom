@@ -1,0 +1,7 @@
+module ReturnBuffer contains
+    routine render of type calculation taking n of type integer giving back text buffer implements
+        create mutable buf of type text buffer set to empty text buffer
+        append text text of integer n into buf
+        give back buf
+    routine main of type action implements
+        show interpolate "{render taking 1}"

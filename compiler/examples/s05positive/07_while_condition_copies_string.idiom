@@ -1,0 +1,8 @@
+module S05 contains
+    routine ready of type calculation taking value of type string giving back boolean implements
+        give back false
+    routine main of type action implements
+        create message of type string set to "hello"
+        while ready taking message loop
+            show "loop"
+        show message

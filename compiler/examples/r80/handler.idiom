@@ -1,0 +1,17 @@
+module Recovery contains
+    routine main of type action implements
+        attempt
+            create worker of type ProcessHandle set to start process at "/bin/sleep" capturing output taking "30"
+            create lookup of type DnsRequest set to start resolution of argument at index 0 at port 80
+            await resolution lookup
+            cancel process worker
+            show "resolved"
+        recover taking failure of type AsyncFailure then
+            create worker of type ProcessHandle set to start process at "/bin/echo" capturing output taking "fallback"
+            await process worker
+        attempt
+            create worker of type ProcessHandle set to start process at "/bin/true"
+            await process worker
+            show "done"
+        recover taking failure of type AsyncFailure then
+            show failure

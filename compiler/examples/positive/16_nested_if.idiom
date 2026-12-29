@@ -1,0 +1,10 @@
+module Decisions contains
+    routine main of type action implements
+        create x of type integer set to 8
+        if x greater than 5 then
+            if x less than 10 then
+                show "between"
+            otherwise
+                show "large"
+        otherwise
+            show "small"

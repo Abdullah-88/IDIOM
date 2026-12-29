@@ -1,0 +1,5 @@
+module Bad contains
+    blueprint A defines
+        property b of type list of A
+    routine main of type action implements
+        show 1

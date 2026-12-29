@@ -1,0 +1,13 @@
+module GenericTree contains
+    blueprint Node generic over T defines
+        property value of type T
+        property children of type list of Node of T
+    routine main of type action implements
+        create leaf of type Node of integer set to build Node of integer providing
+            value as 17
+            children as empty list of Node of integer
+        create root of type Node of integer set to build Node of integer providing
+            value as 1
+            children as list of Node of integer containing leaf
+        create selected of type Node of integer set to item at index 0 in children from root
+        show value from selected

@@ -1,0 +1,5 @@
+module Forward contains
+    routine main of type action implements
+        show inc taking 9
+    routine inc of type calculation taking number of type integer giving back integer implements
+        give back number plus 1

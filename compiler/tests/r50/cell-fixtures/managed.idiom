@@ -1,0 +1,30 @@
+module RecoverySnapshot contains
+    issue Fault carries
+        property message of type string
+    blueprint Detail defines
+        property code of type integer
+        property words of type list of string
+    resource family Tracked payload Detail acquire makeDetail dispose dropDetail
+    routine makeDetail of type calculation taking input_number of type integer giving back Detail implements
+        create rendered of type string set to text of integer input_number
+        give back build Detail providing
+            code as input_number
+            words as list of string containing rendered
+    routine dropDetail of type action taking payload_record of type Detail implements
+        show "dispose"
+        show code from payload_record
+    routine main of type action implements
+        resources
+            create mutable owner of type resource Tracked set to read resource open Tracked at 1
+            create first of type Detail set to read resource payload at owner
+            attempt
+                set owner to read resource open Tracked at 2
+                raise Fault taking "reset"
+            recover taking err of type Fault then
+                create second of type Detail set to read resource payload at owner
+                show item at index 0 in words from second
+                show item at index 0 in words from first
+                set owner to read resource open Tracked at 3
+            create third of type Detail set to read resource payload at owner
+            show item at index 0 in words from third
+        show "done"

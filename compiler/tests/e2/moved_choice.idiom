@@ -1,0 +1,18 @@
+module Example contains
+    choices Color enumerate
+        choice Red taking string
+        choice Green
+    routine main of type action implements
+        create mutable x of type Color set to choice Red taking "old"
+        create y of type Color set to move x
+        set x to choice Green
+        match y with
+            when Red as label of type string then
+                show label
+            when Green then
+                show "green"
+        match x with
+            when Red then
+                show "red"
+            when Green then
+                show "green"

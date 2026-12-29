@@ -1,0 +1,18 @@
+module ManagedSnapshot contains
+    blueprint Pair defines
+        property nameText of type string
+        property nums of type list of integer
+    routine main of type action implements
+        create firstPair of type Pair set to build Pair providing
+            nameText as "first"
+            nums as list of integer containing 5
+        create secondPair of type Pair set to build Pair providing
+            nameText as "second"
+            nums as list of integer containing 7
+        create mutable pairs of type list of Pair set to list of Pair containing firstPair
+        append secondPair into pairs
+        for every pair of type Pair in pairs loop
+            show nameText from pair
+            create nums of type list of integer set to nums from pair
+            show item at index 0 in nums
+            set item at index 0 in pairs to secondPair

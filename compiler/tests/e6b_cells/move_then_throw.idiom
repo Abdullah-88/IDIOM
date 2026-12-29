@@ -1,0 +1,16 @@
+module MoveThenThrow contains
+    issue Fault carries
+        property message of type integer
+    routine fails of type calculation taking data of type list of string giving back integer implements
+        verify item at index 0 in data is "initial"
+        raise Fault taking 8
+    routine main of type action implements
+        create mutable source of type list of string set to list of string containing "initial"
+        attempt
+            create ignored of type integer set to fails taking move source
+            verify false
+        recover taking err of type Fault then
+            verify message from err is 8
+        set source to list of string containing "reset"
+        verify item at index 0 in source is "reset"
+        show "move before throw"

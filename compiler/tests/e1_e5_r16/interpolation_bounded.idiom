@@ -1,0 +1,10 @@
+module IndexedInterpolation contains
+    routine main of type action implements
+        create n of type integer set to 6
+        create labelText of type string set to "ABC"
+        create mutable values of type list of integer set to empty list of integer
+        append 11 into values
+        append 17 into values
+        show interpolate "{mathematical (n * 3 + 1)}:{item at index 1 in values}:{byte at index 0 in labelText}"
+        show interpolate "{{{mathematical (n % 4)}}}"
+        show interpolate "{slice of labelText from index mathematical (1) taking 2}:{text of integer n}:{text of byte 65}"

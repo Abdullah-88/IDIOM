@@ -1,0 +1,29 @@
+module Composed contains
+    blueprint Tree defines
+        property value of type integer
+        property children of type list of Tree
+    choices Result enumerate
+        choice Found taking Tree
+        choice Missing
+    routine identity of type calculation generic over T taking value of type T giving back T implements
+        give back value
+    routine main of type action implements
+        create leaf of type Tree set to build Tree providing
+            value as 11
+            children as empty list of Tree
+        create root of type Tree set to build Tree providing
+            value as 22
+            children as list of Tree containing leaf
+        create opt of type optional Tree set to present of Tree taking root
+        match opt with
+            when absent of Tree then
+                show "unexpected"
+            when present of Tree as r of type Tree then
+                create result of type Result set to choice Found taking r
+                match result with
+                    when Found as x of type Tree then
+                        create y of type Tree set to identity of type Tree taking x
+                        create z of type Tree set to item at index 0 in children from y
+                        show value from z
+                    when Missing then
+                        show "unexpected"

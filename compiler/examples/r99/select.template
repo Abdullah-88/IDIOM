@@ -1,0 +1,6 @@
+module Borrowing contains
+    routine chooseInput of type calculation taking first of type borrowed FileResource and second of type borrowed FileResource giving back borrowed FileResource implements
+        if number of arguments greater than BOUND then
+            give back first
+        otherwise
+            give back second

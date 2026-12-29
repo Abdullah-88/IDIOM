@@ -1,0 +1,7 @@
+module BorrowTests contains
+    routine main of type action implements
+        create mutable number of type integer set to 4
+        borrow number within
+            borrow number within
+                show number
+            show number

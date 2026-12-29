@@ -1,0 +1,8 @@
+module MathSpec contains
+    routine main of type action implements
+        show mathematical (2 == 2)
+        show mathematical (2 != 3)
+        show mathematical (2 < 3)
+        show mathematical (2 <= 2)
+        show mathematical (3 > 2)
+        show mathematical (3 >= 3)

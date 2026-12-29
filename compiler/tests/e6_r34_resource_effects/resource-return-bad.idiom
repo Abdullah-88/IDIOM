@@ -1,0 +1,9 @@
+module ResourceResultBad contains
+    routine factory of type calculation taking n of type integer giving back FileResource implements
+        attempt
+            create owned_file of type FileResource set to read resource open at "/dev/zero"
+            give back owned_file
+        recover taking failure of type FileResourceFailure then
+            give back owned_file
+    routine main of type action implements
+        show 0

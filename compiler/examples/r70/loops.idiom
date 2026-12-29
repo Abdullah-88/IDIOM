@@ -1,0 +1,11 @@
+module Loops contains
+    routine main of type action implements
+        for i of type integer from 1 to 3 loop
+            show i
+        for j of type integer from 6 down to 2 stepping by 2 loop
+            show j
+        create mutable numbers of type list of integer set to empty list of integer
+        append 8 into numbers
+        append 9 into numbers
+        for every number of type integer in numbers loop
+            show number

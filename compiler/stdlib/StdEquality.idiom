@@ -1,0 +1,48 @@
+module StdEquality contains
+    export Equatable
+    export positionOf
+    export includesValue
+    export uniqueValues
+    export sharedValues
+    export remainingValues
+    export combinedValues
+    contract Equatable abstracts
+        routine equalTo of type calculation taking lhs of type Self and rhs of type Self giving back boolean
+    routine includesValue of type calculation generic over T where T conforms to Equatable taking values of type list of T and wanted of type T giving back boolean implements
+        for every value of type T in values loop
+            if equalTo taking value and wanted then
+                give back true
+        give back false
+    routine uniqueValues of type calculation generic over T where T conforms to Equatable taking values of type list of T giving back list of T implements
+        create mutable result of type list of T set to empty list of T
+        for every value of type T in values loop
+            if not includesValue of type T taking result and value then
+                append value into result
+        give back result
+    routine sharedValues of type calculation generic over T where T conforms to Equatable taking lhs of type list of T and rhs of type list of T giving back list of T implements
+        create mutable result of type list of T set to empty list of T
+        for every value of type T in lhs loop
+            if includesValue of type T taking rhs and value then
+                if not includesValue of type T taking result and value then
+                    append value into result
+        give back result
+    routine remainingValues of type calculation generic over T where T conforms to Equatable taking lhs of type list of T and rhs of type list of T giving back list of T implements
+        create mutable result of type list of T set to empty list of T
+        for every value of type T in lhs loop
+            if not includesValue of type T taking rhs and value then
+                if not includesValue of type T taking result and value then
+                    append value into result
+        give back result
+    routine combinedValues of type calculation generic over T where T conforms to Equatable taking lhs of type list of T and rhs of type list of T giving back list of T implements
+        create mutable result of type list of T set to uniqueValues of type T taking lhs
+        for every value of type T in rhs loop
+            if not includesValue of type T taking result and value then
+                append value into result
+        give back result
+    routine positionOf of type calculation generic over T where T conforms to Equatable taking values of type list of T and wanted of type T and cursor of type integer giving back integer implements
+        if cursor less than 0 or cursor at least length of values then
+            give back negative 1
+        create here of type T set to item at index cursor in values
+        if equalTo taking here and wanted then
+            give back cursor
+        give back positionOf of type T taking values and wanted and cursor plus 1

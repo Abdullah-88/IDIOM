@@ -1,0 +1,5 @@
+module Mutable contains
+    routine main of type action implements
+        create mutable count of type integer set to 1
+        set count to count plus 4
+        show count

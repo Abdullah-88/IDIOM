@@ -1,0 +1,5 @@
+module Bad contains
+    routine value of type calculation generic over T giving back T implements
+        give back 1
+    routine main of type action implements
+        show "x"

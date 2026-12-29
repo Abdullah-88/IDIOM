@@ -1,0 +1,17 @@
+module RecoveryLocalMove contains
+    issue Failure carries
+        property message of type integer
+    routine main of type action implements
+        create mutable outer of type string set to "retained"
+        attempt
+            create mutable local of type string set to "local"
+            if number of arguments is 0 then
+                create taken of type string set to move local
+                show taken
+                raise Failure taking 7
+            otherwise
+                show local
+        recover taking err of type Failure then
+            show message from err
+            set outer to "recovered"
+        show outer

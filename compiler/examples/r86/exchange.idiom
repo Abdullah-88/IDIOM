@@ -1,0 +1,8 @@
+module Requests contains
+    routine main of type action implements
+        attempt
+            create server of type TcpAcceptRequest set to start accept at port 38586
+            create writer of type TcpWriteRequest set to start write of argument at index 0 to "127.0.0.1" at port 38586
+            await all requests within 2000 milliseconds
+        recover taking failure of type AsyncFailure then
+            show failure

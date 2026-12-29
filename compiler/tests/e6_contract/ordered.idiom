@@ -1,0 +1,11 @@
+module OrderedContract contains
+    routine main of type action implements
+        resources
+            create first_file of type FileResource set to read resource open at "/dev/zero"
+            create second_file of type FileResource set to read resource open at "/dev/zero"
+            create third_file of type FileResource set to read resource open at "/dev/zero"
+            create moved_file of type FileResource set to read resource move at second_file
+            show read resource close at first_file
+            show read resource byte at moved_file
+            show read resource byte at third_file
+        show "ordered contract passed"

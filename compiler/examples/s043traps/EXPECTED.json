@@ -1,0 +1,18 @@
+{
+  "examples/s043traps/01_math_divide_zero.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: division by zero\n"
+  },
+  "examples/s043traps/02_math_remainder_zero.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: division by zero\n"
+  },
+  "examples/s043traps/03_math_overflow.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: integer overflow\n"
+  },
+  "examples/s043traps/04_math_negate_min.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: integer overflow\n"
+  }
+}

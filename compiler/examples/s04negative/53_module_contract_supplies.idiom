@@ -1,0 +1,10 @@
+module Wrong supplies
+    blueprint Point defines
+        property x of type integer
+    contract Named abstracts
+        routine name of type calculation taking value of type Self giving back string
+    implementation Named for Point supplies
+        routine name of type calculation taking value of type Point giving back string implements
+            give back "point"
+    routine main of type action implements
+        show "x"

@@ -1,0 +1,6 @@
+module UnboundOperation contains
+    routine main of type action implements
+        attempt
+            show read resource open at "/dev/zero"
+        recover taking err of type FileResourceFailure then
+            show "error"

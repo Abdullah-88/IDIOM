@@ -1,0 +1,44 @@
+module Calculator contains
+    import IntegerParse from StdNumbers
+    import parseInteger from StdNumbers
+    import checkedAddInt from StdSafeInts
+    import checkedSubtractInt from StdSafeInts
+    import checkedMultiplyInt from StdSafeInts
+    import checkedDivideInt from StdSafeInts
+    import checkedRemainderInt from StdSafeInts
+    import checkedPowerInt from StdSafeInts
+    routine evaluate of type calculation taking operation of type string and lhs of type integer and rhs of type integer giving back optional integer implements
+        if operation is "add" then
+            give back checkedAddInt taking lhs and rhs
+        if operation is "subtract" then
+            give back checkedSubtractInt taking lhs and rhs
+        if operation is "multiply" then
+            give back checkedMultiplyInt taking lhs and rhs
+        if operation is "divide" then
+            give back checkedDivideInt taking lhs and rhs
+        if operation is "remainder" then
+            give back checkedRemainderInt taking lhs and rhs
+        if operation is "power" then
+            give back checkedPowerInt taking lhs and rhs
+        give back absent of integer
+    routine main of type action implements
+        if number of arguments is 3 then
+            create operation of type string set to argument at index 0
+            create leftNumber of type IntegerParse set to parseInteger taking argument at index 1
+            create rightNumber of type IntegerParse set to parseInteger taking argument at index 2
+            match leftNumber with
+                when ParsedInteger as lhs of type integer then
+                    match rightNumber with
+                        when ParsedInteger as rhs of type integer then
+                            create result of type optional integer set to evaluate taking operation and lhs and rhs
+                            match result with
+                                when present of integer as answer of type integer then
+                                    show answer
+                                when absent of integer then
+                                    show "Unknown operation, invalid domain or overflow"
+                        otherwise
+                            show "Invalid right operand"
+                otherwise
+                    show "Invalid left operand"
+        otherwise
+            show "Usage: calculator add|subtract|multiply|divide|remainder|power LEFT RIGHT"

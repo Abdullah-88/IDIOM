@@ -1,0 +1,8 @@
+module Recursive contains
+    routine main of type action implements
+        attempt
+            create source of type FileResource set to read resource open at "/dev/zero"
+            create resultFile of type FileResource set to descend taking source and 3
+            show read resource close at resultFile
+        recover taking failure of type FileResourceFailure then
+            show "caught"

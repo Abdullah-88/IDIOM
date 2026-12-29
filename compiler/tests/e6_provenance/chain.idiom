@@ -1,0 +1,15 @@
+module ProvenanceChain contains
+    resource family Reader
+    routine main of type action implements
+        resources
+            create initial_file of type resource Reader set to read resource open Reader at "/dev/zero"
+            create initial_buffer of type BufferResource set to read resource allocate at 128
+            create middle_file of type resource Reader set to read resource move at initial_file
+            create middle_buffer of type BufferResource set to read resource move at initial_buffer
+            create final_file of type resource Reader set to read resource move at middle_file
+            create final_buffer of type BufferResource set to read resource move at middle_buffer
+            verify false is false
+            show read resource byte at final_file
+            show read resource byte at final_buffer
+            show read resource close at final_file
+        show "chain passed"

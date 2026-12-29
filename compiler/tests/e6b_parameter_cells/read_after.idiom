@@ -1,0 +1,19 @@
+module ParameterCells contains
+    issue Fault carries
+        property message of type integer
+    routine work of type action taking source of type string and other of type list of string implements
+        attempt
+            create taken of type string set to move source
+            verify taken is "initial"
+            raise Fault taking 1
+        recover taking err of type Fault then
+            verify message from err is 1
+            verify item at index 0 in other is "other"
+        show source
+    routine main of type action implements
+        create original of type string set to "initial"
+        create other of type list of string set to list of string containing "other"
+        perform work taking original and other
+        verify original is "initial"
+        verify item at index 0 in other is "other"
+        show "parameter cells"

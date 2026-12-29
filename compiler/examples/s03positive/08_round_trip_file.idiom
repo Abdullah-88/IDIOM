@@ -1,0 +1,5 @@
+module RoundTrip contains
+    routine main of type action implements
+        create text of type string set to read file at "source.txt"
+        write file at "destination.txt" containing text
+        show length of text

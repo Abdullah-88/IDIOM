@@ -1,0 +1,6 @@
+module FileBranch contains
+    routine main of type action implements
+        if file exists at "source.txt" then
+            show read file at "source.txt"
+        otherwise
+            show "none"

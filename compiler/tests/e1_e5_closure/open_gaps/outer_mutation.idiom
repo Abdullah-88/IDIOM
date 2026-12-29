@@ -1,0 +1,10 @@
+module MutationGap contains
+    issue Fault carries
+        property message of type string
+    routine main of type action implements
+        create mutable number of type integer set to 1
+        attempt
+            set number to 2
+            raise Fault taking "raised"
+        recover taking err of type Fault then
+            show number

@@ -1,0 +1,36 @@
+module Analyze contains
+    import readTextChecked from StdCheckedFiles
+    import readSeries from StdSeries
+    import IntegerSummary from StdStatistics
+    import summarizeInts from StdStatistics
+    routine printStats of type action taking samples of type list of integer implements
+        create data of type optional IntegerSummary set to summarizeInts taking samples
+        match data with
+            when absent of IntegerSummary then
+                show "Empty series or sum overflow"
+            when present of IntegerSummary as stats of type IntegerSummary then
+                create count of type integer set to sampleCount from stats
+                create low of type integer set to minimum from stats
+                create high of type integer set to maximum from stats
+                create aggregate of type integer set to total from stats
+                create leftMiddle of type integer set to lowerMiddle from stats
+                create rightMiddle of type integer set to upperMiddle from stats
+                show "count,minimum,maximum,total,lower_middle,upper_middle"
+                show interpolate "{count},{low},{high},{aggregate},{leftMiddle},{rightMiddle}"
+    routine main of type action implements
+        if number of arguments is 1 or number of arguments is 2 then
+            create mutable columnName of type string set to ""
+            if number of arguments is 2 then
+                set columnName to argument at index 1
+            attempt
+                create dataText of type string set to readTextChecked taking argument at index 0
+                create values of type optional list of integer set to readSeries taking dataText and columnName
+                match values with
+                    when present of list of integer as series of type list of integer then
+                        perform printStats taking series
+                    when absent of list of integer then
+                        show "Invalid data or missing column"
+            recover taking failure of type FileReadFailure then
+                show "Cannot read file"
+        otherwise
+            show "Usage: analyze FILE.json or analyze FILE.csv COLUMN"

@@ -1,0 +1,6 @@
+module GenericScalarProbe contains
+    routine scalarJson of type calculation generic over T taking value of type T giving back string implements
+        give back text of integer value
+    routine main of type action implements
+        show scalarJson of type integer taking 42
+        show scalarJson of type boolean taking true

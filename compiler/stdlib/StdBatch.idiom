@@ -1,0 +1,36 @@
+module StdBatch contains
+    export batchWidths
+    -- Alternate two aggregation fan-outs. Later rounds retain only group starts
+    -- or completion flags, so the original managed values can be released.
+    routine batchWidths of type calculation generic over T taking entries of type list of T and firstSize of type integer and secondSize of type integer and firstRound of type boolean giving back list of integer implements
+        create width of type integer set to length of entries
+        create mutable widths of type list of integer set to empty list of integer
+        if firstSize less than 2 or secondSize less than 2 then
+            give back widths
+        append width into widths
+        if width greater than 1 then
+            create mutable position of type integer set to 0
+            if firstRound then
+                create mutable starts of type list of integer set to empty list of integer
+                while position less than width loop
+                    append position into starts
+                    if firstSize greater than width minus position then
+                        set position to width
+                    otherwise
+                        set position to position plus firstSize
+                create later of type list of integer set to batchWidths of type integer taking starts and firstSize and secondSize and false
+                for every amount of type integer in later loop
+                    append amount into widths
+            otherwise
+                create mutable complete of type list of boolean set to empty list of boolean
+                while position less than width loop
+                    if secondSize greater than width minus position then
+                        append false into complete
+                        set position to width
+                    otherwise
+                        append true into complete
+                        set position to position plus secondSize
+                create rest of type list of integer set to batchWidths of type boolean taking complete and firstSize and secondSize and true
+                for every size of type integer in rest loop
+                    append size into widths
+        give back widths

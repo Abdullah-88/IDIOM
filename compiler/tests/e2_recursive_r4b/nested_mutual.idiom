@@ -1,0 +1,7 @@
+module NestedMutual contains
+    blueprint A defines
+        property b of type list of list of B
+    blueprint B defines
+        property a of type A
+    routine main of type action implements
+        show "not admitted in R4b"

@@ -1,0 +1,9 @@
+module Application contains
+    import Failure from Faults
+    import fail from Faults
+    routine main of type action implements
+        attempt
+            perform fail taking 23
+        recover taking err of type Failure then
+            show code from err
+            show item at index 0 in notes from err

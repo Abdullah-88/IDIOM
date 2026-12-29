@@ -1,0 +1,32 @@
+module MixedChoice contains
+    blueprint LeafData defines
+        property words of type list of string
+        property number of type integer
+    choices Expr enumerate
+        choice Leaf taking LeafData
+        choice IntegerLeaf taking integer
+        choice More taking Expr
+    routine main of type action implements
+        create payload of type LeafData set to build LeafData providing
+            words as list of string containing "end"
+            number as 42
+        create mutable expression of type Expr set to choice Leaf taking payload
+        create mutable i of type integer set to 0
+        while i less than 40 loop
+            set expression to choice More taking expression
+            set i to i plus 1
+        create mutable count of type integer set to 0
+        create mutable running of type boolean set to true
+        while running loop
+            match expression with
+                when Leaf as data of type LeafData then
+                    show item at index 0 in words from data
+                    show number from data
+                    set running to false
+                when IntegerLeaf as n of type integer then
+                    show n
+                    set running to false
+                when More as tail of type Expr then
+                    set expression to tail
+                    set count to count plus 1
+        show count

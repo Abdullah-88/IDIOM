@@ -1,0 +1,24 @@
+module MixedContract contains
+    resource family First payload integer acquire makeFirst dispose dropFirst
+    resource family Second payload integer acquire makeSecond dispose dropSecond
+    routine makeFirst of type calculation taking input_number of type integer giving back integer implements
+        give back input_number plus 100
+    routine makeSecond of type calculation taking input_number of type integer giving back integer implements
+        give back input_number plus 200
+    routine dropFirst of type action taking payload_number of type integer implements
+        show "first"
+        show payload_number
+    routine dropSecond of type action taking payload_number of type integer implements
+        show "second"
+        show payload_number
+    routine main of type action implements
+        resources
+            create first_contract of type resource First set to read resource open First at 1
+            create file_contract of type FileResource set to read resource open at "/dev/zero"
+            create second_contract of type resource Second set to read resource open Second at 2
+            create buffer_contract of type BufferResource set to read resource allocate at 32
+            show read resource payload at first_contract
+            show read resource payload at second_contract
+            show read resource byte at file_contract
+            show read resource byte at buffer_contract
+        show "done"

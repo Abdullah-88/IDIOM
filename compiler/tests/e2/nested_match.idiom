@@ -1,0 +1,17 @@
+module Example contains
+    choices Event enumerate
+        choice Start taking boolean
+        choice Stop
+    routine main of type action implements
+        create mutable events of type list of Event set to list of Event containing choice Start taking true
+        append choice Stop into events
+        for every event of type Event in events loop
+            match event with
+                when Start as flag of type boolean then
+                    if flag then
+                        show "start"
+                    otherwise
+                        show "disabled"
+                when Stop then
+                    break
+        show "done"

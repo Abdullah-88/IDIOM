@@ -1,0 +1,3 @@
+name = "QualifiedShop"
+entry = "src/Start.idiom"
+version = "1.0.0"

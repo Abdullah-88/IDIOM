@@ -1,0 +1,17 @@
+module StressFamilies contains
+    resource family Reader
+    resource family Logger
+    routine main of type action implements
+        create mutable counter of type integer set to 0
+        while counter less than 200 loop
+            attempt
+                resources
+                    create first_file of type resource Reader set to read resource open Reader at "/dev/zero"
+                    resources
+                        create second_file of type resource Logger set to read resource open Logger at "/dev/null"
+                        create bad_file of type resource Reader set to read resource open Reader at "/dev/null/nonexistent"
+                    verify false
+                verify false
+            recover taking err of type FileResourceFailure then
+                set counter to counter plus 1
+        show "family cleanup passed"

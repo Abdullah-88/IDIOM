@@ -1,0 +1,4 @@
+module EmptyFile contains
+    routine main of type action implements
+        write file at "destination.txt" containing ""
+        show file exists at "destination.txt"

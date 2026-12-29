@@ -1,0 +1,13 @@
+module FallthroughEdges contains
+    routine probe of type action taking flag of type boolean implements
+        resources
+            create branch_file of type FileResource set to read resource open at "/dev/zero"
+            create branch_buffer of type BufferResource set to read resource allocate at 64
+            if flag then
+                show read resource close at branch_file
+            otherwise
+                show read resource close at branch_buffer
+    routine main of type action implements
+        perform probe taking true
+        perform probe taking false
+        show "fallthrough edges passed"

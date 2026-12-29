@@ -1,0 +1,6 @@
+module Branch contains
+    routine main of type action implements
+        create mutable value of type integer set to 1
+        if false then
+            set value to 4
+        show value

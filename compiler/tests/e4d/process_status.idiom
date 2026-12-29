@@ -1,0 +1,22 @@
+module StatusDemo contains
+    routine main of type action implements
+        attempt
+            show execute checked process taking list of string containing "/bin/false"
+            create mutable args of type list of string set to list of string containing "/bin/sh"
+            append "-c" into args
+            append "exit 127" into args
+            show execute checked process taking args
+            create mutable signalArgs of type list of string set to list of string containing "/bin/sh"
+            append "-c" into signalArgs
+            append "kill -TERM $$" into signalArgs
+            show execute checked process taking signalArgs
+        recover taking err of type ProcessFailure then
+            show "wrong"
+        attempt
+            show execute checked process taking empty list of string
+        recover taking err of type ProcessFailure then
+            show message from err
+        attempt
+            show execute checked process taking list of string containing ""
+        recover taking err of type ProcessFailure then
+            show message from err

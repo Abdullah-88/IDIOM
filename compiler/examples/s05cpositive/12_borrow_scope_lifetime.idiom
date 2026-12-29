@@ -1,0 +1,11 @@
+module Loans contains
+    blueprint Wrap defines
+        property text of type string
+    routine main of type action implements
+        create mutable wrap of type Wrap set to build Wrap providing
+            text as "alive"
+        borrow wrap within
+            show text from wrap
+        exclusive wrap guarding
+            set text from wrap to "updated"
+        show text from wrap

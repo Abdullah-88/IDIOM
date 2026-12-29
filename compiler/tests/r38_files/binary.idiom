@@ -1,0 +1,63 @@
+module BinaryProbe contains
+    import writeBytes from StdResourceFiles
+    import readBytePrefix from StdResourceFiles
+    routine main of type action implements
+        create pathText of type string set to argument at index 0
+        create dirPath of type string set to argument at index 1
+        create missingPath of type string set to argument at index 2
+        create mutable bytes of type list of integer set to empty list of integer
+        append 0 into bytes
+        append 128 into bytes
+        append 255 into bytes
+        append 10 into bytes
+        verify writeBytes from StdResourceFiles taking pathText and bytes
+        create result of type optional list of integer set to readBytePrefix from StdResourceFiles taking pathText and 10
+        match result with
+            when absent of list of integer then
+                verify false
+            when present of list of integer as got of type list of integer then
+                verify length of got is 4
+                verify item at index 0 in got is 0
+                verify item at index 1 in got is 128
+                verify item at index 2 in got is 255
+                verify item at index 3 in got is 10
+        create mutable bad of type list of integer set to list of integer containing 256
+        verify not writeBytes taking pathText and bad
+        set bad to list of integer containing negative 1
+        verify not writeBytes taking pathText and bad
+        create mutable oversized of type list of integer set to empty list of integer
+        create mutable i of type integer set to 0
+        while i less than 4097 loop
+            append 42 into oversized
+            set i to i plus 1
+        verify not writeBytes taking pathText and oversized
+        verify not writeBytes taking missingPath and bytes
+        verify not writeBytes taking dirPath and bytes
+        verify not writeBytes taking "/dev/full" and bytes
+        create afterFailures of type optional list of integer set to readBytePrefix taking pathText and 10
+        match afterFailures with
+            when absent of list of integer then
+                verify false
+            when present of list of integer as got of type list of integer then
+                verify length of got is 4
+                verify item at index 2 in got is 255
+        create mutable maxBytes of type list of integer set to empty list of integer
+        set i to 0
+        while i less than 4096 loop
+            append 255 into maxBytes
+            set i to i plus 1
+        verify writeBytes taking pathText and maxBytes
+        create maxResult of type optional list of integer set to readBytePrefix taking pathText and 4096
+        match maxResult with
+            when absent of list of integer then
+                verify false
+            when present of list of integer as got of type list of integer then
+                verify length of got is 4096
+                verify item at index 4095 in got is 255
+        verify writeBytes taking pathText and empty list of integer
+        set i to 0
+        while i less than 400 loop
+            verify writeBytes taking pathText and bytes
+            verify not writeBytes taking "/dev/full" and bytes
+            set i to i plus 1
+        show i

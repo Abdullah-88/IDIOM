@@ -1,0 +1,11 @@
+module Faults contains
+    export Failure
+    export fail
+    issue Failure carries
+        property code of type integer
+        property notes of type list of string
+    routine fail of type action taking n of type integer implements
+        create info of type Failure set to build Failure providing
+            code as n
+            notes as list of string containing "managed"
+        raise Failure taking info

@@ -1,0 +1,17 @@
+module BranchReturn contains
+    routine probe of type calculation taking flag of type boolean giving back integer implements
+        attempt
+            create file_token of type FileResource set to read resource open at "/dev/zero"
+            if flag then
+                create result_status of type integer set to read resource close at file_token
+                give back result_status
+            create result_byte of type integer set to read resource byte at file_token
+            give back result_byte
+        recover taking err of type FileResourceFailure then
+            give back negative 2
+    routine main of type action implements
+        create one of type integer set to probe taking true
+        create two of type integer set to probe taking false
+        verify one is 0
+        verify two is 0
+        show "branch return passed"

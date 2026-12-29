@@ -1,0 +1,3 @@
+module Bytes contains
+    routine main of type action implements
+        show byte at index 10 in "abc"

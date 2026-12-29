@@ -1,0 +1,23 @@
+module StdText contains
+    export hasPrefix
+    export joinText
+    routine hasPrefix of type calculation taking valueText of type string and prefixText of type string giving back boolean implements
+        if length of prefixText greater than length of valueText then
+            give back false
+        create mutable i of type integer set to 0
+        while i less than length of prefixText loop
+            create lhs of type integer set to byte at index i in valueText
+            create rhs of type integer set to byte at index i in prefixText
+            if lhs is not rhs then
+                give back false
+            set i to i plus 1
+        give back true
+    routine joinText of type calculation taking parts of type list of string and separator of type string giving back string implements
+        create mutable buf of type text buffer set to empty text buffer
+        create mutable firstPart of type boolean set to true
+        for every part of type string in parts loop
+            if not firstPart then
+                append text separator into buf
+            append text part into buf
+            set firstPart to false
+        give back contents of buf

@@ -1,0 +1,4 @@
+module ScalarAttachment contains
+    routine main of type action implements
+        create xs of type list of string set to list of string containing 7
+        show item at index 0 in xs

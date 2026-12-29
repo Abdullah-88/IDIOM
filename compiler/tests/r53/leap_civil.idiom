@@ -1,0 +1,24 @@
+module LeapCivilProbe contains
+    import tzifLoadLeapToUtc from StdTzifFiles
+    import UtcCalendar from StdSystem
+    import parseInteger from StdNumbers
+    import IntegerParse from StdNumbers
+    routine main of type action implements
+        create parsed of type IntegerParse set to parseInteger taking argument at index 1
+        match parsed with
+            when ParsedInteger as timestamp of type integer then
+                create civil of type optional UtcCalendar set to tzifLoadLeapToUtc taking argument at index 0 and timestamp
+                match civil with
+                    when absent of UtcCalendar then
+                        show "absent"
+                    when present of UtcCalendar as result of type UtcCalendar then
+                        show year from result
+                        show month from result
+                        show day from result
+                        show hour from result
+                        show minute from result
+                        show second from result
+            when InvalidInteger then
+                show "absent"
+            when IntegerOutOfRange then
+                show "absent"

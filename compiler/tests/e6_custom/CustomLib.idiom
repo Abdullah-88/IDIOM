@@ -1,0 +1,7 @@
+module CustomLib contains
+    export Tracked
+    resource family Tracked payload integer acquire makeTracked dispose dropTracked
+    routine makeTracked of type calculation taking input_number of type integer giving back integer implements
+        give back input_number
+    routine dropTracked of type action taking payload_number of type integer implements
+        show payload_number

@@ -1,0 +1,12 @@
+module ShadowResetBad contains
+    issue Fault carries
+        property message of type integer
+    routine main of type action implements
+        create mutable source of type string set to "before"
+        attempt
+            create taken of type string set to move source
+            raise Fault taking 1
+        recover taking err of type Fault then
+            create mutable source of type string set to "shadow"
+            set source to "restored"
+        show source

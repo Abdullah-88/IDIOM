@@ -1,0 +1,5 @@
+module Wrong defines
+    blueprint Point defines
+        property x of type integer
+    routine main of type action implements
+        show "x"

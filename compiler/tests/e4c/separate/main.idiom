@@ -1,0 +1,25 @@
+module App contains
+    import SharedFault from Faults
+    import TextFault from Faults
+    import FlagFault from Faults
+    import failNow from Faults
+    import failText from Faults
+    import failFlag from Faults
+    routine main of type action implements
+        attempt
+            perform failNow taking 123
+        recover taking err of type TextFault then
+            show "wrong text"
+        recover taking err of type SharedFault then
+            show message from err
+        attempt
+            perform failText taking "heap"
+        recover taking err of type TextFault then
+            show message from err
+        recover taking err of type SharedFault then
+            show "wrong number"
+        attempt
+            perform failFlag taking true
+        recover taking err of type FlagFault then
+            show message from err
+        show "done"

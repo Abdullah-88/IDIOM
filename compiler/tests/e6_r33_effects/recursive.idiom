@@ -1,0 +1,18 @@
+module RecursiveProof contains
+    routine first of type calculation taking n of type integer giving back string implements
+        if n is 0 then
+            create mutable localText of type string set to "first"
+            create result of type string set to move localText
+            give back result
+        otherwise
+            give back second taking n minus 1
+    routine second of type calculation taking n of type integer giving back string implements
+        if n is 0 then
+            create mutable localText of type string set to "second"
+            create result of type string set to move localText
+            give back result
+        otherwise
+            give back first taking n minus 1
+    routine main of type action implements
+        show interpolate "{first taking 4}/{second taking 4}"
+        show interpolate "{second taking 3}/{first taking 3}"

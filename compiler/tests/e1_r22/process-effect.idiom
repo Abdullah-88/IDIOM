@@ -1,0 +1,5 @@
+module Probe contains
+    routine query of type calculation taking n of type integer giving back integer implements
+        give back execute checked process taking list of string containing "/bin/true"
+    routine main of type action implements
+        show interpolate "{query taking 1}"

@@ -1,0 +1,9 @@
+module Client contains
+    routine main of type action implements
+        attempt
+            create source of type FileResource set to read resource open at "/dev/zero"
+            perform inspectFile taking source
+            perform inspectFile taking source
+            show read resource close at source
+        recover taking failure of type FileResourceFailure then
+            show "caught"

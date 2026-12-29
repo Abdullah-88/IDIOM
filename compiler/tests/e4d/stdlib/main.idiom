@@ -1,0 +1,21 @@
+module SystemLibrary contains
+    import runProcessChecked from StdSystem
+    import getEnvironmentChecked from StdSystem
+    import clockChecked from StdSystem
+    routine main of type action implements
+        attempt
+            show runProcessChecked taking list of string containing "/bin/true"
+            show getEnvironmentChecked taking "IDIOM_E4D_TEST"
+            create stamp of type string set to clockChecked taking "utc"
+            verify length of stamp is 20
+            show "clock ok"
+        recover taking err of type ProcessFailure then
+            show "wrong process"
+        recover taking err of type EnvironmentFailure then
+            show "wrong environment"
+        recover taking err of type ClockFailure then
+            show "wrong clock"
+        attempt
+            show runProcessChecked taking list of string containing "/not/a/real/idiom-program"
+        recover taking err of type ProcessFailure then
+            show message from err

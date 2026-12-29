@@ -1,0 +1,9 @@
+module App contains
+    import Reader from Alpha as A
+    resource family Reader
+    routine main of type action implements
+        resources
+            create a_file of type resource Reader from A set to read resource open Reader from A at "/dev/zero"
+            create own_file of type resource Reader set to read resource open Reader at "/dev/null"
+            show read resource byte at a_file
+            show read resource byte at own_file

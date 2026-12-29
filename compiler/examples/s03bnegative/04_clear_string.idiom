@@ -1,0 +1,4 @@
+module BadClear contains
+    routine main of type action implements
+        create mutable value of type string set to "x"
+        clear text buffer value

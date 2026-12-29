@@ -1,0 +1,4 @@
+module Exists contains
+    routine main of type action implements
+        show file exists at "source.txt"
+        show file exists at "no.txt"

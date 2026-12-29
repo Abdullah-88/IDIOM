@@ -1,0 +1,8 @@
+module Retain contains
+    routine main of type action implements
+        create mutable current of type string set to ""
+        create mutable i of type integer set to 0
+        while i less than 16 loop
+            set current to read file at "payload.txt"
+            set i to i plus 1
+        show length of current

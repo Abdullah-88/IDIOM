@@ -1,0 +1,8 @@
+module S05 contains
+    blueprint Box generic over T defines
+        property value of type T
+    routine probe of type calculation generic over T taking value of type Box of T giving back T implements
+        create result of type T set to missing from value
+        give back result
+    routine main of type action implements
+        show "ready"

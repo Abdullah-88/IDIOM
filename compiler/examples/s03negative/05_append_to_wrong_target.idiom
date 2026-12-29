@@ -1,0 +1,4 @@
+module Bad contains
+    routine main of type action implements
+        create mutable output of type string set to "hi"
+        append text "X" into output

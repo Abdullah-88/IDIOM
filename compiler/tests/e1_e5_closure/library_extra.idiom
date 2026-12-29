@@ -1,0 +1,20 @@
+module LibraryExtra contains
+    import normalizePath from StdPaths
+    import jsonIntegers from StdJson
+    import jsonBooleans from StdJson
+    routine main of type action implements
+        create values of type list of integer set to list of integer containing negative 9223372036854775808
+        create mutable numbers of type list of integer set to values
+        append 0 into numbers
+        append 9223372036854775807 into numbers
+        create mutable flags of type list of boolean set to list of boolean containing false
+        append true into flags
+        show jsonIntegers taking numbers
+        show jsonBooleans taking flags
+        show jsonIntegers taking empty list of integer
+        show jsonBooleans taking empty list of boolean
+        create mutable i of type integer set to 0
+        while i less than number of arguments loop
+            create pathText of type string set to argument at index i
+            show normalizePath taking pathText
+            set i to i plus 1

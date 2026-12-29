@@ -1,0 +1,7 @@
+module BranchOwnership contains
+    routine main of type action implements
+        resources
+            create local_file of type FileResource set to read resource open at "/dev/zero"
+            create new_file of type FileResource set to read resource move at local_file
+            show read resource byte at new_file
+        show "move cleanup passed"

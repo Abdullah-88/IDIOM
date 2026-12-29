@@ -1,0 +1,13 @@
+module SharedField contains
+    blueprint Pair defines
+        property first_value of type integer
+        property second_value of type integer
+    routine main of type action implements
+        create mutable pair_value of type Pair set to build Pair providing
+            first_value as 3
+            second_value as 4
+        borrow pair_value as reader_loan within
+            borrow first_value from reader_loan as child_loan within
+                verify child_loan is 3
+            verify second_value from reader_loan is 4
+        show first_value from pair_value

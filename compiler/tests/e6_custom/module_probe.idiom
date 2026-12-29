@@ -1,0 +1,6 @@
+module CustomModuleProbe contains
+    import Tracked from CustomLib
+    routine main of type action implements
+        resources
+            create module_resource of type resource Tracked set to read resource open Tracked at 7
+            show read resource payload at module_resource

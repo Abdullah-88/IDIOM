@@ -1,0 +1,36 @@
+module Publisher contains
+    issue PublishFailure carries
+        property message of type string
+    blueprint Body defines
+        property title of type string
+        property available of type boolean
+    blueprint Message defines
+        property content of type Body
+        property sequence of type integer
+    routine produce of type action taking outgoing of type channel of Message implements
+        create first of type Body set to build Body providing
+            title as "before"
+            available as true
+        create second of type Body set to build Body providing
+            title as "after"
+            available as false
+        create mutable current of type Message set to build Message providing
+            content as first
+            sequence as 1
+        create replacement of type Message set to build Message providing
+            content as second
+            sequence as 2
+        create saved of type Message set to current
+        send current into outgoing
+        create view of type borrowed string set to title from content from current
+        create flag of type boolean set to false
+        set available from content from current to flag
+        if number of arguments greater than 0 then
+            raise PublishFailure taking "stop"
+        send current into outgoing
+        send saved into outgoing
+    routine main of type action implements
+        graph of Message interleaved
+            start produce as alpha under shared lock registry under lock messages
+        recover taking failure of type PublishFailure then
+            show failure

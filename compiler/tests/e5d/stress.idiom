@@ -1,0 +1,27 @@
+module TaskStress contains
+    issue WorkerError carries
+        property message of type list of string
+    routine work of type calculation taking n of type integer giving back integer implements
+        create mutable values of type list of string set to empty list of string
+        create mutable i of type integer set to 0
+        while i less than 20 loop
+            create entry of type string set to text of integer n
+            append entry into values
+            set i to i plus 1
+        attempt
+            raise WorkerError taking values
+        recover taking err of type WorkerError then
+            verify length of message from err is 20
+        give back n plus 1
+    routine main of type action implements
+        create mutable i of type integer set to 0
+        while i less than 100 loop
+            attempt
+                create a of type integer set to start task work taking i
+                create b of type integer set to start task work taking i
+                verify join task a is i plus 1
+                verify join task b is i plus 1
+            recover taking err of type TaskFailure then
+                expect false
+            set i to i plus 1
+        show i

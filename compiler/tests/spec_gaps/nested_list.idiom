@@ -1,0 +1,4 @@
+module Probe contains
+    routine main of type action implements
+        create values of type list of list of integer set to empty list of list of integer
+        show length of values

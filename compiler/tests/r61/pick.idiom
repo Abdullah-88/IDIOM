@@ -1,0 +1,6 @@
+module Pick contains
+    routine pick of type calculation taking leftFile of type FileResource and count of type integer and rightFile of type FileResource giving back FileResource implements
+        if count greater than 0 then
+            give back rightFile
+        otherwise
+            give back leftFile

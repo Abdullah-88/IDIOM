@@ -1,0 +1,755 @@
+    blueprint CompactResult defines
+        property emitted of type string
+        property rejection of type string
+    routine compact_error of type calculation taking message of type string giving back CompactResult implements
+        give back build CompactResult providing
+            emitted as ""
+            rejection as message
+    -- E5E: opt-in checked handles. Validate the original parsed tree before
+    -- elaboration; the representation is an internal integer only after this
+    -- affine, straight-line protected-block check. Legacy task tickets remain
+    -- supported in units which contain no checked handle declaration.
+    routine e5e_has_handles of type calculation taking tokens of type list of Token giving back boolean implements
+        create mutable i of type integer set to 0
+        while i plus 1 less than length of tokens loop
+            create t of type Token set to item at index i in tokens
+            if kind from t is "WORD" and value from t is "task" then
+                create following of type Token set to item at index i plus 1 in tokens
+                if kind from following is "WORD" and value from following is "handle" then
+                    give back true
+            set i to i plus 1
+        give back false
+    routine e5e_diagnostic of type calculation taking items of type list of JNode and at_node of type integer and err_code of type string giving back string implements
+        create v of type Verdict set to error_at taking err_code and items and at_node
+        give back diagnostic taking code from v and line from v and column from v
+    routine e6b_handle_arm of type calculation taking items of type list of JNode and stmt of type integer and scope_id of type integer giving back boolean implements
+        create n of type JNode set to item at index stmt in items
+        create mutable cursor of type integer set to parent from n
+        while cursor is not scope_id loop
+            if cursor less than 0 then
+                give back false
+            create body of type JNode set to item at index cursor in items
+            if key from body is not "then_body" and key from body is not "else_body" then
+                give back false
+            create branch of type integer set to parent from body
+            create shape of type string set to field_text taking items and branch and "node"
+            create attempt_mark of type string set to field_text taking items and branch and "e4b_attempt"
+            create cond of type integer set to member taking items and branch and "condition"
+            create dispatch_mark of type string set to field_text taking items and cond and "e4c_matches"
+            if shape is not "If" or attempt_mark is not "" or dispatch_mark is not "" then
+                give back false
+            create b of type JNode set to item at index branch in items
+            set cursor to parent from b
+        give back true
+    routine e5e_check_handle of type calculation taking items of type list of JNode and decl of type integer giving back string implements
+        create d of type JNode set to item at index decl in items
+        create scope_id of type integer set to parent from d
+        create scope_node of type JNode set to item at index scope_id in items
+        create attempt_id of type integer set to parent from scope_node
+        create attempt_marker of type string set to field_text taking items and attempt_id and "e4b_attempt"
+        create expr of type integer set to member taking items and decl and "expr"
+        create spawn_marker of type string set to field_text taking items and expr and "e5d_spawn"
+        create nm of type string set to field_text taking items and decl and "ident"
+        if key from scope_node is not "then_body" or attempt_marker is "" or spawn_marker is "" or nm is "" then
+            give back e5e_diagnostic taking items and decl and "E5E-T001"
+        create mutable current of type integer set to attempt_id
+        create mutable regular_routine of type boolean set to false
+        while current greater than 0 loop
+            create ancestor of type JNode set to item at index current in items
+            create tp of type integer set to member taking items and current and "type_param"
+            create params of type integer set to member taking items and current and "params"
+            if tp at least 0 and params at least 0 then
+                create param_name of type string set to text_of taking items and tp
+                create parent_node of type JNode set to item at index parent from ancestor in items
+                if param_name is not "null" or key from parent_node is not "routines" then
+                    give back e5e_diagnostic taking items and decl and "E5E-T001"
+                create container of type JNode set to item at index parent from parent_node in items
+                if key from container is not "root" then
+                    give back e5e_diagnostic taking items and decl and "E5E-T001"
+                set regular_routine to true
+            set current to parent from ancestor
+        if not regular_routine then
+            give back e5e_diagnostic taking items and decl and "E5E-T001"
+        create mutable joined_at of type integer set to negative 1
+        create mutable i of type integer set to 0
+        while i less than length of items loop
+            create n of type JNode set to item at index i in items
+            if kind from n is "string" and value from n is nm then
+                create owner of type integer set to parent from n
+                create owner_kind of type string set to field_text taking items and owner and "node"
+                create declaration_name of type boolean set to owner is decl and key from n is "ident"
+                create literal_value of type boolean set to owner_kind is "Literal" and key from n is "value"
+                if not declaration_name and not literal_value then
+                    if owner_kind is not "Name" or key from n is not "ident" then
+                        give back e5e_diagnostic taking items and decl and "E5E-T002"
+                    create ref_node of type JNode set to item at index owner in items
+                    create operation of type integer set to parent from ref_node
+                    create operation_node of type JNode set to item at index operation in items
+                    create op_kind of type string set to field_text taking items and operation and "e5d_task_op"
+                    create stmt of type integer set to parent from operation_node
+                    create stmt_node of type JNode set to item at index stmt in items
+                    create stmt_kind of type string set to field_text taking items and stmt and "node"
+                    create expr_at of type integer set to member taking items and stmt and "expr"
+                    create value_at of type integer set to member taking items and operation and "value"
+                    create raised of type string set to field_text taking items and stmt and "e4b_raise"
+                    if op_kind is "" or value_at is not owner or expr_at is not operation or stmt less than decl or raised is not "" then
+                        give back e5e_diagnostic taking items and decl and "E5E-T002"
+                    if not e6b_handle_arm taking items and stmt and scope_id then
+                        give back e5e_diagnostic taking items and decl and "E5E-T002"
+                    if stmt_kind is not "Show" and stmt_kind is not "Create" then
+                        give back e5e_diagnostic taking items and stmt and "E5E-T002"
+                    if op_kind is "join" then
+                        set joined_at to stmt
+            set i to i plus 1
+        if joined_at less than 0 then
+            give back e5e_diagnostic taking items and decl and "E5E-T003"
+        give back ""
+    routine e5e_check_handles of type calculation taking items of type list of JNode giving back string implements
+        create mutable names of type list of string set to empty list of string
+        create mutable i of type integer set to 0
+        while i less than length of items loop
+            create n of type JNode set to item at index i in items
+            if key from n is "e5e_handle" then
+                create decl of type integer set to parent from n
+                create err of type string set to e5e_check_handle taking items and decl
+                if err is not "" then
+                    give back err
+                append field_text taking items and decl and "ident" into names
+            set i to i plus 1
+        if length of names is 0 then
+            give back ""
+        set i to 0
+        while i less than length of items loop
+            create n of type JNode set to item at index i in items
+            if key from n is "e5d_spawn" then
+                create expr of type JNode set to item at index parent from n in items
+                create decl of type integer set to parent from expr
+                create marker of type string set to field_text taking items and decl and "e5e_handle"
+                if marker is "" then
+                    give back e5e_diagnostic taking items and parent from n and "E5E-T004"
+            if key from n is "e5d_task_op" then
+                create op of type integer set to parent from n
+                create ref_id of type integer set to member taking items and op and "value"
+                create nm of type string set to field_text taking items and ref_id and "ident"
+                create known of type boolean set to gl_has taking names and nm
+                if not known then
+                    give back e5e_diagnostic taking items and op and "E5E-T004"
+            set i to i plus 1
+        give back ""
+    -- E6R: mandatory affine resource shape admission. The operation CFG
+    -- checks definite liveness after this pass. Acquisitions and moves stay
+    -- directly in the owning attempt; reads and closes may cross If/While.
+    -- Only structured ordinary branches and while bodies may be crossed.
+    -- A nested attempt or recovery is a different cleanup owner.
+    routine e6r_scope of type calculation taking items of type list of JNode and stmt of type integer giving back integer implements
+        create mutable cursor of type integer set to stmt
+        while cursor greater than 0 loop
+            create n of type JNode set to item at index cursor in items
+            create scope_id of type integer set to parent from n
+            if scope_id less than 0 then
+                give back negative 1
+            create scope_node of type JNode set to item at index scope_id in items
+            create owner_id of type integer set to parent from scope_node
+            if owner_id less than 0 then
+                give back negative 1
+            create attempt_mark of type string set to field_text taking items and owner_id and "e4b_attempt"
+            if attempt_mark is not "" then
+                if key from scope_node is "then_body" then
+                    give back scope_id
+                give back negative 1
+            create shape of type string set to field_text taking items and owner_id and "node"
+            if shape is "If" then
+                create cond of type integer set to member taking items and owner_id and "condition"
+                create dispatch of type string set to field_text taking items and cond and "e4c_matches"
+                if dispatch is not "" or key from scope_node is not "then_body" and key from scope_node is not "else_body" then
+                    give back negative 1
+            otherwise
+                if shape is not "While" or key from scope_node is not "body" then
+                    give back negative 1
+            set cursor to owner_id
+        give back negative 1
+    routine e6r_contract_signature of type calculation taking items of type list of JNode and rid of type integer and input_type of type string and result_type of type string giving back boolean implements
+        if rid less than 0 then
+            give back false
+        create result_id of type integer set to member taking items and rid and "result"
+        create rt of type string set to type_name taking items and result_id
+        if rt is not result_type then
+            give back false
+        create params of type integer set to member taking items and rid and "params"
+        create pn of type JNode set to item at index params in items
+        if params plus 1 at least last from pn then
+            give back false
+        create param of type JNode set to item at index params plus 1 in items
+        if last from param is not last from pn then
+            give back false
+        create pt of type integer set to member taking items and params plus 1 and "typ"
+        create parameter_type of type string set to type_name taking items and pt
+        give back parameter_type is input_type
+    -- Conservative transitive non-escaping contract profile. Only scalar
+    -- routines with a restricted body and calls to earlier safe routines.
+    routine e6r_contract_safe of type calculation taking items of type list of JNode and rs of type integer and initial of type integer giving back boolean implements
+        create mutable pending of type list of integer set to empty list of integer
+        create mutable seen of type list of integer set to empty list of integer
+        append initial into pending
+        create mutable cursor of type integer set to 0
+        while cursor less than length of pending loop
+            if cursor greater than 255 then
+                give back false
+            create rid of type integer set to item at index cursor in pending
+            set cursor to cursor plus 1
+            create mutable already of type boolean set to false
+            for every old of type integer in seen loop
+                if old is rid then
+                    set already to true
+            if already then
+                continue
+            append rid into seen
+            create result_id of type integer set to member taking items and rid and "result"
+            create rt of type string set to type_name taking items and result_id
+            create root_id of type integer set to member taking items and 0 and "root"
+            create bs of type integer set to member taking items and root_id and "blueprints"
+            create params_id of type integer set to member taking items and rid and "params"
+            create param_type_id of type integer set to member taking items and params_id plus 1 and "typ"
+            create pt of type string set to type_name taking items and param_type_id
+            create rb of type integer set to lookup_blueprint taking items and bs and rt
+            create pb of type integer set to lookup_blueprint taking items and bs and pt
+            if rt is not "integer" and rt is not "action" and rb less than 0 then
+                give back false
+            if pt is not "integer" and pb less than 0 then
+                give back false
+            if not e6r_contract_signature taking items and rid and pt and rt then
+                give back false
+            create body of type integer set to member taking items and rid and "body"
+            create bn of type JNode set to item at index body in items
+            create mutable i of type integer set to body plus 1
+            while i less than last from bn loop
+                create n of type JNode set to item at index i in items
+                if kind from n is "object" then
+                    create shape of type string set to field_text taking items and i and "node"
+                    create direct_issue of type string set to e6a_direct_issue taking items and i
+                    create attempt_marker of type string set to field_text taking items and i and "e4b_attempt"
+                    if direct_issue is not "" or attempt_marker is not "" then
+                        give back false
+                    if shape is not "" and shape is not "Create" and shape is not "Show" and shape is not "Return" and shape is not "Invoke" and shape is not "If" and shape is not "Literal" and shape is not "Name" and shape is not "Unary" and shape is not "Binary" and shape is not "Call" and shape is not "Build" and shape is not "BuildField" and shape is not "Field" and shape is not "Type" and shape is not "SingleList" and shape is not "EmptyList" and shape is not "Length" and shape is not "TextFromInteger" and shape is not "Index" then
+                        give back false
+                    if shape is "Create" then
+                        create declared of type integer set to member taking items and i and "declared"
+                        create dt of type string set to type_name taking items and declared
+                        create db of type integer set to lookup_blueprint taking items and bs and dt
+                        if dt is not "integer" and dt is not "boolean" and dt is not "string" and db less than 0 and dt is not "list of string" and dt is not "list of integer" and dt is not "list of boolean" then
+                            give back false
+                    if shape is "Call" then
+                        create callee of type string set to field_text taking items and i and "callee"
+                        create target of type integer set to lookup_routine taking items and rs and callee
+                        if target less than 0 or target at least rid then
+                            give back false
+                        append target into pending
+                set i to i plus 1
+        give back true
+    routine e6r_contract_check of type calculation taking items of type list of JNode and root of type integer giving back string implements
+        create descriptors of type string set to field_text taking items and root and "e6r_contracts"
+        if descriptors is "" then
+            give back ""
+        create registry of type NodeTree set to scan_tree taking descriptors
+        if error from registry is not "" then
+            give back "IDIOM-S1|E6R-C001|0|0"
+        create records of type list of JNode set to items from registry
+        create rs of type integer set to member taking items and root and "routines"
+        create mutable i of type integer set to 1
+        while i less than length of records loop
+            create n of type JNode set to item at index i in records
+            create acq of type string set to field_text taking records and i and "acquire"
+            create dispose of type string set to field_text taking records and i and "dispose"
+            create acq_id of type integer set to lookup_routine taking items and rs and acq
+            create dispose_id of type integer set to lookup_routine taking items and rs and dispose
+            create payload of type string set to field_text taking records and i and "payload"
+            if payload is not "integer" then
+                create bs of type integer set to member taking items and root and "blueprints"
+                create bp of type integer set to lookup_blueprint taking items and bs and payload
+                if bp less than 0 then
+                    give back "IDIOM-S1|E6R-C001|0|0"
+                create tp of type string set to field_text taking items and bp and "type_param"
+                if tp is not "null" then
+                    give back "IDIOM-S1|E6R-C001|0|0"
+            create acq_ok of type boolean set to e6r_contract_signature taking items and acq_id and "integer" and payload
+            create dispose_ok of type boolean set to e6r_contract_signature taking items and dispose_id and payload and "action"
+            if not acq_ok or not dispose_ok then
+                give back "IDIOM-S1|E6R-C001|0|0"
+            create acq_safe of type boolean set to e6r_contract_safe taking items and rs and acq_id
+            create dispose_safe of type boolean set to e6r_contract_safe taking items and rs and dispose_id
+            if not acq_safe or not dispose_safe then
+                give back "IDIOM-S1|E6R-C002|0|0"
+            set i to last from n
+        give back ""
+    -- Owner-neutral scalar expressions contain only literals and total Boolean
+    -- operators. Arithmetic, names, calls, allocations and moves are excluded.
+    routine e6r_receipt_scalar of type calculation taking items of type list of JNode and site of type integer and budget of type integer giving back string implements
+        if site less than 0 or budget at most 0 then
+            give back ""
+        create shape of type string set to field_text taking items and site and "node"
+        if shape is "Literal" then
+            create typ of type string set to field_text taking items and site and "kind"
+            if typ is "boolean" or typ is "integer" then
+                give back typ
+            give back ""
+        create op of type string set to field_text taking items and site and "op"
+        if shape is "Unary" and "not" is op then
+            create child of type integer set to member taking items and site and "value"
+            create typ of type string set to e6r_receipt_scalar taking items and child and budget minus 1
+            if typ is "boolean" then
+                give back "boolean"
+        if shape is "Binary" then
+            create left_id of type integer set to member taking items and site and "left"
+            create right_id of type integer set to member taking items and site and "right"
+            create left_type of type string set to e6r_receipt_scalar taking items and left_id and budget minus 1
+            create right_type of type string set to e6r_receipt_scalar taking items and right_id and budget minus 1
+            if left_type is "" or left_type is not right_type then
+                give back ""
+            if op is "eq" or op is "ne" then
+                give back "boolean"
+            create ordered_op of type boolean set to op is "lt" or op is "le" or op is "gt" or op is "ge"
+            if left_type is "integer" and ordered_op then
+                give back "boolean"
+            create logical_op of type boolean set to op is "and" or op is "or"
+            if left_type is "boolean" and logical_op then
+                give back "boolean"
+        give back ""
+    routine e6r_receipt_gap of type calculation taking items of type list of JNode and site of type integer giving back boolean implements
+        create mutable pending of type list of integer set to list of integer containing site
+        create mutable cursor_index of type integer set to 0
+        while cursor_index less than length of pending loop
+            if cursor_index at least 256 then
+                give back false
+            create current_id of type integer set to item at index cursor_index in pending
+            set cursor_index to cursor_index plus 1
+            create shape of type string set to field_text taking items and current_id and "node"
+            if shape is "Create" then
+                create mut of type string set to field_text taking items and current_id and "mutable"
+                if mut is not "false" then
+                    give back false
+                create declared of type integer set to member taking items and current_id and "declared"
+                create typ of type string set to type_name taking items and declared
+                create expr of type integer set to member taking items and current_id and "expr"
+                create actual_type of type string set to e6r_receipt_scalar taking items and expr and 32
+                if actual_type is "" or typ is not actual_type then
+                    give back false
+            otherwise
+                if shape is not "If" then
+                    give back false
+                create attempt_mark of type string set to field_text taking items and current_id and "e4b_attempt"
+                if attempt_mark is not "" then
+                    give back false
+                create cond of type integer set to member taking items and current_id and "condition"
+                create cond_type of type string set to e6r_receipt_scalar taking items and cond and 32
+                if cond_type is not "boolean" then
+                    give back false
+                create mutable arms of type list of string set to list of string containing "then_body"
+                append "else_body" into arms
+                for every arm of type string in arms loop
+                    create body_id of type integer set to member taking items and current_id and arm
+                    if body_id at least 0 then
+                        create body_node of type JNode set to item at index body_id in items
+                        if kind from body_node is not "array" then
+                            if value from body_node is not "null" then
+                                give back false
+                        otherwise
+                            create mutable child_id of type integer set to body_id plus 1
+                            while child_id less than last from body_node loop
+                                if length of pending at least 256 then
+                                    give back false
+                                append child_id into pending
+                                create next_node of type JNode set to item at index child_id in items
+                                set child_id to last from next_node
+        give back true
+    routine e6r_receipt_after of type calculation taking items of type list of JNode and child_owner of type integer giving back integer implements
+        create child_node of type JNode set to item at index child_owner in items
+        create scope_node of type JNode set to item at index parent from child_node in items
+        create mutable cursor of type integer set to last from child_node
+        while cursor less than last from scope_node loop
+            if not e6r_receipt_gap taking items and cursor then
+                give back cursor
+            create gap_node of type JNode set to item at index cursor in items
+            set cursor to last from gap_node
+        give back negative 1
+    -- Final child promotion followed by a uniquely paired immutable receipt.
+    routine e6r_promote_target of type calculation taking items of type list of JNode and site of type integer giving back integer implements
+        create stmt of type integer set to e6a_stmt_for taking items and site
+        if stmt less than 0 then
+            give back negative 1
+        create st of type JNode set to item at index stmt in items
+        create scope_id of type integer set to e6r_scope taking items and stmt
+        if scope_id less than 0 or parent from st is not scope_id then
+            give back negative 1
+        create scope_node of type JNode set to item at index scope_id in items
+        create child_owner of type integer set to parent from scope_node
+        create promotion_check_6 of type string set to field_text taking items and child_owner and "e6r_lexical"
+        if last from st is not last from scope_node or promotion_check_6 is "" then
+            give back negative 1
+        create child_node of type JNode set to item at index child_owner in items
+        create parent_scope of type integer set to e6r_scope taking items and child_owner
+        if parent_scope less than 0 or parent from child_node is not parent_scope then
+            give back negative 1
+        create parent_node of type JNode set to item at index parent_scope in items
+        create promotion_check_7 of type string set to field_text taking items and parent from parent_node and "e6r_lexical"
+        if promotion_check_7 is "" then
+            give back negative 1
+        create next_stmt of type integer set to e6r_receipt_after taking items and child_owner
+        if next_stmt less than 0 or next_stmt at least last from parent_node then
+            give back negative 1
+        create promotion_check_8 of type string set to field_text taking items and next_stmt and "node"
+        create promotion_check_9 of type string set to field_text taking items and next_stmt and "mutable"
+        if promotion_check_8 is not "Create" or promotion_check_9 is "true" then
+            give back negative 1
+        create receipt of type integer set to member taking items and next_stmt and "expr"
+        create promotion_check_10 of type string set to field_text taking items and receipt and "e6r_receive"
+        if promotion_check_10 is "" then
+            give back negative 1
+        create path_id of type integer set to member taking items and site and "path"
+        create witness of type integer set to member taking items and receipt and "path"
+        create promotion_check_11 of type string set to field_text taking items and witness and "node"
+        create promotion_check_12 of type string set to field_text taking items and witness and "value"
+        create promotion_check_13 of type string set to field_text taking items and path_id and "ident"
+        if promotion_check_11 is not "Literal" or promotion_check_12 is not promotion_check_13 then
+            give back negative 1
+        give back receipt
+    routine e6r_receive_origin of type calculation taking items of type list of JNode and receipt of type integer giving back integer implements
+        create stmt of type integer set to e6a_stmt_for taking items and receipt
+        if stmt less than 0 then
+            give back negative 1
+        create st of type JNode set to item at index stmt in items
+        create mutable cursor of type integer set to parent from st plus 1
+        create mutable prev of type integer set to negative 1
+        while cursor less than stmt loop
+            if not e6r_receipt_gap taking items and cursor then
+                set prev to cursor
+            create n of type JNode set to item at index cursor in items
+            set cursor to last from n
+        create promotion_check_14 of type string set to field_text taking items and prev and "e6r_lexical"
+        if prev less than 0 or cursor is not stmt or promotion_check_14 is "" then
+            give back negative 1
+        create body_id of type integer set to member taking items and prev and "then_body"
+        create body_node of type JNode set to item at index body_id in items
+        set cursor to body_id plus 1
+        set prev to negative 1
+        while cursor less than last from body_node loop
+            set prev to cursor
+            create n of type JNode set to item at index cursor in items
+            set cursor to last from n
+        if prev less than 0 then
+            give back negative 1
+        create expr of type integer set to member taking items and prev and "expr"
+        create promotion_check_15 of type string set to field_text taking items and expr and "e6r_promote"
+        if promotion_check_15 is "" then
+            give back negative 1
+        create promotion_check_16 of type integer set to e6r_promote_target taking items and expr
+        if promotion_check_16 is not receipt then
+            give back negative 1
+        give back expr
+    -- N11 bounded recovery visibility: custom payload snapshot or explicit close
+    -- may cross ordinary protected/recovery regions while the original lexical
+    -- resource frame still encloses the operation. Never cross another resource frame.
+    routine e6r_recovery_snapshot of type calculation taking items of type list of JNode and site of type integer and source_scope of type integer giving back boolean implements
+        create op of type string set to field_text taking items and site and "e6r_op"
+        create payload_mark of type string set to field_text taking items and site and "e6r_payload"
+        create snapshot_op of type boolean set to op is "byte" and payload_mark is not ""
+        create expr_node of type JNode set to item at index site in items
+        create stmt_shape of type string set to field_text taking items and parent from expr_node and "node"
+        create reset_op of type boolean set to op is "open" and stmt_shape is "SetVar"
+        if not snapshot_op and op is not "close" and not reset_op or source_scope less than 0 then
+            give back false
+        create scope_node of type JNode set to item at index source_scope in items
+        create lexical_owner of type string set to field_text taking items and parent from scope_node and "e6r_lexical"
+        if lexical_owner is "" then
+            give back false
+        create mutable cursor of type integer set to site
+        create mutable ordinary_attempt of type boolean set to false
+        while cursor greater than 0 and cursor is not source_scope loop
+            create lexical_mark of type string set to field_text taking items and cursor and "e6r_lexical"
+            if lexical_mark is not "" then
+                give back false
+            create attempt_mark of type string set to field_text taking items and cursor and "e4b_attempt"
+            if attempt_mark is not "" then
+                set ordinary_attempt to true
+            create n of type JNode set to item at index cursor in items
+            set cursor to parent from n
+        give back cursor is source_scope and ordinary_attempt
+    -- Owner identity is the lexical declaration; the cleanup slot is its
+    -- initial acquisition expression. Each reassignment has its own site.
+    routine e6r_cell_decl of type calculation taking items of type list of JNode and decl of type integer giving back boolean implements
+        if decl less than 0 then
+            give back false
+        create shape of type string set to field_text taking items and decl and "node"
+        create mut of type string set to field_text taking items and decl and "mutable"
+        if shape is not "Create" or mut is not "true" then
+            give back false
+        create t of type integer set to member taking items and decl and "declared"
+        create nominal of type string set to type_name taking items and t
+        if not e6r_custom_type taking items and nominal then
+            give back false
+        create expr of type integer set to member taking items and decl and "expr"
+        create op of type string set to field_text taking items and expr and "e6r_op"
+        create receive_mark of type string set to field_text taking items and expr and "e6r_receive"
+        create scope_id of type integer set to e6r_scope taking items and decl
+        if op is not "open" or receive_mark is not "" or scope_id less than 0 then
+            give back false
+        create d of type JNode set to item at index decl in items
+        create scope_node of type JNode set to item at index scope_id in items
+        create lexical of type string set to field_text taking items and parent from scope_node and "e6r_lexical"
+        give back parent from d is scope_id and lexical is not ""
+    routine e6r_cell_source of type calculation taking items of type list of JNode and at_node of type integer giving back integer implements
+        create op of type string set to field_text taking items and at_node and "e6r_op"
+        create promotion_mark of type string set to field_text taking items and at_node and "e6r_promote"
+        if op is not "move" and promotion_mark is "" then
+            give back negative 1
+        create mutable rid of type integer set to at_node
+        while rid greater than 0 loop
+            create shape of type string set to field_text taking items and rid and "node"
+            if shape is "Routine" then
+                break
+            create n of type JNode set to item at index rid in items
+            set rid to parent from n
+        if rid less than 1 then
+            give back negative 1
+        create operand of type integer set to member taking items and at_node and "path"
+        create nm of type string set to field_text taking items and operand and "ident"
+        create binding of type integer set to e6b_resolve_binding taking items and rid and operand and nm
+        if not e6r_cell_decl taking items and binding then
+            give back negative 1
+        give back binding
+    -- A move from a stable cell creates a new physical cleanup slot, unlike
+    -- immutable same-frame reticketing. Treat it as a transactional handoff.
+    routine e6r_transfer_kind of type calculation taking items of type list of JNode and at_node of type integer giving back string implements
+        create transfer_mark of type string set to field_text taking items and at_node and "e6r_transfer"
+        if transfer_mark is not "" then
+            give back transfer_mark
+        create promotion_mark of type string set to field_text taking items and at_node and "e6r_promote"
+        if promotion_mark is not "" then
+            give back ""
+        create source_cell of type integer set to e6r_cell_source taking items and at_node
+        if source_cell at least 0 then
+            give back "same"
+        give back ""
+    routine e6r_reset_binding of type calculation taking items of type list of JNode and expr of type integer giving back integer implements
+        if expr less than 0 then
+            give back negative 1
+        create e of type JNode set to item at index expr in items
+        create stmt of type integer set to parent from e
+        create shape of type string set to field_text taking items and stmt and "node"
+        create op of type string set to field_text taking items and expr and "e6r_op"
+        create receive_mark of type string set to field_text taking items and expr and "e6r_receive"
+        if shape is not "SetVar" or key from e is not "expr" or op is not "open" or receive_mark is not "" then
+            give back negative 1
+        create mutable rid of type integer set to stmt
+        while rid greater than 0 loop
+            create rs of type string set to field_text taking items and rid and "node"
+            if rs is "Routine" then
+                break
+            create n of type JNode set to item at index rid in items
+            set rid to parent from n
+        if rid less than 1 then
+            give back negative 1
+        create nm of type string set to field_text taking items and stmt and "ident"
+        create binding of type integer set to e6b_resolve_binding taking items and rid and stmt and nm
+        if not e6r_cell_decl taking items and binding then
+            give back negative 1
+        create td of type integer set to member taking items and binding and "declared"
+        create nominal of type string set to type_name taking items and td
+        create opened of type string set to e6r_open_type taking items and expr
+        if nominal is not opened then
+            give back negative 1
+        create source_scope of type integer set to e6r_scope taking items and binding
+        create dest_scope of type integer set to e6r_scope taking items and stmt
+        if source_scope is not dest_scope and not e6r_recovery_snapshot taking items and expr and source_scope then
+            give back negative 1
+        give back binding
+    routine e6r_replacement_sites of type calculation taking items of type list of JNode and binding of type integer giving back list of integer implements
+        create mutable result of type list of integer set to empty list of integer
+        if not e6r_cell_decl taking items and binding then
+            give back result
+        create scope_id of type integer set to e6r_scope taking items and binding
+        create scope_node of type JNode set to item at index scope_id in items
+        create mutable k of type integer set to binding plus 1
+        while k less than last from scope_node loop
+            create n of type JNode set to item at index k in items
+            if kind from n is "object" and key from n is "expr" then
+                create op of type string set to field_text taking items and k and "e6r_op"
+                if op is "open" then
+                    create resolved_binding of type integer set to e6r_reset_binding taking items and k
+                    if resolved_binding is binding then
+                        append k into result
+            set k to k plus 1
+        give back result
+    routine e6r_check of type calculation taking items of type list of JNode giving back string implements
+        create root_id of type integer set to member taking items and 0 and "root"
+        create contract_error of type string set to e6r_contract_check taking items and root_id
+        if contract_error is not "" then
+            give back contract_error
+        create registry_text of type string set to field_text taking items and root_id and "e6r_families"
+        create mutable family_names of type list of string set to empty list of string
+        if registry_text is not "" then
+            create registry_tree of type NodeTree set to scan_tree taking registry_text
+            if error from registry_tree is not "" then
+                give back "IDIOM-S1|E6R-T003|0|0"
+            create registry_items of type list of JNode set to items from registry_tree
+            for every entry of type JNode in registry_items loop
+                if kind from entry is "string" then
+                    append value from entry into family_names
+        create mutable declarations of type list of integer set to empty list of integer
+        create mutable names of type list of string set to empty list of string
+        create mutable scopes of type list of integer set to empty list of integer
+        create mutable i of type integer set to 0
+        while i less than length of items loop
+            create n of type JNode set to item at index i in items
+            if kind from n is "string" and key from n is "name" and e6r_is_type taking value from n then
+                if value from n is not "FileResource" and value from n is not "BufferResource" and not gl_has taking family_names and value from n then
+                    give back "IDIOM-S1|E6R-T003|0|0"
+                create t of type JNode set to item at index parent from n in items
+                create decl of type integer set to parent from t
+                create shape of type string set to field_text taking items and decl and "node"
+                create mut of type string set to field_text taking items and decl and "mutable"
+                if key from t is not "declared" or shape is not "Create" or mut is "true" and not e6r_cell_decl taking items and decl then
+                    give back "IDIOM-S1|E6R-T002|0|0"
+                create scope_id of type integer set to e6r_scope taking items and decl
+                create expr of type integer set to member taking items and decl and "expr"
+                create op of type string set to field_text taking items and expr and "e6r_op"
+                create nm of type string set to field_text taking items and decl and "ident"
+                create known of type boolean set to gl_has taking names and nm
+                create decl_node of type JNode set to item at index decl in items
+                if scope_id less than 0 or parent from decl_node is not scope_id or op is not "open" and op is not "move" or known then
+                    give back e5e_diagnostic taking items and decl and "E6R-T002"
+                append decl into declarations
+                append nm into names
+                append scope_id into scopes
+            set i to i plus 1
+        -- All resource names are globally unique in this restricted subset.
+        -- This prevents unmodelled shadowing, aliases, captures and escape.
+        set i to 0
+        while i less than length of items loop
+            create n of type JNode set to item at index i in items
+            create known of type boolean set to gl_has taking names and value from n
+            if kind from n is "string" and known then
+                create owner of type integer set to parent from n
+                create shape of type string set to field_text taking items and owner and "node"
+                create mutable j of type integer set to 0
+                while item at index j in names is not value from n loop
+                    set j to j plus 1
+                create decl of type integer set to item at index j in declarations
+                create declaration_name of type boolean set to owner is decl and key from n is "ident"
+                create literal_value of type boolean set to shape is "Literal" and key from n is "value"
+                create mutable replacement_target of type boolean set to false
+                if shape is "SetVar" and key from n is "ident" then
+                    create rhs of type integer set to member taking items and owner and "expr"
+                    create resolved_binding of type integer set to e6r_reset_binding taking items and rhs
+                    set replacement_target to resolved_binding is decl
+                if not declaration_name and not literal_value and not replacement_target then
+                    if shape is not "Name" or key from n is not "ident" then
+                        give back e5e_diagnostic taking items and decl and "E6R-OWN001"
+                    create ref_node of type JNode set to item at index owner in items
+                    create operation of type integer set to parent from ref_node
+                    create op of type string set to field_text taking items and operation and "e6r_op"
+                    create path_id of type integer set to member taking items and operation and "path"
+                    if op is not "byte" and op is not "close" and op is not "move" or path_id is not owner then
+                        give back e5e_diagnostic taking items and decl and "E6R-OWN001"
+            set i to i plus 1
+        -- Check operation shape, lexical scope and declaration order. The
+        -- mandatory operation graph, not this source-order scan, validates
+        -- liveness at each operation and normal/exceptional transfer.
+        set i to 0
+        while i less than length of items loop
+            create n of type JNode set to item at index i in items
+            if kind from n is "object" then
+                create op of type string set to field_text taking items and i and "e6r_op"
+                if op is not "" then
+                    create stmt of type integer set to parent from n
+                    create shape of type string set to field_text taking items and stmt and "node"
+                    create scope_id of type integer set to e6r_scope taking items and stmt
+                    create recovery_payload of type string set to field_text taking items and i and "e6r_payload"
+                    create reset_binding of type integer set to e6r_reset_binding taking items and i
+                    create recovery_candidate of type boolean set to op is "byte" and recovery_payload is not "" or op is "close" or reset_binding at least 0
+                    if key from n is not "expr" or scope_id less than 0 and not recovery_candidate or shape is not "Create" and shape is not "Show" and reset_binding less than 0 then
+                        give back e5e_diagnostic taking items and i and "E6R-SCOPE001"
+                    create operand of type integer set to member taking items and i and "path"
+                    if op is not "open" then
+                        create operand_shape of type string set to field_text taking items and operand and "node"
+                        if operand_shape is not "Name" then
+                            give back e5e_diagnostic taking items and i and "E6R-T001"
+                        create nm of type string set to field_text taking items and operand and "ident"
+                        create mutable j of type integer set to 0
+                        while j less than length of names and item at index j in names is not nm loop
+                            set j to j plus 1
+                        if j at least length of names then
+                            give back e5e_diagnostic taking items and i and "E6R-T001"
+                        create source_scope of type integer set to item at index j in scopes
+                        create source_decl of type integer set to item at index j in declarations
+                        create transfer_marker of type string set to field_text taking items and i and "e6r_transfer"
+                        create source_cell of type boolean set to e6r_cell_decl taking items and source_decl
+                        if source_decl at least stmt then
+                            give back e5e_diagnostic taking items and i and "E6R-OWN002"
+                        if source_cell and op is "move" and transfer_marker is "" then
+                            create cell_promotion of type string set to field_text taking items and i and "e6r_promote"
+                            if cell_promotion is "" then
+                                create cell_source_type of type integer set to member taking items and source_decl and "declared"
+                                create cell_dest_type of type integer set to member taking items and stmt and "declared"
+                                create cell_source_name of type string set to type_name taking items and cell_source_type
+                                create cell_dest_name of type string set to type_name taking items and cell_dest_type
+                                if source_scope is not scope_id or shape is not "Create" or cell_source_name is not cell_dest_name then
+                                    give back e5e_diagnostic taking items and i and "E6R-OWN002"
+                        if transfer_marker is "" then
+                            if source_scope is not scope_id then
+                                create recovery_read of type boolean set to e6r_recovery_snapshot taking items and i and source_scope
+                                if not recovery_read then
+                                    give back e5e_diagnostic taking items and i and "E6R-OWN002"
+                                if op is "close" then
+                                    create close_declared of type integer set to member taking items and source_decl and "declared"
+                                    create close_type of type string set to type_name taking items and close_declared
+                                    if not e6r_custom_type taking items and close_type then
+                                        give back e5e_diagnostic taking items and i and "E6R-OWN002"
+                        otherwise
+                            create child_scope of type JNode set to item at index scope_id in items
+                            create child_owner of type integer set to parent from child_scope
+                            create child_node of type JNode set to item at index child_owner in items
+                            create parent_scope_node of type JNode set to item at index source_scope in items
+                            create child_lexical of type string set to field_text taking items and child_owner and "e6r_lexical"
+                            create parent_lexical of type string set to field_text taking items and parent from parent_scope_node and "e6r_lexical"
+                            create source_type_id of type integer set to member taking items and source_decl and "declared"
+                            create source_type of type string set to type_name taking items and source_type_id
+                            create dest_type_id of type integer set to member taking items and stmt and "declared"
+                            create dest_type of type string set to type_name taking items and dest_type_id
+                            create is_custom of type boolean set to e6r_custom_type taking items and source_type
+                            if child_lexical is "" or parent_lexical is "" or parent from child_node is not source_scope or not is_custom or source_type is not dest_type or shape is not "Create" then
+                                give back e5e_diagnostic taking items and i and "E6R-OWN002"
+                        create promotion_check_17 of type string set to field_text taking items and i and "e6r_promote"
+                        if promotion_check_17 is not "" then
+                            create receipt of type integer set to e6r_promote_target taking items and i
+                            create source_type_id of type integer set to member taking items and source_decl and "declared"
+                            create source_type of type string set to type_name taking items and source_type_id
+                            create promotion_check_18 of type string set to e6r_open_type taking items and receipt
+                            create promotion_custom of type boolean set to e6r_custom_type taking items and source_type
+                            if receipt less than 0 or not promotion_custom or promotion_check_18 is not source_type then
+                                give back e5e_diagnostic taking items and i and "E6R-PROM001"
+                        if op is "byte" then
+                            create declared_id of type integer set to member taking items and item at index j in declarations and "declared"
+                            create nominal_type of type string set to type_name taking items and declared_id
+                            create custom_type of type boolean set to e6r_custom_type taking items and nominal_type
+                            create payload_mark of type string set to field_text taking items and i and "e6r_payload"
+                            if custom_type and payload_mark is "" or not custom_type and payload_mark is not "" then
+                                give back e5e_diagnostic taking items and i and "E6R-T001"
+                    if op is "open" then
+                        create promotion_check_19 of type string set to field_text taking items and i and "e6r_receive"
+                        if promotion_check_19 is not "" then
+                            create promotion_check_20 of type integer set to e6r_receive_origin taking items and i
+                            if promotion_check_20 less than 0 then
+                                give back e5e_diagnostic taking items and i and "E6R-PROM001"
+                        create family_id of type string set to e6r_open_type taking items and i
+                        if family_id is not "FileResource" and family_id is not "BufferResource" and not gl_has taking family_names and family_id then
+                            give back e5e_diagnostic taking items and i and "E6R-T003"
+                    if reset_binding less than 0 and op is "open" or reset_binding less than 0 and op is "move" then
+                        create mutable j of type integer set to 0
+                        while j less than length of declarations and item at index j in declarations is not stmt loop
+                            set j to j plus 1
+                        if j at least length of declarations then
+                            give back e5e_diagnostic taking items and i and "E6R-T002"
+            set i to i plus 1
+        give back ""
+    -- E6A: bounded post-validation semantic projection over the concrete AST.
+    -- Node identities are stable within one resolved compilation unit, not an ABI.

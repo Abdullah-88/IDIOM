@@ -1,0 +1,15 @@
+module IndependentLoans contains
+    routine main of type action implements
+        create mutable first_value of type integer set to 1
+        create mutable second_value of type integer set to 10
+        exclusive first_value as first_loan guarding
+            exclusive second_value as second_loan guarding
+                set first_loan to first_loan plus 2
+                set second_loan to second_loan plus 3
+                exclusive second_loan as child_loan guarding
+                    set child_loan to child_loan plus 4
+                    set first_loan to first_loan plus 5
+                verify second_loan is 17
+            verify first_loan is 8
+        show first_value
+        show second_value

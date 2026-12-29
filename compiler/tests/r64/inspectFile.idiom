@@ -1,0 +1,3 @@
+module Inspection contains
+    routine inspectFile of type action taking stream of type borrowed FileResource implements
+        show read resource byte at stream

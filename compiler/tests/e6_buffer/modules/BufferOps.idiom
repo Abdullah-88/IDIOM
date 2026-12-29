@@ -1,0 +1,7 @@
+module BufferOps contains
+    export probe
+    routine probe of type calculation taking amount of type integer giving back integer implements
+        resources
+            create module_buffer of type BufferResource set to read resource allocate at amount
+            create result_byte of type integer set to read resource byte at module_buffer
+            give back result_byte

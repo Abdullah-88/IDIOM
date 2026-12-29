@@ -1,0 +1,13 @@
+module TaskReuse contains
+    routine worker of type calculation taking n of type integer giving back integer implements
+        give back n plus 1
+    routine main of type action implements
+        attempt
+            create mutable i of type integer set to 0
+            while i less than 600 loop
+                create ticket of type integer set to start task worker taking i
+                verify join task ticket is i plus 1
+                set i to i plus 1
+            show i
+        recover taking err of type TaskFailure then
+            show message from err

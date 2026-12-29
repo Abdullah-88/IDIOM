@@ -1,0 +1,15 @@
+module NestedResourceCleanup contains
+    routine main of type action implements
+        attempt
+            create outer_file of type FileResource set to read resource open at "/dev/zero"
+            attempt
+                create inner_file of type FileResource set to read resource open at "/dev/zero"
+                create missing_file of type FileResource set to read resource open at "/proc/self/idiom-file-does-not-exist"
+                verify false
+            recover taking inner_err of type FileResourceFailure then
+                show "inner failure recovered"
+            create result_byte of type integer set to read resource byte at outer_file
+            verify result_byte is 0
+        recover taking outer_err of type FileResourceFailure then
+            verify false
+        show "outer resource preserved"

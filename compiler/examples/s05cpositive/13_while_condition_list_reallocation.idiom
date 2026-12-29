@@ -1,0 +1,8 @@
+module WhileSafety contains
+    routine main of type action implements
+        create mutable data of type list of string set to empty list of string
+        create mutable count of type integer set to 0
+        while count less than 16 and length of data less than 100 loop
+            append "hi" into data
+            set count to count plus 1
+        show length of data

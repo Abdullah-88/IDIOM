@@ -1,0 +1,42 @@
+module TransferSinks contains
+    blueprint Leaf defines
+        property value of type string
+    blueprint Pair defines
+        property left of type Leaf
+        property right of type Leaf
+    routine consume of type calculation taking a of type Leaf and b of type Leaf giving back string implements
+        verify value from a is "left"
+        give back value from b
+    routine extract of type calculation taking dummy of type integer giving back Leaf implements
+        create mutable pair of type Pair set to build Pair providing
+            left as build Leaf providing
+                value as "left"
+            right as build Leaf providing
+                value as "right"
+        give back move left from pair
+    routine main of type action implements
+        create mutable pair of type Pair set to build Pair providing
+            left as build Leaf providing
+                value as "left"
+            right as build Leaf providing
+                value as "right"
+        create mutable target of type Leaf set to extract taking 0
+        verify value from target is "left"
+        set target to move right from pair
+        verify value from target is "right"
+        set right from pair to move left from pair
+        verify value from right from pair is "left"
+        set left from pair to build Leaf providing
+            value as "left"
+        create result of type string set to consume taking move left from pair and move right from pair
+        verify result is "left"
+        set left from pair to build Leaf providing
+            value as "left"
+        set right from pair to build Leaf providing
+            value as "right"
+        create built of type Pair set to build Pair providing
+            left as move left from pair
+            right as move right from pair
+        verify value from left from built is "left"
+        verify value from right from built is "right"
+        show move value from target

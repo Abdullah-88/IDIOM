@@ -1,0 +1,24 @@
+module RecursiveParameter contains
+    blueprint Tree defines
+        property name of type string
+        property children of type list of Tree
+    issue Fault carries
+        property message of type integer
+    routine work of type action taking root of type Tree implements
+        attempt
+            create taken of type Tree set to move root
+            verify name from taken is "root"
+            verify length of children from taken is 1
+            raise Fault taking 4
+        recover taking err of type Fault then
+            verify message from err is 4
+    routine main of type action implements
+        create leaf of type Tree set to build Tree providing
+            name as "leaf"
+            children as empty list of Tree
+        create root of type Tree set to build Tree providing
+            name as "root"
+            children as list of Tree containing leaf
+        perform work taking root
+        verify name from root is "root"
+        show "recursive parameter"

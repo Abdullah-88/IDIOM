@@ -1,0 +1,21 @@
+module GenericMutual contains
+    blueprint A generic over T defines
+        property value of type T
+        property children of type list of B of T
+    blueprint B generic over U defines
+        property value of type U
+        property children of type list of A of U
+    routine main of type action implements
+        create leaf of type A of integer set to build A of integer providing
+            value as 17
+            children as empty list of B of integer
+        create branch of type B of integer set to build B of integer providing
+            value as 23
+            children as list of A of integer containing leaf
+        create root of type A of integer set to build A of integer providing
+            value as 1
+            children as list of B of integer containing branch
+        create selected of type B of integer set to item at index 0 in children from root
+        create result of type A of integer set to item at index 0 in children from selected
+        show value from result
+        show value from selected

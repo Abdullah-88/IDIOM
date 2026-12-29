@@ -1,0 +1,14 @@
+module LoopLoans contains
+    routine main of type action implements
+        create mutable number_value of type integer set to 1
+        create mutable counter of type integer set to 0
+        exclusive number_value as parent_loan guarding
+            while counter less than 3 loop
+                exclusive parent_loan as child_loan guarding
+                    set child_loan to child_loan plus 2
+                    set counter to counter plus 1
+                    if counter is 2 then
+                        break
+            verify parent_loan is 5
+            set parent_loan to 6
+        show number_value

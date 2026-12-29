@@ -1,0 +1,19 @@
+module Probe contains
+    blueprint Pair defines
+        property number of type integer
+        property labelText of type string
+    routine updated of type calculation taking val of type Pair giving back Pair implements
+        create mutable localPair of type Pair set to val
+        set number from localPair to 99
+        set labelText from localPair to "changed"
+        give back localPair
+    routine labelNumber of type calculation taking val of type Pair giving back string implements
+        create result of type Pair set to updated taking val
+        give back labelText from result
+    routine main of type action implements
+        create original of type Pair set to build Pair providing
+            number as 12
+            labelText as "original"
+        show interpolate "{labelNumber taking original}"
+        show labelText from original
+        show number from original

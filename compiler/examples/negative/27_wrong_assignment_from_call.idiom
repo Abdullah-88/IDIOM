@@ -1,0 +1,6 @@
+module Invalid contains
+    routine value of type calculation taking dummy of type integer giving back string implements
+        give back "hello"
+    routine main of type action implements
+        create mutable n of type integer set to 3
+        set n to value taking 1

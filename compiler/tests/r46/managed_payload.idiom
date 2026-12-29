@@ -1,0 +1,19 @@
+module ManagedPayload contains
+    blueprint RecordData defines
+        property labels of type list of string
+        property amount of type integer
+    issue Fault carries
+        property message of type RecordData
+    routine main of type action implements
+        create value of type RecordData set to build RecordData providing
+            labels as list of string containing "first"
+            amount as 42
+        attempt
+            attempt
+                raise Fault taking value
+            recover taking err of type Fault then
+                propagate Fault taking err
+        recover taking err of type Fault then
+            create recovered of type RecordData set to message from err
+            show item at index 0 in labels from recovered
+            show amount from recovered

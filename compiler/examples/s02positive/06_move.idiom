@@ -1,0 +1,8 @@
+module MoveDemo contains
+    blueprint Point defines
+        property x of type integer
+    routine main of type action implements
+        create p of type Point set to build Point providing
+            x as 5
+        create q of type Point set to move p
+        show x from q

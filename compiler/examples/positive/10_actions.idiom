@@ -1,0 +1,5 @@
+module Actions contains
+    routine report of type action taking value of type integer implements
+        show value
+    routine main of type action implements
+        perform report taking 7

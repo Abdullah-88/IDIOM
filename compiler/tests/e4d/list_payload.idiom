@@ -1,0 +1,37 @@
+module ListPayload contains
+    issue IntFault carries
+        property message of type list of integer
+    issue TextFault carries
+        property message of type list of string
+    issue FlagFault carries
+        property message of type list of boolean
+    issue OtherFault carries
+        property message of type string
+    routine fail of type action taking dummy of type integer implements
+        create mutable words of type list of string set to empty list of string
+        append "heap" into words
+        append "second" into words
+        raise TextFault taking words
+    routine main of type action implements
+        attempt
+            attempt
+                perform fail taking 0
+            recover taking err of type OtherFault then
+                show "wrong"
+        recover taking err of type TextFault then
+            create words of type list of string set to message from err
+            show item at index 0 in words
+            show item at index 1 in words
+        attempt
+            raise IntFault taking list of integer containing 42
+        recover taking err of type IntFault then
+            create nums of type list of integer set to message from err
+            show item at index 0 in nums
+        attempt
+            attempt
+                raise FlagFault taking list of boolean containing true
+            recover taking err of type FlagFault then
+                propagate FlagFault taking err
+        recover taking err of type FlagFault then
+            create flags of type list of boolean set to message from err
+            show item at index 0 in flags

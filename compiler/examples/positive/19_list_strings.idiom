@@ -1,0 +1,6 @@
+module Lists contains
+    routine main of type action implements
+        create mutable names of type list of string set to empty list of string
+        append "alpha" into names
+        append "beta" into names
+        show item at index 1 in names

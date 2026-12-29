@@ -1,0 +1,8 @@
+module ListKeep contains
+    routine main of type action implements
+        create mutable text of type string set to slice of "apple" from index 0 taking 5
+        create mutable values of type list of string set to empty list of string
+        append text into values
+        set text to slice of "pear" from index 0 taking 4
+        show item at index 0 in values
+        show text

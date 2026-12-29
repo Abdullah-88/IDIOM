@@ -1,0 +1,17 @@
+module StringListMove contains
+    blueprint Pair defines
+        property text_value of type string
+        property values of type list of integer
+    routine main of type action implements
+        create mutable pair of type Pair set to build Pair providing
+            text_value as "original"
+            values as list of integer containing 42
+        create t of type string set to move text_value from pair
+        create v of type list of integer set to move values from pair
+        verify t is "original"
+        verify item at index 0 in v is 42
+        set text_value from pair to "new"
+        set values from pair to list of integer containing 17
+        verify text_value from pair is "new"
+        verify item at index 0 in values from pair is 17
+        show "string and list moved"

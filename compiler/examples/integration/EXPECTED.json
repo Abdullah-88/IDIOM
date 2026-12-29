@@ -1,0 +1,1 @@
+{"cases":[{"file":"examples/integration/inventory.idiom","stdout":"11\napples\npears\n\n","exit_code":0,"expected_files":{"inventory.txt":"apples\npears\n"}}]}

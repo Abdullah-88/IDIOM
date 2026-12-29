@@ -1,0 +1,12 @@
+module Alpha contains
+    export evaluate
+    export label
+    export argumentCount
+    routine evaluate of type calculation taking n of type integer giving back integer implements
+        give back helper taking n
+    routine helper of type calculation taking n of type integer giving back integer implements
+        give back n plus 1
+    routine label of type calculation taking n of type integer giving back string implements
+        give back interpolate "alpha-{n}"
+    routine argumentCount of type calculation taking unused of type integer giving back integer implements
+        give back number of arguments

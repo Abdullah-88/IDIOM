@@ -1,0 +1,17 @@
+module Calculate contains
+    issue Failure carries
+        property message of type string
+    routine dangerous of type calculation taking n of type integer giving back integer implements
+        if n is 0 then
+            raise Failure taking "zero"
+        give back 42
+    routine wrap of type calculation taking ignored of type integer giving back integer implements
+        attempt
+            show mathematical (dangerous taking 0)
+        recover taking err of type Failure then
+            show message from err
+            give back 19
+        give back 20
+    routine main of type action implements
+        show wrap taking 0
+        show dangerous taking 1

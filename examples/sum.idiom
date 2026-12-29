@@ -1,0 +1,7 @@
+module Invoice contains
+    import sumInts from StdIntegerMath
+    routine main of type action implements
+        create mutable prices of type list of integer set to empty list of integer
+        append 12 into prices
+        append 30 into prices
+        show sumInts taking prices

@@ -1,0 +1,28 @@
+module MutualChoices contains
+    choices A enumerate
+        choice StopA
+        choice NextB taking B
+    choices B enumerate
+        choice StopB
+        choice NextA taking A
+    routine main of type action implements
+        create mutable current of type A set to choice StopA
+        create mutable i of type integer set to 0
+        while i less than 40 loop
+            create b of type B set to choice NextA taking current
+            set current to choice NextB taking b
+            set i to i plus 1
+        create mutable count of type integer set to 0
+        create mutable running of type boolean set to true
+        while running loop
+            match current with
+                when StopA then
+                    set running to false
+                when NextB as value of type B then
+                    match value with
+                        when StopB then
+                            set running to false
+                        when NextA as tail of type A then
+                            set current to tail
+                            set count to count plus 2
+        show count

@@ -1,0 +1,7 @@
+module RejectedResource contains
+    routine main of type action implements
+        attempt
+            create source_file of type FileResource set to read resource open at "/dev/zero"
+            create copied of type FileResource set to source_file
+        recover taking err of type FileResourceFailure then
+            show "error"

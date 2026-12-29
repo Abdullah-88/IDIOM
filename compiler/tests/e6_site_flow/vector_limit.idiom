@@ -1,0 +1,33 @@
+module VectorLimit contains
+    routine probe of type action taking flag of type boolean implements
+        resources
+            create token_0 of type BufferResource set to read resource allocate at 8
+            create token_1 of type BufferResource set to read resource allocate at 8
+            create token_2 of type BufferResource set to read resource allocate at 8
+            create token_3 of type BufferResource set to read resource allocate at 8
+            create token_4 of type BufferResource set to read resource allocate at 8
+            create token_5 of type BufferResource set to read resource allocate at 8
+            create token_6 of type BufferResource set to read resource allocate at 8
+            create token_7 of type BufferResource set to read resource allocate at 8
+            create token_8 of type BufferResource set to read resource allocate at 8
+            if flag then
+                show read resource close at token_0
+            if flag then
+                show read resource close at token_1
+            if flag then
+                show read resource close at token_2
+            if flag then
+                show read resource close at token_3
+            if flag then
+                show read resource close at token_4
+            if flag then
+                show read resource close at token_5
+            if flag then
+                show read resource close at token_6
+            if flag then
+                show read resource close at token_7
+            if flag then
+                show read resource close at token_8
+            show "scope exit"
+    routine main of type action implements
+        perform probe taking true

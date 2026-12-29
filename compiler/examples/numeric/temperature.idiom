@@ -1,0 +1,6 @@
+module Temperatures contains
+    routine main of type action implements
+        create interval of type integer set to 10
+        for celsius of type integer from negative 20 to 40 stepping by interval loop
+            create fahrenheit of type real set to mathematical(celsius * 1.8 + 32)
+            show interpolate "{celsius} C = {fahrenheit} F"

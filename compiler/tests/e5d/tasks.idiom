@@ -1,0 +1,50 @@
+module Tasks contains
+    issue BadWorker carries
+        property message of type string
+    routine square of type calculation taking n of type integer giving back integer implements
+        give back n times n
+    routine worker of type calculation taking n of type integer giving back integer implements
+        if n is 0 then
+            raise BadWorker taking "worker failed"
+        give back n
+    routine spinning of type calculation taking n of type integer giving back integer implements
+        while not task cancellation requested loop
+            create text of type string set to text of integer n
+        give back n
+    routine main of type action implements
+        attempt
+            create first of type integer set to start task square taking 7
+            create second of type integer set to start task square taking 9
+            create collected1 of type integer set to join task first
+            show collected1
+            create collected2 of type integer set to join task second
+            show collected2
+        recover taking err of type TaskFailure then
+            show message from err
+        attempt
+            create ticket of type integer set to start task worker taking 0
+            create collected3 of type integer set to join task ticket
+            show collected3
+        recover taking err of type TaskFailure then
+            show message from err
+        attempt
+            create ticket of type integer set to start task spinning taking 1
+            cancel task ticket
+            create collected4 of type integer set to join task ticket
+            show collected4
+        recover taking err of type TaskFailure then
+            show message from err
+        attempt
+            create ticket of type integer set to start task spinning taking 2
+            raise BadWorker taking "unwind"
+        recover taking err of type BadWorker then
+            show message from err
+        attempt
+            create ticket of type integer set to start task square taking 3
+            create collected5 of type integer set to join task ticket
+            show collected5
+            create collected6 of type integer set to join task ticket
+            show collected6
+        recover taking err of type TaskFailure then
+            show message from err
+        show "done"

@@ -1,0 +1,27 @@
+module NestedMove contains
+    blueprint Leaf defines
+        property value of type integer
+    blueprint Pair defines
+        property left of type Leaf
+        property right of type Leaf
+    blueprint Outer defines
+        property inner of type Pair
+        property other of type Leaf
+    routine inspect of type action taking payload of type Outer implements
+        verify value from left from inner from payload is 7
+        verify value from right from inner from payload is 8
+        verify value from other from payload is 3
+    routine main of type action implements
+        create mutable owner of type Outer set to build Outer providing
+            inner as build Pair providing
+                left as build Leaf providing
+                    value as 1
+                right as build Leaf providing
+                    value as 2
+            other as build Leaf providing
+                value as 3
+        create taken of type Leaf set to move left from inner from owner
+        verify value from taken is 1
+        verify value from right from inner from owner is 2
+        verify value from other from owner is 3
+        create again of type Pair set to move inner from owner

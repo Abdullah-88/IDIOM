@@ -1,0 +1,12 @@
+module NestedArgument contains
+    blueprint Node generic over T defines
+        property value of type T
+        property children of type list of Node of T
+    routine main of type action implements
+        create leaf of type Node of integer set to build Node of integer providing
+            value as 7
+            children as empty list of Node of integer
+        create outer of type Node of Node of integer set to build Node of Node of integer providing
+            value as leaf
+            children as empty list of Node of Node of integer
+        show value from value from outer

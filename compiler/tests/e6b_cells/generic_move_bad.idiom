@@ -1,0 +1,12 @@
+module GenericMoveBad contains
+    issue Fault carries
+        property message of type integer
+    routine consume of type action generic over T taking original of type T implements
+        create mutable source of type T set to original
+        attempt
+            create taken of type T set to move source
+            raise Fault taking 7
+        recover taking err of type Fault then
+            show message from err
+    routine main of type action implements
+        show 0

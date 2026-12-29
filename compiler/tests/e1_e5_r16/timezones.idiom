@@ -1,0 +1,71 @@
+module ZoneTest contains
+    import UtcCalendar from StdSystem
+    import ZoneTransition from StdTimeZones
+    import ZoneRules from StdTimeZones
+    import ZonedCivil from StdTimeZones
+    import LocalTimeResult from StdTimeZones
+    import zoneValidate from StdTimeZones
+    import zoneOffsetAt from StdTimeZones
+    import zoneToLocal from StdTimeZones
+    import zoneResolveLocal from StdTimeZones
+    routine rulesFor2024 of type calculation taking ignored of type integer giving back ZoneRules implements
+        create spring of type ZoneTransition set to build ZoneTransition providing
+            transitionEpoch as 1710054000
+            newOffsetMinutes as negative 240
+        create autumn of type ZoneTransition set to build ZoneTransition providing
+            transitionEpoch as 1730613600
+            newOffsetMinutes as negative 300
+        create mutable entries of type list of ZoneTransition set to empty list of ZoneTransition
+        append spring into entries
+        append autumn into entries
+        give back build ZoneRules providing
+            initialOffsetMinutes as negative 300
+            transitions as entries
+    routine showLocal of type action taking epoch of type integer implements
+        create rules of type ZoneRules set to rulesFor2024 taking 0
+        create result of type optional ZonedCivil set to zoneToLocal taking rules and epoch
+        match result with
+            when present of ZonedCivil as shifted of type ZonedCivil then
+                create civil of type UtcCalendar set to civilTime from shifted
+                show year from civil
+                show month from civil
+                show day from civil
+                show hour from civil
+                show minute from civil
+                show second from civil
+                show utcOffsetMinutes from shifted
+            when absent of ZonedCivil then
+                show "absent"
+    routine resolve of type action taking m of type integer and d of type integer and h of type integer and n of type integer implements
+        create rules of type ZoneRules set to rulesFor2024 taking 0
+        create civil of type UtcCalendar set to build UtcCalendar providing
+            year as 2024
+            month as m
+            day as d
+            hour as h
+            minute as n
+            second as 0
+        create result of type LocalTimeResult set to zoneResolveLocal taking rules and civil
+        match result with
+            when LocalUnique as epoch of type integer then
+                show "unique"
+                show epoch
+            when LocalAmbiguous as epochs of type list of integer then
+                show "ambiguous"
+                for every epoch of type integer in epochs loop
+                    show epoch
+            when LocalGap then
+                show "gap"
+            when LocalInvalid then
+                show "invalid"
+    routine main of type action implements
+        perform showLocal taking 1710053999
+        perform showLocal taking 1710054000
+        perform showLocal taking 1730613599
+        perform showLocal taking 1730613600
+        perform resolve taking 3 and 10 and 1 and 30
+        perform resolve taking 3 and 10 and 2 and 30
+        perform resolve taking 3 and 10 and 3 and 30
+        perform resolve taking 11 and 3 and 1 and 30
+        perform resolve taking 11 and 3 and 2 and 30
+        perform resolve taking 2 and 30 and 0 and 0

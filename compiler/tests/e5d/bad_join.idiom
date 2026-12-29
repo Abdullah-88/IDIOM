@@ -1,0 +1,3 @@
+module BadJoin contains
+    routine main of type action implements
+        join task "bad"

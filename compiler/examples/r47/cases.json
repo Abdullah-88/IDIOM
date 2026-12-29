@@ -1,0 +1,152 @@
+[
+  {
+    "file": "utilities.idiom",
+    "title": "Math, collection, text and filesystem checks",
+    "apis": [
+      "minInt",
+      "maxInt",
+      "Quotient",
+      "tryQuotient",
+      "hasPrefix",
+      "joinText",
+      "containsInt",
+      "reverseInts",
+      "pathExists"
+    ],
+    "args": [],
+    "stdout": "division guarded\noverflow guarded\napples, pears\nlibrary checks passed\n"
+  },
+  {
+    "file": "numbers_paths.idiom",
+    "title": "Integer parsing, safe arithmetic and lexical paths",
+    "apis": [
+      "normalizePath",
+      "joinPath",
+      "checkedAddInt",
+      "checkedMultiplyInt",
+      "parseInteger",
+      "IntegerParse",
+      "minInt"
+    ],
+    "args": [],
+    "stdout": "/b/c\n/a/b\n42\n42\n123\n3\n"
+  },
+  {
+    "file": "integer_tree.idiom",
+    "title": "Recursive integer trees",
+    "apis": [
+      "IntTree",
+      "treeLeaf",
+      "treeBranch",
+      "treeChildAt",
+      "treeChildCount"
+    ],
+    "args": [],
+    "stdout": "2\n1\nabsent\n"
+  },
+  {
+    "file": "json_object.idiom",
+    "title": "JSON object navigation",
+    "apis": [
+      "JsonNode",
+      "JsonDocument",
+      "jsonParse",
+      "jsonObjectSize",
+      "jsonObjectKeyIndex",
+      "jsonObjectValueIndex",
+      "jsonNodeText"
+    ],
+    "args": [
+      "{\"x\":42}"
+    ],
+    "stdout": "1\nabsent\nabsent\n1\n\"x\"\n2\n42\nabsent\nabsent\n"
+  },
+  {
+    "file": "json_tree.idiom",
+    "title": "Recursive JSON tree navigation",
+    "apis": [
+      "JsonTree",
+      "JsonMember",
+      "JsonTreeResult",
+      "jsonParseTree",
+      "jsonTreeChildAt",
+      "jsonTreeObjectValueRaw"
+    ],
+    "args": [],
+    "stdout": "17\nnone\nmissing\n"
+  },
+  {
+    "file": "calendar.idiom",
+    "title": "ISO week date parsing",
+    "apis": [
+      "UtcCalendar",
+      "parseUtcOrdinalDate",
+      "parseUtcWeekDate",
+      "utcToEpoch"
+    ],
+    "args": [
+      "week",
+      "2024-W09-4"
+    ],
+    "stdout": "1709164800\n"
+  },
+  {
+    "file": "checked_files.idiom",
+    "title": "Checked text file operations",
+    "apis": [
+      "readTextChecked",
+      "writeTextChecked"
+    ],
+    "args": [],
+    "stdout": "hello\n"
+  },
+  {
+    "file": "resource_files.idiom",
+    "title": "Bounded resource-safe binary I/O",
+    "apis": [
+      "writeBytes",
+      "readBytePrefix"
+    ],
+    "args": [],
+    "stdout": "2\n255\n"
+  },
+  {
+    "file": "timezone.idiom",
+    "title": "Explicit finite timezone transitions",
+    "apis": [
+      "ZoneTransition",
+      "ZoneRules",
+      "zoneOffsetAt"
+    ],
+    "args": [],
+    "stdout": "60\n"
+  },
+  {
+    "file": "tzif.idiom",
+    "title": "Parse a self-contained fixed-offset TZif fixture",
+    "apis": [
+      "TzifWindow",
+      "tzifParseWindow",
+      "tzifOffsetAt"
+    ],
+    "args": [],
+    "stdout": "0\n"
+  },
+  {
+    "file": "generic_json.idiom",
+    "title": "Contract-constrained generic JSON serialization",
+    "apis": [
+      "JsonSerializable",
+      "serializeJson",
+      "serializeJsonList",
+      "serializeJsonObject",
+      "jsonInteger",
+      "jsonQuote"
+    ],
+    "args": [
+      "hello",
+      " {\"a\":1} "
+    ],
+    "stdout": "42\n\"hello\"\n{\"a\":1}\n[42,-7]\n[{\"a\":1},null]\n{\"x\":{\"a\":1},\"x\":null}\n[]\n{}\nabsent\n"
+  }
+]

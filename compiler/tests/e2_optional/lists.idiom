@@ -1,0 +1,18 @@
+module OptionalLists contains
+    routine main of type action implements
+        create mutable values of type list of integer set to list of integer containing 7
+        create mutable maybe of type optional list of integer set to absent
+        match maybe with
+            when AbsentType_4_list_2_of_7_integer then
+                show "absent"
+            when PresentType_4_list_2_of_7_integer as items of type list of integer then
+                show length of items
+        set maybe to present of list of integer taking values
+        append 8 into values
+        match maybe with
+            when AbsentType_4_list_2_of_7_integer then
+                show "unexpected"
+            when PresentType_4_list_2_of_7_integer as items of type list of integer then
+                show length of items
+                show item at index 0 in items
+        show length of values

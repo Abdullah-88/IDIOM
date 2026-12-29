@@ -1,0 +1,6 @@
+module Demo contains
+    import welcome from Greetings as G
+    import hello from Greetings as G
+    routine main of type action implements
+        perform welcome from G
+        perform hello from G taking "Ana"

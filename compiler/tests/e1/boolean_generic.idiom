@@ -1,0 +1,7 @@
+module GenericFlags contains
+    routine first of type calculation generic over T taking vals of type list of T giving back T implements
+        give back item at index 0 in vals
+    routine main of type action implements
+        create flags of type list of boolean set to list of boolean containing true
+        create result of type boolean set to first of type boolean taking flags
+        show result

@@ -1,0 +1,14 @@
+module Probe contains
+    routine first of type calculation taking n of type integer giving back integer implements
+        if n is 0 then
+            give back 0
+        otherwise
+            give back second taking n minus 1
+    routine second of type calculation taking n of type integer giving back integer implements
+        if n is 0 then
+            show "hidden effect"
+            give back 0
+        otherwise
+            give back first taking n minus 1
+    routine main of type action implements
+        show interpolate "{first taking 2}"

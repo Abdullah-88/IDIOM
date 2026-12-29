@@ -1,0 +1,5 @@
+-- Comment-only line
+module Comments contains
+    -- An indented comment
+    routine main of type action implements
+        show "comments" -- inline comment

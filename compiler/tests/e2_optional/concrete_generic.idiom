@@ -1,0 +1,12 @@
+module OptionalGeneric contains
+    blueprint Box generic over T defines
+        property value of type T
+    routine main of type action implements
+        create b of type Box of integer set to build Box of integer providing
+            value as 23
+        create opt of type optional Box of integer set to present of Box of integer taking b
+        match opt with
+            when AbsentType_3_Box_2_of_7_integer then
+                show "unexpected"
+            when PresentType_3_Box_2_of_7_integer as box of type Box of integer then
+                show value from box

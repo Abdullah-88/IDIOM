@@ -1,0 +1,6 @@
+module Mixed contains
+    routine mixed of type calculation taking leftFile of type borrowed FileResource and amount of type integer and owned of type FileResource and rightFile of type borrowed FileResource giving back FileResource implements
+        show read resource byte at leftFile
+        show amount
+        show read resource byte at rightFile
+        give back owned

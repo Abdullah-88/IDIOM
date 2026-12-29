@@ -1,0 +1,9 @@
+module ReadWrite contains
+    routine calculate of type action taking outgoing of type channel of integer implements
+        send number of arguments into outgoing
+    routine main of type action implements
+        graph
+            start calculate as first under shared lock indexData and entries
+            start calculate as second under shared lock entries and indexData
+            start calculate as update under lock entries when number of arguments at least 1
+            start calculate as lastJob under shared lock entries

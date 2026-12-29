@@ -1,0 +1,6 @@
+module Example contains
+    routine main of type action implements
+        create present of type integer set to 9
+        create absent of type string set to "ordinary name"
+        show present
+        show absent

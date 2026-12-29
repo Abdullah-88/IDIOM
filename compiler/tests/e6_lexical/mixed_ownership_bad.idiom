@@ -1,0 +1,13 @@
+module MixedOwnershipBad contains
+    blueprint Pair defines
+        property left of type string
+        property right of type string
+    routine main of type action implements
+        resources
+            create file_token of type FileResource set to read resource open at "/dev/zero"
+            create mutable pair of type Pair set to build Pair providing
+                left as "left"
+                right as "right"
+            create taken of type string set to move left from pair
+            show left from pair
+            show read resource byte at file_token

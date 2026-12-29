@@ -1,0 +1,6 @@
+module Bad contains
+    routine double of type calculation taking n of type integer giving back integer implements
+        give back n
+    routine main of type action implements
+        create result of type integer set to double taking "oops"
+        show result

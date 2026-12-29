@@ -1,0 +1,18 @@
+module NestedRecovery contains
+    issue FirstFault carries
+        property message of type string
+    issue SecondFault carries
+        property message of type string
+    routine main of type action implements
+        create mutable saved of type list of string set to list of string containing "safe"
+        attempt
+            attempt
+                borrow saved within
+                    raise SecondFault taking item at index 0 in saved
+            recover taking inner of type FirstFault then
+                show "unexpected"
+            show "unreachable"
+        recover taking outer of type SecondFault then
+            show message from outer
+        append "done" into saved
+        show length of saved

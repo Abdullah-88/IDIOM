@@ -1,0 +1,9 @@
+module NestedScopes contains
+    routine main of type action implements
+        resources
+            create outer_file of type FileResource set to read resource open at "/dev/zero"
+            resources
+                create inner_file of type FileResource set to read resource open at "/dev/zero"
+                show read resource byte at inner_file
+            show read resource byte at outer_file
+        show "nested cleanup passed"

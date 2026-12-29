@@ -1,0 +1,9 @@
+module Example contains
+    choices Color enumerate
+        choice Red
+    routine main of type action implements
+        create x of type Color set to choice Red
+        match x with
+            when Red then
+                show "red"
+        show interpolate "{e2internal_match_7}"

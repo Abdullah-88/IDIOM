@@ -1,0 +1,18 @@
+module ExceptionContract contains
+    resource family Tracked payload integer acquire makeTracked dispose dropTracked
+    routine makeTracked of type calculation taking input_number of type integer giving back integer implements
+        give back input_number
+    routine dropTracked of type action taking payload_number of type integer implements
+        show payload_number
+    routine main of type action implements
+        attempt
+            resources
+                create outer_contract of type resource Tracked set to read resource open Tracked at 101
+                resources
+                    create inner_contract of type resource Tracked set to read resource open Tracked at 202
+                    create moved_contract of type resource Tracked set to read resource move at inner_contract
+                    create fail_buffer of type BufferResource set to read resource allocate at 16777217
+                    verify false
+                verify false
+        recover taking err of type FileResourceFailure then
+            show "recovered"

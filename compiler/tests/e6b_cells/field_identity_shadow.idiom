@@ -1,0 +1,19 @@
+module MutationIdentity contains
+    blueprint Counter defines
+        property amount of type integer
+    issue Fault carries
+        property message of type integer
+    routine main of type action implements
+        create mutable counter of type Counter set to build Counter providing
+            amount as 1
+        attempt
+            create mutable counter of type Counter set to build Counter providing
+                amount as 2
+            set amount from counter to 3
+            verify amount from counter is 3
+            raise Fault taking 7
+        recover taking err of type Fault then
+            verify message from err is 7
+            set amount from counter to 4
+        verify amount from counter is 4
+        show "field identity"

@@ -1,0 +1,20 @@
+module Faults contains
+    export SharedFault
+    export TextFault
+    export FlagFault
+    export failNow
+    export failText
+    export failFlag
+    issue SharedFault carries
+        property message of type integer
+    issue TextFault carries
+        property message of type string
+    issue FlagFault carries
+        property message of type boolean
+    routine failNow of type action taking number of type integer implements
+        raise SharedFault taking number
+    routine failText of type action taking val of type string implements
+        create msg of type string set to interpolate "payload: {val}"
+        raise TextFault taking msg
+    routine failFlag of type action taking val of type boolean implements
+        raise FlagFault taking val

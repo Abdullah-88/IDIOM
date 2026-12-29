@@ -1,0 +1,18 @@
+module Alpha contains
+    export Parcel
+    export Result
+    export Holder
+    export makeParcel
+    export readParcel
+    blueprint Parcel defines
+        property data of type integer
+    blueprint Holder generic over T defines
+        property payload of type T
+    choices Result enumerate
+        choice Found taking Parcel
+        choice Missing
+    routine makeParcel of type calculation taking n of type integer giving back Parcel implements
+        give back build Parcel providing
+            data as n
+    routine readParcel of type calculation taking p of type Parcel giving back integer implements
+        give back data from p

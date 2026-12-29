@@ -1,0 +1,21 @@
+module MixedCellPaths contains
+    resource family Meter payload integer acquire makeMeter dispose dropMeter
+    routine makeMeter of type calculation taking n of type integer giving back integer implements
+        give back n
+    routine dropMeter of type action taking n of type integer implements
+        show n
+    routine main of type action implements
+        resources
+            create mutable owner of type resource Meter set to read resource open Meter at 1
+            create source_file of type FileResource set to read resource open at "/dev/zero"
+            create source_buffer of type BufferResource set to read resource allocate at 8
+            create fixed of type resource Meter set to read resource open Meter at 2
+            set owner to read resource open Meter at 3
+            create moved of type resource Meter set to read resource move at owner
+            set owner to read resource open Meter at 4
+            show read resource payload at moved
+            show read resource byte at source_file
+            show read resource byte at source_buffer
+            show read resource payload at fixed
+            show read resource payload at owner
+        show "mixed passed"

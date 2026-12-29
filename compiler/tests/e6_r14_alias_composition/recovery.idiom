@@ -1,0 +1,17 @@
+module IndependentRecovery contains
+    issue Fault carries
+        property message of type string
+    routine main of type action implements
+        create mutable first_value of type integer set to 2
+        create mutable second_value of type integer set to 5
+        exclusive first_value as writer_loan guarding
+            borrow second_value as independent_reader within
+                attempt
+                    borrow independent_reader as child_reader within
+                        verify child_reader is 5
+                        raise Fault taking "test"
+                recover taking err of type Fault then
+                    verify independent_reader is 5
+                    verify writer_loan is 2
+            set writer_loan to 7
+        show first_value

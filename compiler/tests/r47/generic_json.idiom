@@ -1,0 +1,54 @@
+module GenericSerializationExample contains
+    import JsonSerializable from StdJsonSerialize
+    import serializeJson from StdJsonSerialize
+    import serializeJsonList from StdJsonSerialize
+    import serializeJsonObject from StdJsonSerialize
+    import jsonInteger from StdJson
+    import jsonQuote from StdJson
+    blueprint RawValue defines
+        property value of type string
+    implementation JsonSerializable for RawValue supplies
+        routine jsonRaw of type calculation taking subject of type RawValue giving back string implements
+            give back value from subject
+    blueprint NumberValue defines
+        property value of type integer
+    blueprint StringValue defines
+        property value of type string
+    implementation JsonSerializable for NumberValue supplies
+        routine jsonRaw of type calculation taking subject of type NumberValue giving back string implements
+            give back jsonInteger taking value from subject
+    implementation JsonSerializable for StringValue supplies
+        routine jsonRaw of type calculation taking subject of type StringValue giving back string implements
+            give back jsonQuote taking value from subject
+    routine showResult of type action taking result of type optional string implements
+        match result with
+            when present of string as v of type string then
+                show v
+            when absent of string then
+                show "absent"
+    routine main of type action implements
+        create number of type NumberValue set to build NumberValue providing
+            value as 42
+        create label of type StringValue set to build StringValue providing
+            value as argument at index 0
+        create raw of type RawValue set to build RawValue providing
+            value as argument at index 1
+        create mutable numbers of type list of NumberValue set to list of NumberValue containing number
+        create secondNumber of type NumberValue set to build NumberValue providing
+            value as negative 7
+        append secondNumber into numbers
+        create mutable rawValues of type list of RawValue set to list of RawValue containing raw
+        create nullValue of type RawValue set to build RawValue providing
+            value as " null "
+        append nullValue into rawValues
+        create mutable keys of type list of string set to list of string containing "x"
+        append "x" into keys
+        perform showResult taking serializeJson of type NumberValue taking number
+        perform showResult taking serializeJson of type StringValue taking label
+        perform showResult taking serializeJson of type RawValue taking raw
+        perform showResult taking serializeJsonList of type NumberValue taking numbers
+        perform showResult taking serializeJsonList of type RawValue taking rawValues
+        perform showResult taking serializeJsonObject of type RawValue taking keys and rawValues
+        perform showResult taking serializeJsonList of type NumberValue taking empty list of NumberValue
+        perform showResult taking serializeJsonObject of type NumberValue taking empty list of string and empty list of NumberValue
+        perform showResult taking serializeJsonObject of type NumberValue taking keys and empty list of NumberValue

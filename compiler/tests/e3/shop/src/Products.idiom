@@ -1,0 +1,14 @@
+module Products contains
+    import Named from Models
+    export Product
+    export makeProduct
+    blueprint Product defines
+        property title of type string
+    implementation Named for Product supplies
+        routine describe of type calculation taking obj of type Product giving back string implements
+            give back title from obj
+    routine internalName of type calculation taking unused of type integer giving back string implements
+        give back "apples"
+    routine makeProduct of type calculation taking count of type integer giving back Product implements
+        give back build Product providing
+            title as internalName taking count

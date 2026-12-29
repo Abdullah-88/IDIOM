@@ -1,0 +1,8 @@
+module Locks contains
+    routine writeValue of type action taking outgoing of type channel of integer implements
+        send number of arguments into outgoing
+    routine main of type action implements
+        graph
+            start writeValue as first under lock ledger and output
+            start writeValue as middle under lock ledger when number of arguments at least 1
+            start writeValue as lastJob under lock output and ledger

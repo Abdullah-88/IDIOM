@@ -1,0 +1,5 @@
+module Probe contains
+    routine main of type action implements
+        match true with
+            when Yes then
+                show "yes"

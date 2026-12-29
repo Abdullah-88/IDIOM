@@ -1,0 +1,13 @@
+module Store contains
+    blueprint Inventory defines
+        property elements of type list of Part
+    blueprint Part defines
+        property code of type integer
+    routine main of type action implements
+        create mutable values of type list of Part set to empty list of Part
+        create p of type Part set to build Part providing
+            code as 31
+        append p into values
+        create store of type Inventory set to build Inventory providing
+            elements as values
+        show length of elements from store

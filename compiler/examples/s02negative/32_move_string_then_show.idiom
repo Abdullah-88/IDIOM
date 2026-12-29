@@ -1,0 +1,5 @@
+module Bad contains
+    routine main of type action implements
+        create a of type string set to "hello"
+        create b of type string set to move a
+        show a

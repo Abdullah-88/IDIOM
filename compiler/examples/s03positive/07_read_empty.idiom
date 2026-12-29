@@ -1,0 +1,4 @@
+module Empty contains
+    routine main of type action implements
+        create data of type string set to read file at "empty.txt"
+        show length of data

@@ -1,0 +1,9 @@
+module Bad contains
+    contract C abstracts
+        routine describe of type calculation taking value of type Self giving back string
+    routine label of type calculation generic over T where T conforms to C taking value of type T giving back string implements
+        create result of type string set to describe taking value
+        give back result
+    routine main of type action implements
+        create result of type string set to label of type integer taking 1
+        show result

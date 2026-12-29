@@ -1,0 +1,7 @@
+module StdCheckedFiles contains
+    export readTextChecked
+    export writeTextChecked
+    routine readTextChecked of type calculation taking pathText of type string giving back string implements
+        give back read checked file at pathText
+    routine writeTextChecked of type action taking pathText of type string and contentText of type string implements
+        write checked file at pathText containing contentText

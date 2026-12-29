@@ -1,0 +1,3 @@
+module Numeric contains
+    routine main of type action implements
+        show text of integer true

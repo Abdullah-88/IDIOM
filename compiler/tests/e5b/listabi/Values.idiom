@@ -1,0 +1,16 @@
+module Values contains
+    export addNumber
+    export addText
+    export addFlag
+    routine addNumber of type calculation taking inputNumbers of type list of integer giving back list of integer implements
+        create mutable resultNumbers of type list of integer set to inputNumbers
+        append 99 into resultNumbers
+        give back resultNumbers
+    routine addText of type calculation taking inputTexts of type list of string giving back list of string implements
+        create mutable resultTexts of type list of string set to inputTexts
+        append "extra" into resultTexts
+        give back resultTexts
+    routine addFlag of type calculation taking inputFlags of type list of boolean giving back list of boolean implements
+        create mutable resultFlags of type list of boolean set to inputFlags
+        append false into resultFlags
+        give back resultFlags

@@ -1,0 +1,4 @@
+module MathSpec contains
+    routine main of type action implements
+        show mathematical (2 + 3) times 4
+        show mathematical (4 * 5) is 20

@@ -1,0 +1,15 @@
+module ResourceReturn contains
+    routine use_file of type calculation taking n of type integer giving back integer implements
+        attempt
+            create return_file of type FileResource set to read resource open at "/dev/zero"
+            create b of type integer set to read resource byte at return_file
+            give back b plus n
+        recover taking err of type FileResourceFailure then
+            give back negative 1
+    routine main of type action implements
+        create mutable count of type integer set to 0
+        while count less than 200 loop
+            create got of type integer set to use_file taking count
+            verify got is count
+            set count to count plus 1
+        show "return cleanup passed"

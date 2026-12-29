@@ -1,0 +1,118 @@
+{
+  "cases": [
+    {
+      "file": "examples/s043positive/01_precedence.idiom",
+      "stdout": "14\n",
+      "exit_code": 0,
+      "origin": "S0.4.3 mathematical isolation freeze"
+    },
+    {
+      "file": "examples/s043positive/02_grouping.idiom",
+      "stdout": "20\n",
+      "exit_code": 0,
+      "origin": "S0.4.3 mathematical isolation freeze"
+    },
+    {
+      "file": "examples/s043positive/03_remainder_percent.idiom",
+      "stdout": "2\n",
+      "exit_code": 0,
+      "origin": "S0.4.3 mathematical isolation freeze"
+    },
+    {
+      "file": "examples/s043positive/04_negative_divide.idiom",
+      "stdout": "-2\n-2\n-2\n",
+      "exit_code": 0,
+      "origin": "S0.4.3 mathematical isolation freeze"
+    },
+    {
+      "file": "examples/s043positive/05_comparisons.idiom",
+      "stdout": "true\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "exit_code": 0,
+      "origin": "S0.4.3 mathematical isolation freeze"
+    },
+    {
+      "file": "examples/s043positive/06_logic_symbols.idiom",
+      "stdout": "true\n",
+      "exit_code": 0,
+      "origin": "S0.4.3 mathematical isolation freeze"
+    },
+    {
+      "file": "examples/s043positive/07_short_circuit.idiom",
+      "stdout": "false\ntrue\n",
+      "exit_code": 0,
+      "origin": "S0.4.3 mathematical isolation freeze"
+    },
+    {
+      "file": "examples/s043positive/08_unary_parenthesized.idiom",
+      "stdout": "-5\n3\n",
+      "exit_code": 0,
+      "origin": "S0.4.3 mathematical isolation freeze"
+    },
+    {
+      "file": "examples/s043positive/09_negative_int64_min.idiom",
+      "stdout": "-9223372036854775808\n",
+      "exit_code": 0,
+      "origin": "S0.4.3 mathematical isolation freeze"
+    },
+    {
+      "file": "examples/s043positive/10_words_only_outside.idiom",
+      "stdout": "5\n2\ntrue\n",
+      "exit_code": 0,
+      "origin": "S0.4.3 mathematical isolation freeze"
+    },
+    {
+      "file": "examples/s043positive/11_boundary_word_and_symbol.idiom",
+      "stdout": "20\ntrue\n",
+      "exit_code": 0,
+      "origin": "S0.4.3 mathematical isolation freeze"
+    },
+    {
+      "file": "examples/s043positive/12_symbolic_string_comparison.idiom",
+      "stdout": "true\ntrue\n",
+      "exit_code": 0,
+      "origin": "S0.4.3 mathematical isolation freeze"
+    },
+    {
+      "file": "examples/s043positive/13_mixed_type_boolean.idiom",
+      "stdout": "true\n",
+      "exit_code": 0,
+      "origin": "S0.4.3 mathematical isolation freeze"
+    },
+    {
+      "file": "examples/s043positive/14_compact_call.idiom",
+      "stdout": "3\n",
+      "exit_code": 0,
+      "origin": "S0.4.3 mathematical isolation freeze"
+    },
+    {
+      "file": "examples/s043positive/15_math_condition.idiom",
+      "stdout": "yes\n",
+      "exit_code": 0,
+      "origin": "S0.4.3 mathematical isolation freeze"
+    },
+    {
+      "file": "examples/s043positive/16_parenthesis_order.idiom",
+      "stdout": "4\n2\n",
+      "exit_code": 0,
+      "origin": "S0.4.3 mathematical isolation freeze"
+    },
+    {
+      "file": "examples/s043positive/17_symbol_and_word_expression.idiom",
+      "stdout": "24\n",
+      "exit_code": 0,
+      "origin": "S0.4.3 mathematical isolation freeze"
+    },
+    {
+      "file": "examples/s043positive/18_symbolic_not_equality.idiom",
+      "stdout": "true\ntrue\n",
+      "exit_code": 0,
+      "origin": "S0.4.3 mathematical isolation freeze"
+    },
+    {
+      "file": "examples/s043positive/19_routine_calls_in_math.idiom",
+      "stdout": "L\nR\n3\n",
+      "exit_code": 0,
+      "origin": "S0.4.3 mathematical isolation freeze"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+module Moved contains
+    blueprint Tree defines
+        property value of type integer
+        property children of type list of Tree
+    routine main of type action implements
+        create mutable original of type Tree set to build Tree providing
+            value as 1
+            children as empty list of Tree
+        create transferred of type Tree set to move original
+        show value from original

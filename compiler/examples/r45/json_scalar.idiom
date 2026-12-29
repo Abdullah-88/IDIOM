@@ -1,0 +1,16 @@
+module ScalarTest contains
+    import jsonAsInteger from StdJson
+    import jsonAsBoolean from StdJson
+    routine main of type action implements
+        create n of type optional integer set to jsonAsInteger taking argument at index 0
+        match n with
+            when absent of integer then
+                show "absent"
+            when present of integer as v of type integer then
+                show v
+        create b of type optional boolean set to jsonAsBoolean taking argument at index 0
+        match b with
+            when absent of boolean then
+                show "absent"
+            when present of boolean as flag of type boolean then
+                show flag

@@ -1,0 +1,16 @@
+module BooleanLists contains
+    blueprint Flags defines
+        property values of type list of boolean
+    routine snapshot of type calculation taking values of type list of boolean giving back list of boolean implements
+        give back values
+    routine main of type action implements
+        create mutable flags of type list of boolean set to list of boolean containing true
+        append false into flags
+        create old of type list of boolean set to snapshot taking flags
+        set item at index 0 in flags to false
+        show item at index 0 in old
+        show item at index 0 in flags
+        show length of flags
+        create record of type Flags set to build Flags providing
+            values as flags
+        show item at index 1 in values from record

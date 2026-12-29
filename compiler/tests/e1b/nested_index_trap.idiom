@@ -1,0 +1,5 @@
+module Trap contains
+    routine main of type action implements
+        create xs of type list of list of integer set to empty list of list of integer
+        create row of type list of integer set to item at index 0 in xs
+        show length of row

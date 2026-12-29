@@ -1,0 +1,24 @@
+module Test contains
+    blueprint A defines
+        property n of type integer
+    blueprint B defines
+        property n of type integer
+    contract Labeled abstracts
+        routine label of type calculation taking v of type Self giving back string
+    implementation Labeled for A supplies
+        routine label of type calculation taking v of type A giving back string implements
+            give back "a"
+    implementation Labeled for B supplies
+        routine label of type calculation taking v of type B giving back string implements
+            give back "b"
+    routine main of type action implements
+        create a of type A set to build A providing
+            n as 3
+        create b of type B set to build B providing
+            n as 4
+        create mutable current of type Labeled set to a
+        create first of type string set to label taking current
+        show first
+        set current to b
+        create second of type string set to label taking current
+        show second

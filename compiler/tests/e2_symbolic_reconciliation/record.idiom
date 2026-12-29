@@ -1,0 +1,12 @@
+module GenericOptionalRecord contains
+    blueprint Box generic over T defines
+        property maybe of type optional T
+    routine main of type action implements
+        create box of type Box of string set to build Box of string providing
+            maybe as present of string taking "managed"
+        create result of type optional string set to maybe from box
+        match result with
+            when present of string as value of type string then
+                show value
+            when absent of string then
+                show "absent"

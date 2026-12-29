@@ -1,0 +1,10 @@
+module GenericAbsent contains
+    routine missing of type calculation generic over T taking unused_value of type T giving back optional T implements
+        give back absent of T
+    routine main of type action implements
+        create result of type optional string set to missing of type string taking "hello"
+        match result with
+            when present of string as value of type string then
+                show value
+            when absent of string then
+                show "absent"

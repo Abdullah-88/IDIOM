@@ -1,0 +1,18 @@
+module Promote contains
+    routine inspectFile of type action taking stream of type borrowed FileResource implements
+        show read resource byte at stream
+    routine main of type action implements
+        attempt
+            create mutable stable of type FileResource set to read resource open at "/dev/zero"
+            create mutable backup of type FileResource set to read resource open at "/dev/null"
+            attempt
+                create replacement of type FileResource set to read resource open at "/dev/null"
+                create alternate of type FileResource set to read resource open at "/dev/zero"
+                set stable to move replacement
+                set backup to move alternate
+            recover taking innerFailure of type FileResourceFailure then
+                perform inspectFile taking stable
+            perform inspectFile taking stable
+            perform inspectFile taking backup
+        recover taking failure of type FileResourceFailure then
+            show "outer"

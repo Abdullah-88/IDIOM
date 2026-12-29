@@ -1,0 +1,11 @@
+module ClockTest contains
+    import clockChecked from StdSystem
+    routine main of type action implements
+        show clockChecked taking "utc"
+        show clockChecked taking "epoch-seconds"
+        show clockChecked taking "monotonic"
+        show clockChecked taking "monotonic"
+        attempt
+            show read checked clock at "not-a-clock"
+        recover taking err of type ClockFailure then
+            show message from err

@@ -1,0 +1,77 @@
+module StdBoolMap contains
+    export keysOfMapBool
+    export valuesOfMapBool
+    export differenceByKeyBool
+    export unionByKeyBool
+    export commonByKeyBool
+    export includesKeyBool
+    export BoolEntry
+    export putValueBool
+    export lookupValueBool
+    export withoutKeyBool
+    blueprint BoolEntry generic over T defines
+        property entryKey of type boolean
+        property payloadValue of type T
+    routine putValueBool of type calculation generic over T taking entries of type list of BoolEntry of T and wanted of type boolean and replacement of type T giving back list of BoolEntry of T implements
+        create entryValue of type BoolEntry of T set to build BoolEntry of T providing
+            entryKey as wanted
+            payloadValue as replacement
+        create mutable result of type list of BoolEntry of T set to empty list of BoolEntry of T
+        create mutable found of type boolean set to false
+        for every entry of type BoolEntry of T in entries loop
+            if entryKey from entry is wanted then
+                if not found then
+                    append entryValue into result
+                set found to true
+            otherwise
+                append entry into result
+        if not found then
+            append entryValue into result
+        give back result
+    routine lookupValueBool of type calculation generic over T taking entries of type list of BoolEntry of T and wanted of type boolean giving back optional T implements
+        for every entry of type BoolEntry of T in entries loop
+            if entryKey from entry is wanted then
+                give back present of T taking payloadValue from entry
+        give back absent of T
+    routine withoutKeyBool of type calculation generic over T taking entries of type list of BoolEntry of T and unwanted of type boolean giving back list of BoolEntry of T implements
+        create mutable result of type list of BoolEntry of T set to empty list of BoolEntry of T
+        for every entry of type BoolEntry of T in entries loop
+            if entryKey from entry is not unwanted then
+                append entry into result
+        give back result
+    routine includesKeyBool of type calculation generic over T taking entries of type list of BoolEntry of T and wanted of type boolean giving back boolean implements
+        for every entry of type BoolEntry of T in entries loop
+            if entryKey from entry is wanted then
+                give back true
+        give back false
+    routine unionByKeyBool of type calculation generic over T taking lhs of type list of BoolEntry of T and rhs of type list of BoolEntry of T giving back list of BoolEntry of T implements
+        create mutable result of type list of BoolEntry of T set to lhs
+        for every entry of type BoolEntry of T in rhs loop
+            create label of type boolean set to entryKey from entry
+            if not includesKeyBool of type T taking result and label then
+                append entry into result
+        give back result
+    routine commonByKeyBool of type calculation generic over T taking lhs of type list of BoolEntry of T and rhs of type list of BoolEntry of T giving back list of BoolEntry of T implements
+        create mutable result of type list of BoolEntry of T set to empty list of BoolEntry of T
+        for every entry of type BoolEntry of T in lhs loop
+            create label of type boolean set to entryKey from entry
+            if includesKeyBool of type T taking rhs and label then
+                append entry into result
+        give back result
+    routine keysOfMapBool of type calculation generic over T taking entries of type list of BoolEntry of T giving back list of boolean implements
+        create mutable result of type list of boolean set to empty list of boolean
+        for every entry of type BoolEntry of T in entries loop
+            append entryKey from entry into result
+        give back result
+    routine valuesOfMapBool of type calculation generic over T taking entries of type list of BoolEntry of T giving back list of T implements
+        create mutable result of type list of T set to empty list of T
+        for every entry of type BoolEntry of T in entries loop
+            append payloadValue from entry into result
+        give back result
+    routine differenceByKeyBool of type calculation generic over T taking lhs of type list of BoolEntry of T and rhs of type list of BoolEntry of T giving back list of BoolEntry of T implements
+        create mutable result of type list of BoolEntry of T set to empty list of BoolEntry of T
+        for every entry of type BoolEntry of T in lhs loop
+            create label of type boolean set to entryKey from entry
+            if not includesKeyBool of type T taking rhs and label then
+                append entry into result
+        give back result

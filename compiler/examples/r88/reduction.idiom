@@ -1,0 +1,11 @@
+module Pairwise contains
+    import reductionWidths from StdReduction
+    routine main of type action implements
+        create mutable inputValues of type list of string set to empty list of string
+        create mutable position of type integer set to 0
+        while position less than number of arguments loop
+            append argument at index position into inputValues
+            set position to position plus 1
+        create widths of type list of integer set to reductionWidths of type string taking inputValues
+        for every amount of type integer in widths loop
+            show amount

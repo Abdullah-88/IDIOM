@@ -1,0 +1,7 @@
+module BorrowTests contains
+    routine main of type action implements
+        create mutable numbers of type list of integer set to empty list of integer
+        append 8 into numbers
+        borrow numbers within
+            show length of numbers
+            show item at index 0 in numbers

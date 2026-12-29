@@ -1,0 +1,5 @@
+module OptionalResource contains
+    blueprint Container defines
+        property handle of type optional FileResource
+    routine main of type action implements
+        show "not allowed"

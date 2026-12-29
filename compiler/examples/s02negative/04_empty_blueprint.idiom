@@ -1,0 +1,5 @@
+module Bad contains
+    blueprint Point defines
+        -- no property
+    routine main of type action implements
+        show 1

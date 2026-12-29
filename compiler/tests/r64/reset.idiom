@@ -1,0 +1,9 @@
+module FiniteReset contains
+    blueprint Branch generic over T defines
+        property value of type T
+        property children of type list of Branch of integer
+    routine main of type action implements
+        create sample of type Branch of string set to build Branch of string providing
+            value as "yes"
+            children as empty list of Branch of integer
+        show value from sample

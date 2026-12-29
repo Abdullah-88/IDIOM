@@ -1,0 +1,5 @@
+module Probe contains
+    routine main of type action implements
+        while true loop
+            break
+        show "done"

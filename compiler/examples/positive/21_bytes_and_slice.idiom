@@ -1,0 +1,7 @@
+module Bytes contains
+    routine main of type action implements
+        create city of type string set to "ABCD"
+        create value of type integer set to byte at index 1 in city
+        create piece of type string set to slice of city from index 1 taking 2
+        show value
+        show piece

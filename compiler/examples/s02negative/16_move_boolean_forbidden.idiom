@@ -1,0 +1,4 @@
+module Bad contains
+    routine main of type action implements
+        create n of type boolean set to true
+        create other of type boolean set to move n

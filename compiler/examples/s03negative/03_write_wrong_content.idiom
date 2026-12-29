@@ -1,0 +1,3 @@
+module Bad contains
+    routine main of type action implements
+        write file at "a" containing 3

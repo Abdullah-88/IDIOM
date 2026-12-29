@@ -1,0 +1,3 @@
+module Identity contains
+    routine identity of type calculation generic over T taking input of type T giving back T implements
+        give back input

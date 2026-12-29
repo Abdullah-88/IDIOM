@@ -1,0 +1,24 @@
+R74 scoped grammar contract for channel scopes
+==============================================
+
+Inside a tasks block after the channel and workers have been declared, these are the action forms.
+Indentation is significant. NAME is an identifier. TYPE is an explicit value type.
+
+join-action    = "join task" NAME
+cancel-action  = "cancel task" NAME
+receive-action = "receive from" NAME
+close-action   = "close channel" NAME
+join-binding   = "create" NAME "of type integer set to join task" NAME
+read-binding   = "create" NAME "of type" TYPE "set to receive from" NAME
+
+The cancellation action has no result. A joined worker cannot be joined again.
+Receive before starting joins or cancellation. Cancel before the first receipt.
+The channel can close only after the required joins. Close ends this scope's statements.
+A receive binding must match the channel element type. Join binds an integer.
+These channel rules do not describe await on networking requests.
+
+Diagnostic examples are checked with the exact source positions of examples/r70/operations.idiom.
+S0-P002 covers the obsolete taking form of task join and cancel.
+S0-P004 covers the obsolete receive channel form and show wrappers of join and receive.
+S0-P001 covers a missing explicit type in a receive declaration.
+Some invalid ownership operations still report S0-P003 at 0,0. Full grammar freeze is pending.

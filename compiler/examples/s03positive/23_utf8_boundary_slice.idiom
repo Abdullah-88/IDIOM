@@ -1,0 +1,5 @@
+module UnicodeSlice contains
+    routine main of type action implements
+        create text of type string set to "αβ"
+        create part of type string set to slice of text from index 2 taking 2
+        show part

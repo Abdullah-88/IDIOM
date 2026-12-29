@@ -1,0 +1,9 @@
+module BorrowTests contains
+    blueprint Point defines
+        property x of type integer
+    routine main of type action implements
+        create mutable record of type Point set to build Point providing
+            x as 15
+        exclusive record guarding
+            set x from record to 29
+        show x from record

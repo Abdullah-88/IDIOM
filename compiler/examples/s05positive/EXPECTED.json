@@ -1,0 +1,39 @@
+{
+  "cases": [
+    {
+      "file": "examples/s05positive/01_unused_valid_generic.idiom",
+      "stdout": "ready\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05positive/02_unused_nested_generic.idiom",
+      "stdout": "ready\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05positive/03_unused_bounded_generic.idiom",
+      "stdout": "ready\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05positive/04_unused_list_generic.idiom",
+      "stdout": "ready\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05positive/05_unused_generic_calls_generic.idiom",
+      "stdout": "ready\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05positive/06_valid_generic_invoked.idiom",
+      "stdout": "42\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05positive/07_while_condition_copies_string.idiom",
+      "stdout": "hello\n",
+      "exit_code": 0
+    }
+  ]
+}

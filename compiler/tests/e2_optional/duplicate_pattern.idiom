@@ -1,0 +1,10 @@
+module DuplicatePattern contains
+    routine main of type action implements
+        create value of type optional list of integer set to absent
+        match value with
+            when absent of list of integer then
+                show "invalid"
+            when AbsentType_4_list_2_of_7_integer then
+                show "invalid"
+            when present of list of integer then
+                show "invalid"

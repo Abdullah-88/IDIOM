@@ -1,0 +1,4 @@
+module Invalid contains
+    routine main of type action implements
+        create n of type list of integer set to empty list of integer
+        append 4 into n

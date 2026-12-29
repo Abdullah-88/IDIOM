@@ -1,0 +1,17 @@
+module Trees contains
+    export Tree
+    export Info
+    export makeLeaf
+    blueprint Info defines
+        property number of type integer
+        property labels of type list of string
+    blueprint Tree defines
+        property metadata of type Info
+        property children of type list of Tree
+    routine makeLeaf of type calculation taking n of type integer giving back Tree implements
+        create data of type Info set to build Info providing
+            number as n
+            labels as list of string containing "leaf"
+        give back build Tree providing
+            metadata as data
+            children as empty list of Tree

@@ -1,0 +1,11 @@
+module Messages contains
+    routine produce of type action taking outgoing of type channel of integer implements
+        send 42 into outgoing
+    routine main of type action implements
+        tasks
+            create messages of type channel of integer set to 1
+            create worker of type task handle set to start task produce taking messages
+            create message of type integer set to receive from messages
+            create status of type integer set to join task worker
+            show message
+            show status

@@ -1,0 +1,10 @@
+module Lists contains
+    export numbers
+    export labels
+    export printLength
+    routine numbers of type calculation taking n of type integer giving back list of integer implements
+        give back list of integer containing n
+    routine labels of type calculation taking text of type string giving back list of string implements
+        give back list of string containing text
+    routine printLength of type action taking values of type list of integer implements
+        show length of values

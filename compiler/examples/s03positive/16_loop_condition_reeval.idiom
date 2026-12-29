@@ -1,0 +1,5 @@
+module LoopRead contains
+    routine main of type action implements
+        while read file at "state.txt" is "go" loop
+            show "once"
+            write file at "state.txt" containing "stop"

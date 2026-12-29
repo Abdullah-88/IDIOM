@@ -1,0 +1,19 @@
+module HostDemo contains
+    import environmentOr from StdHost
+    import runProgram from StdHost
+    import directoryExists from StdHost
+    import createDirectories from StdHost
+    import removeEmptyDirectory from StdHost
+    routine main of type action implements
+        show environmentOr taking "IDIOM_R71_NAME" and "Guest"
+        attempt
+            create args of type list of string set to empty list of string
+            show runProgram taking "/bin/false" and args
+            if number of arguments is 1 then
+                create folder of type string set to argument at index 0
+                if not directoryExists taking folder then
+                    show createDirectories taking folder
+                    show directoryExists taking folder
+                    show removeEmptyDirectory taking folder
+        recover taking failure of type ProcessFailure then
+            show message from failure

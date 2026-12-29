@@ -1,0 +1,9 @@
+module Borrowing contains
+    routine main of type action implements
+        attempt
+            create leftFile of type FileResource set to read resource open at "/dev/null"
+            create rightFile of type FileResource set to read resource open at "/dev/zero"
+            create selected of type borrowed FileResource set to chooseInput taking leftFile and rightFile
+            show read resource byte at selected
+        recover taking failure of type FileResourceFailure then
+            show "caught"

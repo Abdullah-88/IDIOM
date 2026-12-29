@@ -1,0 +1,8 @@
+module Numeric contains
+    blueprint Point defines
+        property x of type integer
+    routine main of type action implements
+        create p of type Point set to build Point providing
+            x as 77
+        create answer of type integer set to x from p
+        show text of integer answer

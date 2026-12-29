@@ -1,0 +1,24 @@
+module Sets contains
+    import indexOfInt from StdCollections
+    import filterRange from StdCollections
+    import unionInts from StdCollections
+    import differenceInts from StdCollections
+    import intersectInts from StdCollections
+    import sortedUniqueInts from StdCollections
+    routine printValues of type action taking values of type list of integer implements
+        for every value of type integer in values loop
+            show value
+        show "---"
+    routine main of type action implements
+        create mutable lhs of type list of integer set to list of integer containing 5
+        append 3 into lhs
+        append 5 into lhs
+        append 1 into lhs
+        create mutable rhs of type list of integer set to list of integer containing 3
+        append 2 into rhs
+        show indexOfInt taking lhs and 3
+        perform printValues taking unionInts taking lhs and rhs
+        perform printValues taking differenceInts taking lhs and rhs
+        perform printValues taking intersectInts taking lhs and rhs
+        perform printValues taking sortedUniqueInts taking lhs
+        perform printValues taking filterRange taking lhs and 3 and 5

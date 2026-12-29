@@ -1,0 +1,6 @@
+module Division contains
+    routine main of type action implements
+        create a of type integer set to 8 divided by 2
+        create b of type integer set to 8 remainder 3
+        show a
+        show b

@@ -1,0 +1,37 @@
+module StdKeyed contains
+    import KeyValue from StdMap
+    import putValue from StdMap
+    import lookupValue from StdMap
+    import withoutKey from StdMap
+    export Indexable
+    export putKey
+    export getKey
+    export dropKey
+    export keyFor
+    export uniqueByKey
+    contract Indexable abstracts
+        routine encodeKey of type calculation taking value of type Self giving back string
+    routine keyFor of type calculation generic over T where T conforms to Indexable taking value of type T giving back string implements
+        give back encodeKey taking value
+    routine putKey of type calculation generic over T taking entries of type list of KeyValue of T and wanted of type Indexable and replacement of type T giving back list of KeyValue of T implements
+        create label of type string set to encodeKey taking wanted
+        give back putValue of type T taking entries and label and replacement
+    routine getKey of type calculation generic over T taking entries of type list of KeyValue of T and wanted of type Indexable giving back optional T implements
+        create label of type string set to encodeKey taking wanted
+        give back lookupValue of type T taking entries and label
+    routine dropKey of type calculation generic over T taking entries of type list of KeyValue of T and wanted of type Indexable giving back list of KeyValue of T implements
+        create label of type string set to encodeKey taking wanted
+        give back withoutKey of type T taking entries and label
+    routine uniqueByKey of type calculation generic over T where T conforms to Indexable taking values of type list of T giving back list of T implements
+        create mutable result of type list of T set to empty list of T
+        create mutable keys of type list of string set to empty list of string
+        for every value of type T in values loop
+            create label of type string set to encodeKey taking value
+            create mutable found of type boolean set to false
+            for every seen of type string in keys loop
+                if seen is label then
+                    set found to true
+            if not found then
+                append label into keys
+                append value into result
+        give back result

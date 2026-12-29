@@ -1,0 +1,7 @@
+module Beta contains
+    export Fault
+    export fail
+    issue Fault carries
+        property message of type string
+    routine fail of type action taking msg of type string implements
+        raise Fault taking msg

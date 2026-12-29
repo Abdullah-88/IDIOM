@@ -1,0 +1,14 @@
+module ShadowCells contains
+    issue Fault carries
+        property message of type integer
+    routine main of type action implements
+        create mutable value of type integer set to 1
+        attempt
+            create mutable value of type integer set to 2
+            set value to 3
+            verify value is 3
+            raise Fault taking value
+        recover taking err of type Fault then
+            verify message from err is 3
+            verify value is 1
+        show "shadow local"

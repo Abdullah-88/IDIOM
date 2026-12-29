@@ -1,0 +1,27 @@
+module ExceptionalTransfers contains
+    blueprint Leaf defines
+        property value of type integer
+    blueprint Pair defines
+        property left of type Leaf
+        property right of type Leaf
+    issue Fault carries
+        property message of type integer
+    routine fail of type calculation taking n of type integer giving back Leaf implements
+        raise Fault taking n
+    routine consume of type action taking a of type Leaf and b of type Leaf implements
+        raise Fault taking 11
+    routine main of type action implements
+        create mutable pair of type Pair set to build Pair providing
+            left as build Leaf providing
+                value as 1
+            right as build Leaf providing
+                value as 2
+        attempt
+            perform consume taking move left from pair and move right from pair
+        recover taking err of type Fault then
+            verify message from err is 11
+            verify value from right from pair is 2
+        set left from pair to build Leaf providing
+            value as 3
+        verify value from left from pair is 3
+        show "transfer recovery passed"

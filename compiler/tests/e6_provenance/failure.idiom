@@ -1,0 +1,12 @@
+module ProvenanceFailure contains
+    routine main of type action implements
+        attempt
+            resources
+                create original_file of type FileResource set to read resource open at "/dev/zero"
+                create current_file of type FileResource set to read resource move at original_file
+                create original_buffer of type BufferResource set to read resource allocate at 64
+                create current_buffer of type BufferResource set to read resource move at original_buffer
+                create failed_buffer of type BufferResource set to read resource allocate at 16777217
+                verify false
+        recover taking err of type FileResourceFailure then
+            show "failure passed"

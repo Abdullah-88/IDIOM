@@ -1,0 +1,15 @@
+module JsonDemo contains
+    import jsonQuote from StdJson
+    import jsonInteger from StdJson
+    import jsonBoolean from StdJson
+    import jsonStrings from StdJson
+    routine main of type action implements
+        show jsonQuote taking "é\n\t\r\"\\"
+        show jsonInteger taking negative 9223372036854775808
+        show jsonBoolean taking false
+        create mutable values of type list of string set to list of string containing "é"
+        append "x\ny" into values
+        append "" into values
+        show jsonStrings taking values
+        create emptyValues of type list of string set to empty list of string
+        show jsonStrings taking emptyValues

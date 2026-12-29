@@ -1,0 +1,38 @@
+{
+  "examples/traps/01_overflow_add.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: integer overflow\n"
+  },
+  "examples/traps/02_divide_zero.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: division by zero\n"
+  },
+  "examples/traps/03_index_out_of_bounds.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: list index out of bounds\n"
+  },
+  "examples/traps/04_string_byte_out_of_bounds.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: string index out of bounds\n"
+  },
+  "examples/traps/05_string_slice_out_of_bounds.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: string slice out of bounds\n"
+  },
+  "examples/traps/06_mul_overflow.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: integer overflow\n"
+  },
+  "examples/traps/07_negate_min.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: integer overflow\n"
+  },
+  "examples/traps/08_negative_list_index.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: list index out of bounds\n"
+  },
+  "examples/traps/09_div_overflow.idiom": {
+    "exit_code": 70,
+    "stderr": "IDIOM-RUNTIME-ERROR: integer overflow\n"
+  }
+}

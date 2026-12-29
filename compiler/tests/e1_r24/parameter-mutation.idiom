@@ -1,0 +1,7 @@
+module Probe contains
+    routine invalid of type calculation taking vals of type list of integer giving back integer implements
+        append 9 into vals
+        give back length of vals
+    routine main of type action implements
+        create vals of type list of integer set to list of integer containing 1
+        show interpolate "{invalid taking vals}"

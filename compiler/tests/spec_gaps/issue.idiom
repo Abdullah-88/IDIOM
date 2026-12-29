@@ -1,0 +1,5 @@
+module Probe contains
+    issue Problem carries
+        property message of type string
+    routine main of type action implements
+        show "ok"

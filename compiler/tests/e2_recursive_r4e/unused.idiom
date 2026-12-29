@@ -1,0 +1,7 @@
+module Negative contains
+    blueprint A generic over T defines
+        property children of type list of B of T
+    blueprint B generic over U defines
+        property children of type list of A of U
+    routine main of type action implements
+        show 1

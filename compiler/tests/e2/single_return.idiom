@@ -1,0 +1,10 @@
+module Test contains
+    choices Single enumerate
+        choice One taking integer
+    routine extract of type calculation taking value of type Single giving back integer implements
+        match value with
+            when One as n of type integer then
+                give back n
+    routine main of type action implements
+        create value of type Single set to choice One taking 1
+        show extract taking value

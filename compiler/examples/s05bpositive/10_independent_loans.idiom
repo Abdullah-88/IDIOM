@@ -1,0 +1,8 @@
+module BorrowTests contains
+    routine main of type action implements
+        create mutable left of type integer set to 1
+        create mutable right of type integer set to 2
+        borrow left within
+            exclusive right guarding
+                set right to right plus left
+        show right

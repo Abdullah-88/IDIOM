@@ -1,0 +1,3 @@
+module Probe contains
+    routine main of type action implements
+        create pipe of type channel of integer set to 0

@@ -1,0 +1,32 @@
+module RealLibraryBudget contains
+    import normalizePath from StdPaths
+    import joinPath from StdPaths
+    import checkedAddInt from StdSafeInts
+    import checkedMultiplyInt from StdSafeInts
+    import parseInteger from StdNumbers
+    import IntegerParse from StdNumbers
+    import minInt from StdMath
+    routine main of type action implements
+        show normalizePath taking "/a/../b/./c"
+        show joinPath taking "/a" and "b"
+        create sumValue of type optional integer set to checkedAddInt taking 40 and 2
+        match sumValue with
+            when present of integer as v of type integer then
+                show v
+            when absent of integer then
+                show "absent"
+        create product of type optional integer set to checkedMultiplyInt taking 7 and 6
+        match product with
+            when present of integer as v of type integer then
+                show v
+            when absent of integer then
+                show "absent"
+        create parsed of type IntegerParse set to parseInteger taking "123"
+        match parsed with
+            when ParsedInteger as v of type integer then
+                show v
+            when InvalidInteger then
+                show "invalid"
+            when IntegerOutOfRange then
+                show "range"
+        show minInt taking 5 and 3

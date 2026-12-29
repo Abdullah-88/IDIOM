@@ -1,0 +1,3 @@
+module BadArg contains
+    routine main of type action implements
+        show argument at index 0

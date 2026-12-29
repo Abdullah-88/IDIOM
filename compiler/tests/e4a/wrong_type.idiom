@@ -1,0 +1,3 @@
+module Demo contains
+    routine main of type action implements
+        ensure 2

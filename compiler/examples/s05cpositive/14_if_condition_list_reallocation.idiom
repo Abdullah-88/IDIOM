@@ -1,0 +1,10 @@
+module IfSafety contains
+    routine main of type action implements
+        create mutable data of type list of string set to list of string containing "first"
+        if length of data less than 3 then
+            append "second" into data
+            append "third" into data
+            append "fourth" into data
+            append "fifth" into data
+        show length of data
+        show item at index 0 in data

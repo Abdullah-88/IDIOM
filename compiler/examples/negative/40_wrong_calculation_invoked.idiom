@@ -1,0 +1,5 @@
+module Invalid contains
+    routine number of type calculation taking n of type integer giving back integer implements
+        give back n
+    routine main of type action implements
+        perform number taking 1

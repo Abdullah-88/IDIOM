@@ -1,0 +1,25 @@
+module App contains
+    import addNumber from Values
+    import addText from Values
+    import addFlag from Values
+    routine main of type action implements
+        create numbers of type list of integer set to list of integer containing 7
+        create texts of type list of string set to list of string containing "saved"
+        create flags of type list of boolean set to list of boolean containing true
+        create newNumbers of type list of integer set to addNumber taking numbers
+        create newTexts of type list of string set to addText taking texts
+        create newFlags of type list of boolean set to addFlag taking flags
+        verify length of numbers is 1
+        verify length of texts is 1
+        verify length of flags is 1
+        verify length of newNumbers is 2
+        verify length of newTexts is 2
+        verify length of newFlags is 2
+        create mutable i of type integer set to 0
+        while i less than 5000 loop
+            create transient of type list of string set to addText taking texts
+            set i to i plus 1
+        show item at index 1 in newNumbers
+        show item at index 0 in newTexts
+        show item at index 1 in newTexts
+        show item at index 1 in newFlags

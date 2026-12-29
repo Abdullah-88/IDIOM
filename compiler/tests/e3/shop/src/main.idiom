@@ -1,0 +1,13 @@
+module Shop contains
+    import Box from Models
+    import Product from Products
+    import makeProduct from Products
+    import identity from Utility
+    import label from Utility
+    routine main of type action implements
+        create p of type Product set to makeProduct taking 1
+        create wrapped of type Box of Product set to build Box of Product providing
+            value as p
+        create again of type Box of Product set to identity taking wrapped
+        create selected of type Product set to value from again
+        show label taking selected

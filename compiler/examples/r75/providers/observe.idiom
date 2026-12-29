@@ -1,0 +1,5 @@
+module Observe contains
+    routine observe of type calculation generic over T taking input of type T and witness of type borrowed T giving back T implements
+        show read resource byte at witness
+        create nextOwner of type T set to relay taking input
+        give back nextOwner

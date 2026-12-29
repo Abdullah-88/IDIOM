@@ -1,0 +1,8 @@
+module WrongPattern contains
+    routine main of type action implements
+        create value of type optional list of integer set to absent
+        match value with
+            when absent of list of string then
+                show "invalid"
+            when present of list of string then
+                show "invalid"

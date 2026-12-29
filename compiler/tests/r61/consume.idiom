@@ -1,0 +1,4 @@
+module Consume contains
+    routine consume of type action taking count of type integer and inputFile of type FileResource implements
+        show count
+        show read resource byte at inputFile

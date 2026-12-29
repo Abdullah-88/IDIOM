@@ -1,0 +1,21 @@
+module SuppliesDemo contains
+    blueprint Invoice defines
+        property number of type integer
+    contract Named abstracts
+        routine name of type calculation taking value of type Self giving back string
+    implementation Named for Invoice supplies
+        routine name of type calculation taking value of type Invoice giving back string implements
+            give back "invoice"
+    routine print_contract of type action taking value of type Named implements
+        create label of type string set to name taking value
+        show label
+    routine print_generic of type action generic over T where T conforms to Named taking value of type T implements
+        create label of type string set to name taking value
+        show label
+    routine main of type action implements
+        create invoice of type Invoice set to build Invoice providing
+            number as 10
+        create label of type string set to name taking invoice
+        show label
+        perform print_contract taking invoice
+        perform print_generic of type Invoice taking invoice

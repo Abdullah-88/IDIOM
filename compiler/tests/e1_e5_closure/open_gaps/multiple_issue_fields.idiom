@@ -1,0 +1,6 @@
+module MultipleFieldGap contains
+    issue Fault carries
+        property message of type string
+        property code of type integer
+    routine main of type action implements
+        show "multiple fields"

@@ -1,0 +1,5 @@
+module UnsupportedIterator contains
+    routine main of type action implements
+        create values of type list of integer set to list of integer containing 7
+        for every n of type integer in values loop
+            show n

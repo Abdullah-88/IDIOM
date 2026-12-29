@@ -1,0 +1,12 @@
+module Boundary contains
+    blueprint A defines
+        property value of type integer
+        property branches of type list of B
+    blueprint B defines
+        property payload of type A
+    routine main of type action implements
+        create mutable original of type A set to build A providing
+            value as 1
+            branches as empty list of B
+        borrow original within
+            set value from original to 2

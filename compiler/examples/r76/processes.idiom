@@ -1,0 +1,22 @@
+module Processes contains
+    import ProcessRequest from StdProcesses
+    import ProcessResult from StdProcesses
+    import runRequests from StdProcesses
+    routine main of type action implements
+        create mutable batch of type list of ProcessRequest set to empty list of ProcessRequest
+        create checkOne of type ProcessRequest set to build ProcessRequest providing
+            programName as "/bin/false"
+            parameters as empty list of string
+        create missing of type ProcessRequest set to build ProcessRequest providing
+            programName as "/dev/null/unknown"
+            parameters as empty list of string
+        create checkTwo of type ProcessRequest set to build ProcessRequest providing
+            programName as "/bin/true"
+            parameters as empty list of string
+        append checkOne into batch
+        append missing into batch
+        append checkTwo into batch
+        create outcomes of type list of ProcessResult set to runRequests taking batch
+        for every outcome of type ProcessResult in outcomes loop
+            show completed from outcome
+            show status from outcome

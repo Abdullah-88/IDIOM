@@ -1,0 +1,115 @@
+id,milestone,requirement,r100_estimate,r101_estimate,change,status,basis
+E0-01,E0,Native IDIOM-authored compiler emits C99,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E0-02,E0,Three native executable generations and fourth emission fixed point,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E0-03,E0,Independent Clang and pinned seed reproduce native emission,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E0-04,E0,"Source, runtime and bootstrap archive integrity manifest",100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E1-01,E1,"Lexical rules, UTF-8, indentation, comments, checked escapes and frozen module syntax",100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E1-02,E1,"Integer, Boolean and string primitives and checked arithmetic",100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E1-03,E1,English versus mathematical operator dialect and Boolean evaluation,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E1-04,E1,"Typed routine declarations, compound returns, calls and recursion",100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E1-05,E1,"Typed bindings, assignment and ordinary immutable rejection",100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E1-06,E1,"If/otherwise, while and typed snapshot iteration",100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E1-07,E1,Break and continue with ordinary scope cleanup,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E1-08,E1,"Text buffers, UTF-8 byte access and slicing",100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E1-09,E1,General expression interpolation,99.0,99.0,0,Partial,R100 retained. No additional score assigned.
+E1-10,E1,Native emit/check/build/run/help/version and Linux installation,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E1-11,E1,Native error protocol and failure-safe output,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E1-12,E1,Final frozen core grammar and complete diagnostic conformance,98.0,98.0,0,Partial,R100 retained. No additional score assigned.
+E2-01,E2,"Concrete records, typed fields and constructors",100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E2-02,E2,Concrete nested lists and aggregate value-copy semantics within documented depth limits,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E2-03,E2,"Nominal choices, exhaustiveness and single typed payload matching",100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E2-04,E2,"Concrete scalar, record and list optionals",100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E2-05,E2,Concrete generic-specialization optional payloads,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E2-06,E2,"Symbolic optional T registration, substitution and constructor matching",100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E2-07,E2,Finite self-recursive records and choices via indirect layouts,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E2-08,E2,Concrete mutual recursive records/choices with heterogeneous copy/tracing,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E2-09,E2,Concrete recursive optional layouts,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E2-10,E2,General recursive generic families and terminating specialization,88.5,89.0,0.5,Partial,Scheduled recursive specialization tested from a managed list of generic trees through integer and Boolean stages.
+E2-11,E2,SCC finite-layout classification and rejection of invalid direct cycles,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E2-12,E2,General qualified variant constructors,85.0,85.0,0,Partial,R100 retained. No additional score assigned.
+E2-13,E2,General nested patterns and destructuring,89.0,89.0,0,Partial,R100 retained. No additional score assigned.
+E2-14,E2,General generic declarations and constraints,79.0,79.0,0,Partial,R100 retained. No additional score assigned.
+E2-15,E2,Managed/generic/recursive resource-bearing aggregate type semantics,78.5,79.5,1,Partial,Typed recursive tree transformation and persistent truncation on managed generic trees.
+E3-01,E3,"Explicit imports, exports, graph traversal and dependency-cycle rejection",100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E3-02,E3,"Qualified imports, aliases and deterministic routine collision isolation",100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E3-03,E3,General canonical module/type identities and native semantic namespaces,70.0,70.0,0,Partial,R100 retained. No additional score assigned.
+E3-04,E3,Native project new/init/build/run/check/clean/graph,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E3-05,E3,"Local vendoring, source locks, source-cache invalidation",100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E3-06,E3,"General typed interfaces, including resources and specialization contracts",94.0,94.0,0,Partial,R100 retained. No additional score assigned.
+E3-07,E3,Independent scalar and acyclic record ELF object build in production native CLI,75.0,75.0,0,Partial,R100 retained. No additional score assigned.
+E3-08,E3,Production per-module incremental interface-keyed object invalidation,78.0,78.0,0,Partial,R100 retained. No additional score assigned.
+E3-09,E3,Independent recursive aggregate ABI,65.0,65.0,0,Partial,R100 retained. No additional score assigned.
+E3-10,E3,Independent generic/borrowed ABI,96.0,96.5,0.5,Partial,Explicit named native borrower exports plus independent typed arithmetic bodies via a companion frontend.
+E3-11,E3,Dependency version resolution and production cache,81.0,82.0,1,Partial,Local manifest closure and source content locks checked before a native build from an isolated copy.
+E3-12,E3,Exact source locations across module boundaries,75.0,75.0,0,Partial,R100 retained. No additional score assigned.
+E4-01,E4,Native Boolean assertions verify/expect/ensure,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E4-02,E4,"Source suites, sorted discovery, selection and process timeouts",100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E4-03,E4,"Typed scalar, list and own-record issue payloads",100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E4-04,E4,General multiple-field issue payloads,78.0,78.0,0,Partial,R100 retained. No additional score assigned.
+E4-05,E4,Multiple typed handlers and explicit propagation,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E4-06,E4,General exception effect inference and enforcement,65.0,65.0,0,Partial,R100 retained. No additional score assigned.
+E4-07,E4,Protected outer ordinary-value mutation and stable local storage,72.0,72.0,0,Partial,R100 retained. No additional score assigned.
+E4-08,E4,Protected parameter storage and exceptional ownership transfers,77.0,77.0,0,Partial,R100 retained. No additional score assigned.
+E4-09,E4,General exceptional handler joins and resets,80.5,81.5,1,Partial,Independent handler savepoints in successive recursive resource loops.
+E4-10,E4,Exact normal/nonlocal/exceptional resource cleanup across all source constructs,89.0,89.5,0.5,Partial,"Disposal helpers can compose earlier family-local actions, with bounded expansion and recursive calls rejected."
+E4-11,E4,Recovery-visible mutable resource owners,69.5,69.5,0,Partial,R100 retained. No additional score assigned.
+E4-12,E4,Recoverable checked file/system failures distinct from fatal traps,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E5-01,E5,Installed standard library discovery with pinned origins,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E5-02,E5,"Checked integer arithmetic, list membership/reversal and safe queries",100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E5-03,E5,Text helpers and UTF-8 manipulation,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E5-04,E5,Resource-safe filesystem and streams API,75.0,75.0,0,Partial,R100 retained. No additional score assigned.
+E5-05,E5,Lexical path operations,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E5-06,E5,General JSON conversion and serialization,99.5,99.5,0,Partial,R100 retained. No additional score assigned.
+E5-07,E5,Process and environment APIs,91.0,92.0,1,Partial,"Integrated readiness of language integer channels with processes, DNS and binary TCP exchanges."
+E5-08,E5,Clock/date/time system facilities,99.95,99.95,0,Partial,R100 retained. No additional score assigned.
+E5-09,E5,Resource-safe networking,99.5,99.5,0,Partial,R100 retained. No additional score assigned.
+E5-10,E5,Resource-safe standard-library ownership contracts,67.0,67.0,0,Partial,R100 retained. No additional score assigned.
+E5-11,E5,Testing and assertions library integration,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E6A-01,E6A,Compiler-owned semantic graph with canonical binding and routine IDs,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E6A-02,E6A,Complete expression-operation CFG including exceptional edges,83.0,83.0,0,Partial,R100 retained. No additional score assigned.
+E6A-03,E6A,Independent semantic/ownership evidence replay,99.0,99.0,0,Partial,R100 retained. No additional score assigned.
+E6A-04,E6A,"Mandatory authoritative ownership admission, fail closed for all relevant programs",98.0,98.0,0,Partial,R100 retained. No additional score assigned.
+E6A-05,E6A,Retirement of legacy validators after parity,71.0,72.0,1,Partial,"The IDIOM worker contract supplies family flags, receiver role and quota. Redundant C balance retrieval and role decisions retired."
+E6A-06,E6A,"General authoritative typed acquisition, release and cleanup IR",95.0,95.0,0,Partial,R100 retained. No additional score assigned.
+E6A-07,E6A,Authoritative resource-safe C99 lowering from semantic IR,96.0,96.0,0,Partial,R100 retained. No additional score assigned.
+E6B-01,E6B,Explicit named ordinary-value move and reinitialization,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E6B-02,E6B,General canonical field-sensitive partial moves and restoration,75.0,75.0,0,Partial,R100 retained. No additional score assigned.
+E6B-03,E6B,Lexical shared/exclusive loans of ordinary named values,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E6B-04,E6B,Field-sensitive disjoint exclusive loans,83.0,83.0,0,Partial,R100 retained. No additional score assigned.
+E6B-05,E6B,First-class canonical static loan aliases and exclusive reborrow/parent suspension,99.0,99.0,0,Partial,R100 retained. No additional score assigned.
+E6B-06,E6B,General branch/loop ownership-state joins and definite availability,83.0,83.5,0.5,Partial,Verified separate saved list lengths and restoration across two protected loops.
+E6B-07,E6B,Nominal affine file and buffer owners with non-copyable consumption,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E6B-08,E6B,User-defined scalar nominal resource contracts,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E6B-09,E6B,"Concrete record managed-resource typed allocation, tracing, disposal and snapshot adapters",100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E6B-10,E6B,Bounded lexical resource scopes and same-scope moves,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E6B-11,E6B,General deterministic exactly-once resource cleanup and loop consumption,94.5,94.5,0,Partial,R100 retained. No additional score assigned.
+E6B-12,E6B,Native cross-frame ownership transfer and rollback,95.0,95.0,0,Partial,R100 retained. No additional score assigned.
+E6B-13,E6B,Native outward promotion to enclosing scope with receipts,73.0,73.0,0,Partial,R100 retained. No additional score assigned.
+E6B-14,E6B,General source-level resource transfer expressions and mutable rebinding,66.0,66.0,0,Partial,R100 retained. No additional score assigned.
+E6B-15,E6B,Consuming and returning native resource routines,96.0,96.0,0,Partial,R100 retained. No additional score assigned.
+E6C-01,E6C,Per-thread runtime contexts for integer tasks,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E6C-02,E6C,Native task start/join/cancel with statically linear handles,85.0,85.0,0,Partial,R100 retained. No additional score assigned.
+E6C-03,E6C,General structured task scopes and lifetime cleanup,90.0,90.0,0,Partial,R100 retained. No additional score assigned.
+E6C-04,E6C,Typed blocking channels in native source,68.0,69.0,1,Partial,Typed bounded integer channels within async attempts. Local nonblocking channel behavior only.
+E6C-05,E6C,Cooperative cancellation including blocking channel wakeup,77.0,77.0,0,Partial,R100 retained. No additional score assigned.
+E6C-06,E6C,Managed cross-context value and typed issue transfer,96.0,97.0,1,Partial,"Growable list and nested record staging, verified snapshot of 131 records."
+E6C-07,E6C,General synchronization and lock ownership semantics,80.0,81.0,1,Partial,Lock ownership on runtime replicated graph copies across scheduling waves.
+E6C-08,E6C,Structured concurrency stress and race qualification,71.0,71.0,0,Partial,R100 retained. No additional score assigned.
+E6D-01,E6D,Native module-aware generic specialization contracts,88.0,88.5,0.5,Partial,"Native bound evaluation adds checked quotient, modulo and right associative power trees."
+E6D-02,E6D,Native resource parameter/result transfer ABI with transactional multi-argument commitment,78.0,78.0,0,Partial,R100 retained. No additional score assigned.
+E6D-03,E6D,Independent native resource-bearing routine interoperability,87.0,88.0,1,Partial,"External typed multi-family origin exporter to ILT1, verified with independently compiled clients."
+E6D-04,E6D,"Shared runtime identity, cache pins and ABI compatibility",70.0,70.0,0,Partial,R100 retained. No additional score assigned.
+E7-01,E7,Native compilation phase timings and profile tooling,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E7-02,E7,Verified compiler optimization and performance benchmarking,69.0,69.0,0,Partial,R100 retained. No additional score assigned.
+E7-03,E7,Editor diagnostics and syntax grammar,88.0,88.5,0.5,Partial,Precise channel syntax spans in the editor on six negative mutations.
+E7-04,E7,"Semantic hover, go-to-definition and advanced LSP features",83.0,83.0,0,Partial,R100 retained. No additional score assigned.
+E7-05,E7,Production source formatter,86.0,86.0,0,Partial,R100 retained. No additional score assigned.
+E7-06,E7,Production debugger integration,95.0,95.5,0.5,Partial,"Debugger channel capacity, depth, received value and multiple rollback breakpoints."
+E7-07,E7,"Developer documentation, tooling and examples",90.0,90.0,0,Partial,R100 retained. No additional score assigned.
+E7-08,E7,Linting and production developer workflow,77.0,77.0,0,Partial,R100 retained. No additional score assigned.
+E8-01,E8,Local Linux x86-64 strict C99 GCC and Clang builds,100.0,100.0,0,Complete,R100 retained. No additional score assigned.
+E8-02,E8,Final frozen normative IDIOM 1.0 specification,65.0,65.0,0,Partial,R100 retained. No additional score assigned.
+E8-03,E8,Hosted supported Linux distribution/toolchain matrix,3.0,3.0,0,Partial,R100 retained. No additional score assigned.
+E8-04,E8,"Sanitizer, resource stress and failure-injection qualification",93.0,93.0,0,Partial,R100 retained. No additional score assigned.
+E8-05,E8,Specification-wide regression and fuzz campaign,87.0,87.0,0,Partial,R100 retained. No additional score assigned.
+E8-06,E8,Reproducible Linux development distribution with complete release provenance,99.0,99.0,0,Partial,R100 retained. No additional score assigned.

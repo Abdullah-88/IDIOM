@@ -1,0 +1,14 @@
+module Maybe contains
+    export number
+    export message
+    export invert
+    routine number of type calculation taking n of type integer giving back optional integer implements
+        give back present of integer taking n
+    routine message of type calculation taking value of type string giving back optional string implements
+        give back present of string taking value
+    routine invert of type calculation taking value of type optional boolean giving back optional boolean implements
+        match value with
+            when present of boolean as flag of type boolean then
+                give back present of boolean taking not flag
+            when absent of boolean then
+                give back absent of boolean

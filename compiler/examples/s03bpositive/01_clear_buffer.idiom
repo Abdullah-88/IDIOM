@@ -1,0 +1,9 @@
+module BufferClear contains
+    routine main of type action implements
+        create mutable b of type text buffer set to empty text buffer
+        append text "hello" into b
+        create old of type string set to contents of b
+        clear text buffer b
+        append text "new" into b
+        show old
+        show contents of b

@@ -1,0 +1,13 @@
+module Family contains
+    export A
+    export B
+    export leaf
+    blueprint A defines
+        property value of type integer
+        property branches of type list of list of B
+    blueprint B defines
+        property payload of type A
+    routine leaf of type calculation taking n of type integer giving back A implements
+        give back build A providing
+            value as n
+            branches as empty list of list of B

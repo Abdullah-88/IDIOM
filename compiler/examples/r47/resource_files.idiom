@@ -1,0 +1,14 @@
+module ResourceFileExample contains
+    import writeBytes from StdResourceFiles
+    import readBytePrefix from StdResourceFiles
+    routine main of type action implements
+        create mutable data of type list of integer set to list of integer containing 0
+        append 255 into data
+        verify writeBytes taking "r47-example.bin" and data
+        create result of type optional list of integer set to readBytePrefix taking "r47-example.bin" and 10
+        match result with
+            when absent of list of integer then
+                verify false
+            when present of list of integer as bytes of type list of integer then
+                show length of bytes
+                show item at index 1 in bytes

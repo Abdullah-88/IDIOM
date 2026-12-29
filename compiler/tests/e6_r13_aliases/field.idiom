@@ -1,0 +1,14 @@
+module FieldLoans contains
+    blueprint Pair defines
+        property left_value of type integer
+        property right_value of type integer
+    routine main of type action implements
+        create mutable pair_value of type Pair set to build Pair providing
+            left_value as 10
+            right_value as 20
+        exclusive left_value from pair_value as parent_loan guarding
+            exclusive parent_loan as child_loan guarding
+                set child_loan to child_loan plus 3
+            verify parent_loan is 13
+        verify right_value from pair_value is 20
+        show left_value from pair_value

@@ -1,0 +1,9 @@
+module ScopedFiles contains
+    export firstByte
+    routine firstByte of type calculation taking file_name of type string giving back integer implements
+        attempt
+            create module_file of type FileResource set to read resource open at file_name
+            create byte_result of type integer set to read resource byte at module_file
+            give back byte_result
+        recover taking err of type FileResourceFailure then
+            give back negative 2

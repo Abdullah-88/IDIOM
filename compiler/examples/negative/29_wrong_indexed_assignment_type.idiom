@@ -1,0 +1,4 @@
+module Invalid contains
+    routine main of type action implements
+        create mutable n of type list of integer set to list of integer containing 1
+        set item at index 0 in n to "text"

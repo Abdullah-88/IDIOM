@@ -1,0 +1,18 @@
+module Requests contains
+    routine main of type action implements
+        attempt
+            create lookup of type DnsRequest set to start resolution of "127.0.0.1" at port 80
+            create child of type ProcessHandle set to start process at "/bin/echo" capturing output taking "ready"
+            create peer of type TcpStream set to start stream to "127.0.0.1" at port 38587
+            start exchange on peer sending hex argument at index 0 receiving 4 bytes within 5000 milliseconds
+            create inbox of type channel of integer set to 2
+            send 51 into inbox
+            show await first request within 2000 milliseconds
+            create number of type integer set to receive from inbox
+            show number
+            await all requests within 3000 milliseconds
+            create result of type ByteBuffer set to await exchange on peer
+            close stream peer
+            show result
+        recover taking failure of type AsyncFailure then
+            show failure

@@ -1,0 +1,35 @@
+module ConversionTest contains
+    import JsonTree from StdJsonTree
+    import jsonTreeInteger from StdJsonTree
+    import jsonTreeBoolean from StdJsonTree
+    routine printInteger of type action taking token of type string implements
+        create node of type JsonTree set to choice TreeNumber taking token
+        create result of type optional integer set to jsonTreeInteger taking node
+        match result with
+            when present of integer as value of type integer then
+                show value
+            when absent of integer then
+                show "absent"
+    routine printBoolean of type action taking node of type JsonTree implements
+        create result of type optional boolean set to jsonTreeBoolean taking node
+        match result with
+            when present of boolean as value of type boolean then
+                show value
+            when absent of boolean then
+                show "absent"
+    routine main of type action implements
+        perform printInteger taking "-9223372036854775808"
+        perform printInteger taking "9223372036854775807"
+        perform printInteger taking "9223372036854775808"
+        perform printInteger taking "-9223372036854775809"
+        perform printInteger taking "1e2"
+        perform printInteger taking "1.0"
+        perform printInteger taking "01"
+        perform printInteger taking "+1"
+        perform printInteger taking "-0"
+        create yes of type JsonTree set to choice TreeTrue
+        create no of type JsonTree set to choice TreeFalse
+        create nil of type JsonTree set to choice TreeNull
+        perform printBoolean taking yes
+        perform printBoolean taking no
+        perform printBoolean taking nil

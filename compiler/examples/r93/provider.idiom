@@ -1,0 +1,8 @@
+module Storage contains
+    blueprint Pair defines
+        property primary of type borrowed FileResource
+        property secondary of type borrowed FileResource
+    routine makePair of type calculation taking first of type borrowed FileResource giving back Pair implements
+        give back build Pair providing
+            primary as first
+            secondary as first

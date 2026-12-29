@@ -1,0 +1,21 @@
+module Net contains
+    routine main of type action implements
+        attempt
+            create server of type TcpListener set to read resource listen at 0
+            show read resource port at server
+            create first of type task handle set to start task accept at server
+            cancel task first
+            create second of type task handle set to start task accept at server
+            create client of type TcpResource set to await task second
+            create discarded of type task handle set to start task send 66 into client
+            cancel task discarded
+            create writer of type task handle set to start task send 65 into client
+            await task writer
+            create skipped of type task handle set to start task read byte at client
+            cancel task skipped
+            create reader of type task handle set to start task read byte at client
+            show await task reader
+            show read resource close at client
+            show read resource close at server
+        recover taking failure of type FileResourceFailure then
+            show "caught"

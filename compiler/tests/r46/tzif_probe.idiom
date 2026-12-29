@@ -1,0 +1,26 @@
+module TzifProbe contains
+    import readBytePrefix from StdResourceFiles
+    import TzifWindow from StdTzif
+    import tzifParseWindow from StdTzif
+    import tzifOffsetAt from StdTzif
+    routine load of type calculation taking filePath of type string giving back optional TzifWindow implements
+        create raw of type optional list of integer set to readBytePrefix taking filePath and 4096
+        match raw with
+            when absent of list of integer then
+                give back absent of TzifWindow
+            when present of list of integer as bytes of type list of integer then
+                if length of bytes is 4096 then
+                    give back absent of TzifWindow
+                give back tzifParseWindow taking bytes and 0 and 2000000000
+    routine main of type action implements
+        create result of type optional TzifWindow set to load taking argument at index 0
+        match result with
+            when absent of TzifWindow then
+                show "absent"
+            when present of TzifWindow as win of type TzifWindow then
+                create offset of type optional integer set to tzifOffsetAt taking win and 1000000000
+                match offset with
+                    when absent of integer then
+                        show "absent"
+                    when present of integer as minutes of type integer then
+                        show minutes

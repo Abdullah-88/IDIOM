@@ -1,0 +1,7 @@
+module Bytes contains
+    routine main of type action implements
+        create mutable output of type text buffer set to empty text buffer
+        append text text of byte 65 into output
+        append text text of byte 66 into output
+        append text text of byte 67 into output
+        show contents of output

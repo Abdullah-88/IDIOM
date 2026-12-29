@@ -1,0 +1,12 @@
+module Returning contains
+    blueprint Box defines
+        property x of type integer
+    routine take of type calculation taking value of type Box giving back Box implements
+        create consumed of type Box set to move value
+        give back move consumed
+    routine main of type action implements
+        create b of type Box set to build Box providing
+            x as 77
+        create c of type Box set to take taking b
+        show x from c
+        show x from b

@@ -1,0 +1,6 @@
+module Right contains
+    import adjust from Base
+    export rightValue
+    routine rightValue of type calculation taking n of type integer giving back integer implements
+        create shifted of type integer set to n plus 100
+        give back adjust taking shifted

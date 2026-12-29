@@ -1,0 +1,6 @@
+module Probe contains
+    routine main of type action implements
+        attempt
+            show "ok"
+        recover taking failure of type Problem then
+            show "error"

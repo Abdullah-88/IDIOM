@@ -1,0 +1,7 @@
+module Countdown contains
+    routine descend of type calculation generic over Owned and Count where Owned conforms to Resource and Count conforms to Integer taking owner of type Owned and remaining of type Count giving back Owned implements
+        if remaining greater than 0 then
+            create moved of type Owned set to descend taking owner and remaining minus 1
+            give back moved
+        otherwise
+            give back owner

@@ -1,0 +1,5 @@
+module Divide contains
+    routine main of type action implements
+        create min_value of type integer set to negative 9223372036854775808
+        create divisor of type integer set to negative 1
+        show min_value divided by divisor

@@ -1,0 +1,14 @@
+module Beta contains
+    export Detail
+    export Failure
+    export fail
+    blueprint Detail defines
+        property enabled of type boolean
+        property label of type string
+    issue Failure carries
+        property message of type Detail
+    routine fail of type action taking n of type integer implements
+        create payload of type Detail set to build Detail providing
+            enabled as true
+            label as text of integer n
+        raise Failure taking payload

@@ -1,0 +1,31 @@
+module StdDurations contains
+    import parseRfc3339Seconds from StdSystem
+    import formatRfc3339Seconds from StdSystem
+    import checkedAddInt from StdSafeInts
+    import checkedSubtractInt from StdSafeInts
+    export secondsBetween
+    export shiftUtc
+    routine secondsBetween of type calculation taking earlier of type string and later of type string giving back optional integer implements
+        create lhs of type optional integer set to parseRfc3339Seconds taking earlier
+        create rhs of type optional integer set to parseRfc3339Seconds taking later
+        match lhs with
+            when present of integer as startTime of type integer then
+                match rhs with
+                    when present of integer as stopTime of type integer then
+                        give back checkedSubtractInt taking stopTime and startTime
+                    when absent of integer then
+                        give back absent of integer
+            when absent of integer then
+                give back absent of integer
+    routine shiftUtc of type calculation taking stamp of type string and seconds of type integer giving back optional string implements
+        create parsed of type optional integer set to parseRfc3339Seconds taking stamp
+        match parsed with
+            when present of integer as base of type integer then
+                create shifted of type optional integer set to checkedAddInt taking base and seconds
+                match shifted with
+                    when present of integer as epoch of type integer then
+                        give back formatRfc3339Seconds taking epoch and 0
+                    when absent of integer then
+                        give back absent of string
+            when absent of integer then
+                give back absent of string

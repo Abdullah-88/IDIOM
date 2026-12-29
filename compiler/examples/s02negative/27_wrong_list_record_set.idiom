@@ -1,0 +1,6 @@
+module Bad contains
+    blueprint Point defines
+        property x of type integer
+    routine main of type action implements
+        create mutable xs of type list of Point set to empty list of Point
+        set item at index 0 in xs to 7

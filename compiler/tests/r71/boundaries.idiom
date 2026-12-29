@@ -1,0 +1,48 @@
+module Boundaries contains
+    import TextEntry from StdDictionary
+    import putText from StdDictionary
+    import removeText from StdDictionary
+    import getText from StdDictionary
+    import splitText from StdText
+    import replaceText from StdText
+    import hasSuffix from StdText
+    import findText from StdText
+    import trimText from StdText
+    import sortedUniqueInts from StdCollections
+    import differenceInts from StdCollections
+    import indexOfInt from StdCollections
+    routine main of type action implements
+        create entries of type list of TextEntry set to empty list of TextEntry
+        create updated of type list of TextEntry set to putText taking entries and "A" and ""
+        verify length of entries is 0
+        create result of type optional string set to getText taking updated and "A"
+        match result with
+            when present of string as value of type string then
+                verify value is ""
+            otherwise
+                verify false
+        create removed of type list of TextEntry set to removeText taking updated and "A"
+        create missing of type optional string set to getText taking removed and "A"
+        match missing with
+            when absent of string then
+                verify true
+            otherwise
+                verify false
+        create parts of type list of string set to splitText taking "::A::::" and "::"
+        verify length of parts is 4
+        create original of type string set to replaceText taking "abc" and "" and "x"
+        verify original is "abc"
+        create trimmed of type string set to trimText taking "   "
+        verify trimmed is ""
+        create position of type integer set to findText taking "abc" and "abcd"
+        verify position is negative 1
+        verify hasSuffix taking "abc" and ""
+        create blank of type list of integer set to empty list of integer
+        create resultSet of type list of integer set to sortedUniqueInts taking blank
+        verify length of resultSet is 0
+        create whereValue of type integer set to indexOfInt taking blank and 1
+        verify whereValue is negative 1
+        create same of type list of integer set to list of integer containing 5
+        create remaining of type list of integer set to differenceInts taking same and same
+        verify length of remaining is 0
+        show "OK"

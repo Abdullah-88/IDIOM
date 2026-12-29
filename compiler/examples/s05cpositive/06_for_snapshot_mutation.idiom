@@ -1,0 +1,9 @@
+module Iteration contains
+    routine main of type action implements
+        create mutable values of type list of string set to empty list of string
+        append "a" into values
+        append "b" into values
+        for every item_value of type string in values loop
+            show item_value
+            append "x" into values
+        show length of values

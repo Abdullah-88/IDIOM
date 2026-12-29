@@ -1,0 +1,27 @@
+module Registry contains
+    import IntEntry from StdIntMap
+    import putValueInt from StdIntMap
+    import lookupValueInt from StdIntMap
+    import commonByKeyInt from StdIntMap
+    import unionByKeyInt from StdIntMap
+    import BoolEntry from StdBoolMap
+    import putValueBool from StdBoolMap
+    routine main of type action implements
+        create mutable names of type list of IntEntry of string set to empty list of IntEntry of string
+        set names to putValueInt of type string taking names and 7 and "Ada"
+        create mutable more of type list of IntEntry of string set to names
+        set more to putValueInt of type string taking more and 7 and "Noor"
+        set more to putValueInt of type string taking more and 8 and "Ali"
+        create united of type list of IntEntry of string set to unionByKeyInt of type string taking names and more
+        create shared of type list of IntEntry of string set to commonByKeyInt of type string taking names and more
+        show length of united
+        show length of shared
+        create found of type optional string set to lookupValueInt of type string taking united and 7
+        match found with
+            when present of string as label of type string then
+                show label
+            otherwise
+                show "missing"
+        create mutable flags of type list of BoolEntry of integer set to empty list of BoolEntry of integer
+        set flags to putValueBool of type integer taking flags and true and 42
+        show length of flags

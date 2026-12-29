@@ -1,0 +1,29 @@
+module StdTreeEdit contains
+    import Tree from StdTree
+    import branchNode from StdTree
+    export replaceSubtree
+    routine rebuildPath of type calculation generic over T taking root of type Tree of T and indices of type list of integer and depth of type integer and replacement of type Tree of T giving back Tree of T implements
+        if depth is length of indices then
+            give back replacement
+        create selected of type integer set to item at index depth in indices
+        create branches of type list of Tree of T set to children from root
+        create mutable edited of type list of Tree of T set to empty list of Tree of T
+        create mutable position of type integer set to 0
+        for every child of type Tree of T in branches loop
+            if position is selected then
+                create nextDepth of type integer set to depth plus 1
+                create updated of type Tree of T set to rebuildPath of type T taking child and indices and nextDepth and replacement
+                append updated into edited
+            otherwise
+                append child into edited
+            set position to position plus 1
+        give back branchNode of type T taking payload from root and edited
+    routine replaceSubtree of type calculation generic over T taking root of type Tree of T and indices of type list of integer and replacement of type Tree of T giving back optional Tree of T implements
+        create mutable current of type Tree of T set to root
+        for every indexValue of type integer in indices loop
+            create branches of type list of Tree of T set to children from current
+            if indexValue less than 0 or indexValue at least length of branches then
+                give back absent of Tree of T
+            set current to item at index indexValue in branches
+        create result of type Tree of T set to rebuildPath of type T taking root and indices and 0 and replacement
+        give back present of Tree of T taking result

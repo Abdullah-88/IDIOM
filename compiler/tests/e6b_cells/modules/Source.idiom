@@ -1,0 +1,7 @@
+module Source contains
+    export Record
+    export Fault
+    blueprint Record defines
+        property words of type list of string
+    issue Fault carries
+        property message of type integer

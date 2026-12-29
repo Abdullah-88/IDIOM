@@ -1,0 +1,11 @@
+module Normal contains
+    issue Failure carries
+        property message of type string
+    routine main of type action implements
+        create mutable label of type string set to "before"
+        attempt
+            show label
+        recover taking err of type Failure then
+            show "unexpected"
+        set label to "after"
+        show label

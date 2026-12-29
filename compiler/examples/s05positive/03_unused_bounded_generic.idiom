@@ -1,0 +1,13 @@
+module S05 contains
+    blueprint Note defines
+        property number of type integer
+    contract Describable abstracts
+        routine describe of type calculation taking value of type Self giving back string
+    implementation Describable for Note supplies
+        routine describe of type calculation taking value of type Note giving back string implements
+            give back "ok"
+    routine label of type calculation generic over T where T conforms to Describable taking value of type T giving back string implements
+        create result of type string set to describe taking value
+        give back result
+    routine main of type action implements
+        show "ready"

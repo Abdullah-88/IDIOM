@@ -1,0 +1,20 @@
+module Worker contains
+    export reportValue
+    blueprint Detail defines
+        property code of type integer
+        property words of type list of string
+    resource family Tracked payload Detail acquire makeDetail dispose dropDetail
+    routine makeDetail of type calculation taking n of type integer giving back Detail implements
+        give back build Detail providing
+            code as n
+            words as list of string containing text of integer n
+    routine dropDetail of type action taking payload_record of type Detail implements
+        show code from payload_record
+        show item at index 0 in words from payload_record
+    routine reportValue of type action taking n of type integer implements
+        resources
+            create owner_parent of type resource Tracked set to read resource open Tracked at n
+            resources
+                create owner_child of type resource Tracked set to read resource transfer at owner_parent
+                create snapshot of type Detail set to read resource payload at owner_child
+                show code from snapshot

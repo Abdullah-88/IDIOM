@@ -1,0 +1,9 @@
+module App contains
+    import firstByte from ScopedFiles
+    routine main of type action implements
+        create mutable count of type integer set to 0
+        while count less than 200 loop
+            create got of type integer set to firstByte taking "/dev/zero"
+            verify got is 0
+            set count to count plus 1
+        show "resource module passed"

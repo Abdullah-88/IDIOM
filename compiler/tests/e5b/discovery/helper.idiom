@@ -1,0 +1,3 @@
+module Helper contains
+    routine utility of type calculation giving back integer implements
+        give back 1

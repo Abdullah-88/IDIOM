@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "source_sha256": "aa0eb93599a2a29f776ff1f45152da381145d4b4f3d63068b271d55bd6bc47de",
+  "parts": [
+    {
+      "name": "00-schema-and-primitives.part",
+      "bytes": 92609,
+      "sha256": "8ae992938e4903d250ed346509354aaf339dc31b740f62980981330a8b4eb1ae",
+      "first_line": 1,
+      "lines": 1551
+    },
+    {
+      "name": "10-c99-lowering.part",
+      "bytes": 194610,
+      "sha256": "3acfd2ab774c1e4776ddb8436ab78bea0946ad1b546f3ef27cbbcc845f7dc409",
+      "first_line": 1552,
+      "lines": 2726
+    },
+    {
+      "name": "20-layout-and-validation.part",
+      "bytes": 264098,
+      "sha256": "dc352f6f6557fb2c78781dd1801244718b97c5aed444d14c6c47cefb040ffc20",
+      "first_line": 4278,
+      "lines": 3688
+    },
+    {
+      "name": "30-lexer-and-parser.part",
+      "bytes": 319707,
+      "sha256": "53da07ab59f5e4dbd82acafd57d95f04889582bf0cdea3cbd540500f90d33277",
+      "first_line": 7966,
+      "lines": 4736
+    },
+    {
+      "name": "40-generics.part",
+      "bytes": 248250,
+      "sha256": "1bc30b486d26c04785f93e37300b95d9865a594bcf45ebb8a56edc6eb6a95d71",
+      "first_line": 12702,
+      "lines": 3608
+    },
+    {
+      "name": "50-resource-admission.part",
+      "bytes": 55372,
+      "sha256": "8a48fbb169dfeba8cb3bb33d114ffd9c07701e704f381c2cd5375c9ad0d660ff",
+      "first_line": 16310,
+      "lines": 755
+    },
+    {
+      "name": "60-operation-cfg-and-cleanup.part",
+      "bytes": 278469,
+      "sha256": "d2f265af3eced1889bfe742b0311a839a35befb267c70582247508564d70b4c9",
+      "first_line": 17065,
+      "lines": 4038
+    },
+    {
+      "name": "70-driver-and-pipeline.part",
+      "bytes": 287434,
+      "sha256": "a940f1305fadcb0e2cd2f2d4e31ec72e319e40536d14ff463af2aaa0fcbdba35",
+      "first_line": 21103,
+      "lines": 4281
+    }
+  ]
+}

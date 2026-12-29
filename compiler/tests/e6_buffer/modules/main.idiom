@@ -1,0 +1,5 @@
+module Main contains
+    import probe from BufferOps
+    routine main of type action implements
+        show probe taking 32
+        show probe taking 0

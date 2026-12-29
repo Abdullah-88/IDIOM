@@ -1,0 +1,44 @@
+module PrefixProbe contains
+    import readBytePrefix from StdResourceFiles
+    routine probe of type action taking pathText of type string and limit of type integer implements
+        create got of type optional list of integer set to readBytePrefix from StdResourceFiles taking pathText and limit
+        match got with
+            when absent of list of integer then
+                show "absent"
+            when present of list of integer as bytes of type list of integer then
+                show length of bytes
+                create mutable idx of type integer set to 0
+                while idx less than length of bytes loop
+                    show item at index idx in bytes
+                    set idx to idx plus 1
+    routine main of type action implements
+        create pathText of type string set to argument at index 0
+        create emptyPath of type string set to argument at index 1
+        create missingPath of type string set to argument at index 2
+        create dirPath of type string set to argument at index 3
+        perform probe taking pathText and 0
+        perform probe taking pathText and 3
+        perform probe taking pathText and 10
+        perform probe taking emptyPath and 10
+        perform probe taking missingPath and 3
+        perform probe taking dirPath and 3
+        perform probe taking pathText and negative 1
+        perform probe taking pathText and 4097
+        create longResult of type optional list of integer set to readBytePrefix taking "/dev/zero" and 4096
+        match longResult with
+            when absent of list of integer then
+                verify false
+            when present of list of integer as longBytes of type list of integer then
+                verify length of longBytes is 4096
+                verify item at index 4095 in longBytes is 0
+        create mutable i of type integer set to 0
+        while i less than 400 loop
+            create got of type optional list of integer set to readBytePrefix taking pathText and 3
+            match got with
+                when absent of list of integer then
+                    verify false
+                when present of list of integer as bytes of type list of integer then
+                    verify length of bytes is 3
+                    verify item at index 2 in bytes is 255
+            set i to i plus 1
+        show i

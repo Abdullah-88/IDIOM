@@ -1,0 +1,18 @@
+module NestedAttachment contains
+    blueprint Leaf defines
+        property value of type integer
+    blueprint Inner defines
+        property leaf of type Leaf
+    blueprint Outer defines
+        property inner of type Inner
+    routine main of type action implements
+        create mutable source of type Outer set to build Outer providing
+            inner as build Inner providing
+                leaf as build Leaf providing
+                    value as 7
+        create initial of type Leaf set to build Leaf providing
+            value as 9
+        create mutable xs of type list of Leaf set to list of Leaf containing initial
+        set item at index 0 in xs to 7
+        create observed of type Leaf set to item at index 0 in xs
+        show value from observed

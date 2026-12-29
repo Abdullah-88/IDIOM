@@ -1,0 +1,4 @@
+module Shop contains
+    import increment from MathTools as Math
+    routine main of type action implements
+        show increment from Math taking 41

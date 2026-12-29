@@ -1,0 +1,96 @@
+module StdText contains
+    export findText
+    export containsText
+    export hasSuffix
+    export trimText
+    export splitText
+    export replaceText
+    export hasPrefix
+    export joinText
+    routine hasPrefix of type calculation taking valueText of type string and prefixText of type string giving back boolean implements
+        if length of prefixText greater than length of valueText then
+            give back false
+        create mutable i of type integer set to 0
+        while i less than length of prefixText loop
+            create lhs of type integer set to byte at index i in valueText
+            create rhs of type integer set to byte at index i in prefixText
+            if lhs is not rhs then
+                give back false
+            set i to i plus 1
+        give back true
+    routine joinText of type calculation taking parts of type list of string and separator of type string giving back string implements
+        create mutable buf of type text buffer set to empty text buffer
+        create mutable firstPart of type boolean set to true
+        for every part of type string in parts loop
+            if not firstPart then
+                append text separator into buf
+            append text part into buf
+            set firstPart to false
+        give back contents of buf
+    routine locateText of type calculation taking sourceText of type string and needle of type string and offset of type integer giving back integer implements
+        create mutable cursor of type integer set to offset
+        create width of type integer set to length of needle
+        create limit of type integer set to length of sourceText minus width
+        while cursor at most limit loop
+            create mutable matched of type integer set to 0
+            while matched less than width loop
+                create atByte of type integer set to cursor plus matched
+                create lhs of type integer set to byte at index atByte in sourceText
+                create rhs of type integer set to byte at index matched in needle
+                if lhs is not rhs then
+                    break
+                set matched to matched plus 1
+            if matched is width then
+                give back cursor
+            set cursor to cursor plus 1
+        give back negative 1
+    routine findText of type calculation taking sourceText of type string and needle of type string giving back integer implements
+        give back locateText taking sourceText and needle and 0
+    routine containsText of type calculation taking sourceText of type string and needle of type string giving back boolean implements
+        create foundAt of type integer set to findText taking sourceText and needle
+        give back foundAt at least 0
+    routine hasSuffix of type calculation taking sourceText of type string and suffix of type string giving back boolean implements
+        create offset of type integer set to length of sourceText minus length of suffix
+        if offset less than 0 then
+            give back false
+        create foundAt of type integer set to locateText taking sourceText and suffix and offset
+        give back foundAt is offset
+    routine whiteByte of type calculation taking code of type integer giving back boolean implements
+        if code is 32 then
+            give back true
+        give back code at least 9 and code at most 13
+    routine trimText of type calculation taking sourceText of type string giving back string implements
+        create mutable lo of type integer set to 0
+        create mutable hi of type integer set to length of sourceText
+        while lo less than hi loop
+            create code of type integer set to byte at index lo in sourceText
+            if not whiteByte taking code then
+                break
+            set lo to lo plus 1
+        while hi greater than lo loop
+            create lastByte of type integer set to hi minus 1
+            create code of type integer set to byte at index lastByte in sourceText
+            if not whiteByte taking code then
+                break
+            set hi to lastByte
+        create width of type integer set to hi minus lo
+        give back slice of sourceText from index mathematical(lo) taking width
+    routine splitText of type calculation taking sourceText of type string and separator of type string giving back list of string implements
+        create mutable parts of type list of string set to empty list of string
+        create mutable cursor of type integer set to 0
+        create width of type integer set to length of separator
+        while width greater than 0 loop
+            create foundAt of type integer set to locateText taking sourceText and separator and cursor
+            if foundAt less than 0 then
+                break
+            create span of type integer set to foundAt minus cursor
+            create segment of type string set to slice of sourceText from index mathematical(cursor) taking span
+            append segment into parts
+            set cursor to foundAt plus width
+        create remaining of type integer set to length of sourceText minus cursor
+        create tailText of type string set to slice of sourceText from index mathematical(cursor) taking remaining
+        append tailText into parts
+        give back parts
+    routine replaceText of type calculation taking sourceText of type string and needle of type string and replacement of type string giving back string implements
+        create parts of type list of string set to splitText taking sourceText and needle
+        give back joinText taking parts and replacement

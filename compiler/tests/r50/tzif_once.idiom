@@ -1,0 +1,28 @@
+module TzifFileTest contains
+    import tzifLoadWindow from StdTzifFiles
+    import TzifWindow from StdTzif
+    import tzifOffsetAt from StdTzif
+    routine main of type action implements
+        create mutable count of type integer set to 0
+        while count less than 1 loop
+            create result of type optional TzifWindow set to tzifLoadWindow taking argument at index 0 and 1704067200 and 1735689600
+            match result with
+                when absent of TzifWindow then
+                    if count is 0 then
+                        show "absent"
+                when present of TzifWindow as window of type TzifWindow then
+                    create early of type optional integer set to tzifOffsetAt taking window and 1710053999
+                    create late of type optional integer set to tzifOffsetAt taking window and 1730613600
+                    match early with
+                        when absent of integer then
+                            verify false
+                        when present of integer as minutes of type integer then
+                            if count is 0 then
+                                show minutes
+                    match late with
+                        when absent of integer then
+                            verify false
+                        when present of integer as minutes of type integer then
+                            if count is 0 then
+                                show minutes
+            set count to count plus 1

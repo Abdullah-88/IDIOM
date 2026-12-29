@@ -1,0 +1,4 @@
+module Strings contains
+    routine main of type action implements
+        create city of type string set to "Erbil"
+        show length of city

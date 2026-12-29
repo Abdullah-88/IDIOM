@@ -1,0 +1,7 @@
+module Flow contains
+    routine f of type calculation generic over T taking x of type T giving back T implements
+        if true then
+            create y of type T set to x
+        give back y
+    routine main of type action implements
+        show f of type integer taking 7

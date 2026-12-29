@@ -1,0 +1,21 @@
+module ExactRaises contains
+    issue Fault carries
+        property message of type string
+    resource family Tracked payload integer acquire makeTracked dispose dropTracked
+    routine makeTracked of type calculation taking value_number of type integer giving back integer implements
+        give back value_number
+    routine dropTracked of type action taking payload_number of type integer implements
+        show payload_number
+    routine choose of type action taking first of type boolean implements
+        attempt
+            resources
+                create tracked of type resource Tracked set to read resource open Tracked at 101
+                if first then
+                    raise Fault taking "first"
+                otherwise
+                    raise Fault taking "second"
+        recover taking err of type Fault then
+            show message from err
+    routine main of type action implements
+        perform choose taking true
+        perform choose taking false

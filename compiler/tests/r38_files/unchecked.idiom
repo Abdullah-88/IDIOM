@@ -1,0 +1,4 @@
+module UncheckedBinary contains
+    routine main of type action implements
+        create bytes of type list of integer set to list of integer containing 1
+        write file at "unused" containing bytes

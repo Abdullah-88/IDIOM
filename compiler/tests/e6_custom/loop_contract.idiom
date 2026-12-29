@@ -1,0 +1,16 @@
+module LoopContract contains
+    resource family Tracked payload integer acquire makeTracked dispose dropTracked
+    routine makeTracked of type calculation taking input_number of type integer giving back integer implements
+        give back input_number
+    routine dropTracked of type action taking payload_number of type integer implements
+        if payload_number is 199 then
+            show payload_number
+    routine main of type action implements
+        create mutable counter of type integer set to 0
+        while counter less than 200 loop
+            resources
+                create loop_contract of type resource Tracked set to read resource open Tracked at counter
+                create loop_file of type FileResource set to read resource open at "/dev/zero"
+                set counter to counter plus 1
+                continue
+        show counter

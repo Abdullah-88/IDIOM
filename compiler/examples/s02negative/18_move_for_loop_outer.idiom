@@ -1,0 +1,9 @@
+module Bad contains
+    blueprint Point defines
+        property x of type integer
+    routine main of type action implements
+        create mutable p of type Point set to build Point providing
+            x as 1
+        create xs of type list of integer set to list of integer containing 1
+        for every n of type integer in xs loop
+            create b of type Point set to move p

@@ -1,0 +1,29 @@
+module Multiple contains
+    issue TextFault carries
+        property message of type string
+    issue NumberFault carries
+        property message of type integer
+    issue FlagFault carries
+        property message of type boolean
+    routine main of type action implements
+        attempt
+            raise NumberFault taking negative 9223372036854775808
+        recover taking err of type TextFault then
+            show "wrong text"
+        recover taking err of type NumberFault then
+            show message from err
+        recover taking err of type FlagFault then
+            show "wrong flag"
+        attempt
+            raise FlagFault taking false
+        recover taking err of type TextFault then
+            show "wrong text"
+        recover taking err of type FlagFault then
+            show message from err
+        attempt
+            raise TextFault taking "hello"
+        recover taking err of type TextFault then
+            show message from err
+        recover taking err of type FlagFault then
+            show "wrong flag"
+        show "done"

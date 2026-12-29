@@ -1,0 +1,10 @@
+module CopyDemo contains
+    blueprint Point defines
+        property x of type integer
+    routine main of type action implements
+        create mutable p of type Point set to build Point providing
+            x as 5
+        create q of type Point set to p
+        set x from p to 7
+        show x from q
+        show x from p

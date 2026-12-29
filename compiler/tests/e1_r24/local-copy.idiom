@@ -1,0 +1,11 @@
+module Probe contains
+    routine edit of type calculation taking inputValues of type list of integer giving back integer implements
+        create mutable localValues of type list of integer set to inputValues
+        set item at index 0 in localValues to 77
+        append 9 into localValues
+        give back item at index 0 in localValues plus length of localValues
+    routine main of type action implements
+        create sourceValues of type list of integer set to list of integer containing 4
+        show interpolate "{edit taking sourceValues}"
+        show item at index 0 in sourceValues
+        show length of sourceValues

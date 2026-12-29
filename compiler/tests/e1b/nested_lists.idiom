@@ -1,0 +1,18 @@
+module NestedLists contains
+    blueprint Grid defines
+        property rows of type list of list of integer
+    routine main of type action implements
+        create mutable row of type list of integer set to list of integer containing 7
+        create mutable grid of type list of list of integer set to list of list of integer containing row
+        append 8 into row
+        create copy of type list of list of integer set to grid
+        set item at index 0 in grid to row
+        create first of type list of integer set to item at index 0 in copy
+        show length of first
+        create second of type list of integer set to item at index 0 in grid
+        show length of second
+        create box of type Grid set to build Grid providing
+            rows as grid
+        show length of rows from box
+        for every values of type list of integer in grid loop
+            show item at index 1 in values

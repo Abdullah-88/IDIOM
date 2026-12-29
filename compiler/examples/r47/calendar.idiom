@@ -1,0 +1,21 @@
+module DateTest contains
+    import UtcCalendar from StdSystem
+    import parseUtcOrdinalDate from StdSystem
+    import parseUtcWeekDate from StdSystem
+    import utcToEpoch from StdSystem
+    routine main of type action implements
+        create mutable civilValue of type optional UtcCalendar set to absent of UtcCalendar
+        if argument at index 0 is "ordinal" then
+            set civilValue to parseUtcOrdinalDate taking argument at index 1
+        otherwise
+            set civilValue to parseUtcWeekDate taking argument at index 1
+        match civilValue with
+            when absent of UtcCalendar then
+                show "absent"
+            when present of UtcCalendar as civil of type UtcCalendar then
+                create epochValue of type optional integer set to utcToEpoch taking civil
+                match epochValue with
+                    when absent of integer then
+                        show "absent"
+                    when present of integer as epoch of type integer then
+                        show epoch

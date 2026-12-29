@@ -1,0 +1,20 @@
+{
+  "26_wrong_assignment_type.idiom": "S0-T004",
+  "27_wrong_assignment_from_call.idiom": "S0-T004",
+  "28_wrong_append_type.idiom": "S0-T004",
+  "29_wrong_indexed_assignment_type.idiom": "S0-T004",
+  "30_wrong_return_type.idiom": "S0-T004",
+  "31_non_boolean_if.idiom": "S0-T004",
+  "32_non_boolean_while.idiom": "S0-T004",
+  "33_assign_immutable_list.idiom": "S0-T006",
+  "34_redeclare_same_scope.idiom": "S0-T002",
+  "35_oversize_integer.idiom": "S0-T008",
+  "36_type_parameter_deferred.idiom": "S0-P006",
+  "37_bad_for_nonlist.idiom": "S0-T004",
+  "38_missing_main.idiom": "S0-T001",
+  "39_unknown_export.idiom": "S0-T001",
+  "40_wrong_calculation_invoked.idiom": "S0-T004",
+  "41_return_action.idiom": "S0-T007",
+  "42_int_boolean_comparison.idiom": "S0-T004",
+  "43_immutable_for_variable.idiom": "S0-T006"
+}

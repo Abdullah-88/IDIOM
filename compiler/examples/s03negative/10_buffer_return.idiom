@@ -1,0 +1,5 @@
+module Bad contains
+    routine sample of type calculation giving back text buffer implements
+        give back empty text buffer
+    routine main of type action implements
+        show 1

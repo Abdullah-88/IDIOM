@@ -1,0 +1,6 @@
+module Bad contains
+    routine identity of type calculation generic over T taking value of type T giving back T implements
+        give back value
+    routine main of type action implements
+        create result of type string set to identity of type integer taking 1
+        show result

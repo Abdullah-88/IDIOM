@@ -1,0 +1,14 @@
+module LoopHandle contains
+    routine worker of type calculation taking n of type integer giving back integer implements
+        give back n plus 1
+    routine main of type action implements
+        create mutable i of type integer set to 0
+        while i less than 5 loop
+            attempt
+                create ticket of type task handle set to start task worker taking i
+                create result of type integer set to join task ticket
+                verify result is i plus 1
+            recover taking err of type TaskFailure then
+                show message from err
+            set i to i plus 1
+        show i

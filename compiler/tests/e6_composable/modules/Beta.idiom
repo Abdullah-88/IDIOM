@@ -1,0 +1,9 @@
+module Beta contains
+    export Reader
+    export betaByte
+    resource family Reader
+    routine betaByte of type calculation taking file_name of type string giving back integer implements
+        resources
+            create Beta_file of type resource Reader set to read resource open Reader at file_name
+            create Beta_byte of type integer set to read resource byte at Beta_file
+            give back Beta_byte

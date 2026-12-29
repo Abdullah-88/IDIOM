@@ -1,0 +1,30 @@
+module NativeTransfer contains
+    blueprint Detail defines
+        property code of type integer
+        property words of type list of string
+    resource family Tracked payload Detail acquire makeDetail dispose dropDetail
+    routine makeDetail of type calculation taking input_number of type integer giving back Detail implements
+        show "construct"
+        create rendered of type string set to text of integer input_number
+        give back build Detail providing
+            code as input_number
+            words as list of string containing rendered
+    routine dropDetail of type action taking payload_record of type Detail implements
+        show "dispose"
+        show code from payload_record
+        show item at index 0 in words from payload_record
+    routine main of type action implements
+        attempt
+            resources
+                create other_owner of type resource Tracked set to read resource open Tracked at 55
+                resources
+                    create child_owner of type resource Tracked set to read resource open Tracked at 41
+                    show read resource promote at child_owner
+                create parent_owner of type resource Tracked set to read resource receive Tracked at "child_owner"
+                create snap of type Detail set to read resource payload at parent_owner
+                show code from snap
+                show item at index 0 in words from snap
+                show "parent done"
+        recover taking err of type FileResourceFailure then
+            show "recovered"
+        show "done"

@@ -1,0 +1,23 @@
+module StdTreeIndex contains
+    import Tree from StdTree
+    import branchNode from StdTree
+    export subtreeSizes
+    export truncateTree
+    routine subtreeSizes of type calculation generic over T taking root of type Tree of T giving back Tree of integer implements
+        create mutable total of type integer set to 1
+        create mutable sizes of type list of Tree of integer set to empty list of Tree of integer
+        create branches of type list of Tree of T set to children from root
+        for every child of type Tree of T in branches loop
+            create indexed of type Tree of integer set to subtreeSizes of type T taking child
+            set total to total plus payload from indexed
+            append indexed into sizes
+        give back branchNode of type integer taking total and sizes
+    routine truncateTree of type calculation generic over T taking root of type Tree of T and depth of type integer giving back Tree of T implements
+        create mutable kept of type list of Tree of T set to empty list of Tree of T
+        if depth greater than 0 then
+            create branches of type list of Tree of T set to children from root
+            create nextDepth of type integer set to depth minus 1
+            for every child of type Tree of T in branches loop
+                create smaller of type Tree of T set to truncateTree of type T taking child and nextDepth
+                append smaller into kept
+        give back branchNode of type T taking payload from root and kept

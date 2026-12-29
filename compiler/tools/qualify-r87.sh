@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Run the R87 integration suites against an extracted distribution.
+set -euo pipefail
+test "$#" = 2 || { echo 'usage: qualify-r87.sh R87_ROOT NEW_OUTPUT' >&2;exit 2; }
+root=$(realpath "$1")
+out=$(realpath -m "$2")
+cd "$root"
+sha256sum --quiet -c SHA256SUMS
+mkdir "$out"
+export PYTHONDONTWRITEBYTECODE=1
+export IDIOM_RUNTIME_DIR="$root/share/idiom/runtime"
+export IDIOM_STDLIB_DIR="$root/share/idiom/stdlib"
+cd source
+sha256sum --quiet -c tests/r87/profile.sha256
+tools/assemble-native-source.sh --check
+bash tests/r83/abi.sh
+bash tests/r84/abi.sh
+bash tests/r86/abi.sh
+python3 -B tests/r87/platform.py
+for cc in gcc clang;do
+    export IDIOM_CC=$cc
+    exe="$root/bin/idiom"
+    if [ "$cc" = clang ];then exe="$exe-clang";fi
+    "$exe" doctor
+    for t in check diagnostics editor step;do python3 -B tests/r87/$t.py "$exe";done
+    python3 -B tests/r87/network.py "$exe" "$cc"
+    python3 -B tests/r87/recovery.py "$exe" "$cc"
+    python3 -B tests/r86/check.py "$exe"
+    python3 -B tests/r86/limits.py "$exe"
+    python3 -B tests/r86/network.py "$exe" "$cc"
+    python3 -B tests/r86/diagnostics.py "$exe"
+    python3 -B tests/r85/check.py "$exe"
+    python3 -B tests/r85/diagnostics.py "$exe"
+    python3 -B tests/r85/network.py "$exe" "$cc"
+    python3 -B tests/r85/workflow.py "$exe"
+    python3 -B tests/r84/check.py "$exe"
+    python3 -B tests/r84/arms.py "$exe"
+    python3 -B tests/r84/event.py "$exe" "$cc"
+    python3 -B tests/r84/format.py "$exe"
+    python3 -B tests/r83/check.py "$exe"
+    python3 -B tests/r83/edges.py "$exe"
+    python3 -B tests/r83/rollback.py "$exe"
+    python3 -B tests/r83/stress.py "$exe" "$cc"
+    python3 -B tests/r82/check.py "$exe"
+    python3 -B tests/r82/boundaries.py "$exe"
+    python3 -B tests/r82/recovery.py "$exe"
+    python3 -B tests/r82/stress.py "$exe" "$cc"
+    python3 -B tests/r81/check.py "$exe"
+    python3 -B tests/r81/ownership.py "$exe"
+    python3 -B tests/r82/diagnostics.py "$exe"
+    python3 -B tests/r81/stress.py "$exe" "$cc"
+    for test in check guards cache boundaries;do python3 -B "tests/r80/$test.py" "$exe";done
+    python3 -B tests/r80/stream.py "$exe" "$cc"
+    for test in check modes forwarding;do
+        python3 -B "tests/r79/$test.py" "$exe"
+    done
+    python3 -B tests/r79/recovery.py "$exe" "$cc"
+    for test in check graphs origins;do
+        python3 -B "tests/r78/$test.py" "$exe"
+    done
+    python3 -B tests/r78/sanitize.py "$exe" "$cc"
+    python3 -B tests/r78/depth.py "$exe" "$out/$cc-depth.json"
+    python3 -B tests/r74/corpus.py "$exe"
+done
+python3 -B tests/r79/cross.py "$root/bin/idiom" "$root/bin/idiom-clang"
+python3 -B tests/r80/matrix.py "$root/bin/idiom" "$root/bin/idiom-clang"
+python3 -B tests/r81/matrix.py "$root/bin/idiom" "$root/bin/idiom-clang"
+python3 -B tests/r81/cross.py "$root/bin/idiom" "$root/bin/idiom-clang"
+python3 -B tests/r82/matrix.py "$root/bin/idiom" "$root/bin/idiom-clang"
+python3 -B tests/r82/cross.py "$root/bin/idiom" "$root/bin/idiom-clang"
+for t in matrix cross;do python3 -B tests/r83/$t.py "$root/bin/idiom" "$root/bin/idiom-clang";done
+for t in matrix cross;do python3 -B tests/r84/$t.py "$root/bin/idiom" "$root/bin/idiom-clang";done
+for t in matrix cross;do python3 -B tests/r85/$t.py "$root/bin/idiom" "$root/bin/idiom-clang";done
+for t in matrix cross;do python3 -B tests/r86/$t.py "$root/bin/idiom" "$root/bin/idiom-clang";done
+for t in matrix cross;do python3 -B tests/r87/$t.py "$root/bin/idiom" "$root/bin/idiom-clang";done
+python3 -B tests/r87/tree.py "$root/bin/idiom" "$root/bin/idiom-clang"

@@ -1,0 +1,21 @@
+module TimeTool contains
+    import secondsBetween from StdDurations
+    import shiftUtc from StdDurations
+    routine main of type action implements
+        if number of arguments is 2 then
+            create lhs of type string set to argument at index 0
+            create rhs of type string set to argument at index 1
+            create difference of type optional integer set to secondsBetween taking lhs and rhs
+            match difference with
+                when present of integer as delta of type integer then
+                    show delta
+                    create shifted of type optional string set to shiftUtc taking lhs and delta
+                    match shifted with
+                        when present of string as timestamp of type string then
+                            show timestamp
+                        when absent of string then
+                            show "Out of range"
+                when absent of integer then
+                    show "Invalid timestamp"
+        otherwise
+            show "Usage: time START END"

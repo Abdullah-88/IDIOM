@@ -1,0 +1,3 @@
+module BadWrite contains
+    routine main of type action implements
+        write file at "missing-dir/out.txt" containing "hello"

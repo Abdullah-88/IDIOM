@@ -1,0 +1,12 @@
+module OperandOrder contains
+    blueprint Pair defines
+        property leftValue of type integer
+        property rightValue of type integer
+    routine mark of type calculation taking n of type integer giving back integer implements
+        show n
+        give back n
+    routine main of type action implements
+        create pair of type Pair set to build Pair providing
+            rightValue as mark taking 2
+            leftValue as mark taking 1
+        show leftValue from pair plus rightValue from pair

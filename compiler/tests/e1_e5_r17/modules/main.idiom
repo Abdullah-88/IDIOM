@@ -1,0 +1,19 @@
+module ImportedPatterns contains
+    import Inner from Payloads as Types
+    import Outer from Payloads as Types
+    import Packet from Payloads as Types
+    routine main of type action implements
+        create inner of type Inner set to build Inner providing
+            labelText as "imported"
+            amount as 73
+        create outer of type Outer set to build Outer providing
+            child as inner
+            flag as true
+        create packet of type Packet set to choice Wrapped from Packet from Types taking outer
+        match packet with
+            when Wrapped from Packet from Types as (child as (labelText as label of type string and amount as number of type integer) and flag as enabled of type boolean) then
+                show label
+                show number
+                show enabled
+            when Missing from Packet from Types then
+                show "missing"

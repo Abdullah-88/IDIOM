@@ -1,0 +1,4 @@
+module Inspect contains
+    routine inspect of type calculation generic over Owned and Number taking input of type Owned and count of type Number giving back Owned implements
+        show count
+        give back input

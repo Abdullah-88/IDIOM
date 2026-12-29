@@ -1,0 +1,33 @@
+module StockReport contains
+    import applyChanges from Ledger
+    import CsvRow from StdCsv
+    import formatCsv from StdCsv
+    import readCsvChecked from StdCsvFiles
+    import KeyValue from StdMap
+    routine main of type action implements
+        if number of arguments is 1 then
+            attempt
+                create parsed of type optional list of CsvRow set to readCsvChecked taking argument at index 0
+                match parsed with
+                    when present of list of CsvRow as rows of type list of CsvRow then
+                        create result of type optional list of KeyValue of integer set to applyChanges taking rows
+                        match result with
+                            when present of list of KeyValue of integer as balances of type list of KeyValue of integer then
+                                create mutable outputRows of type list of CsvRow set to empty list of CsvRow
+                                for every entry of type KeyValue of integer in balances loop
+                                    create mutable fields of type list of string set to list of string containing keyText from entry
+                                    create qty of type integer set to payloadValue from entry
+                                    append interpolate "{qty}" into fields
+                                    create itemRow of type CsvRow set to build CsvRow providing
+                                        cells as fields
+                                    append itemRow into outputRows
+                                show "sku,quantity"
+                                show formatCsv taking outputRows
+                            when absent of list of KeyValue of integer then
+                                show "Ledger rejected"
+                    when absent of list of CsvRow then
+                        show "Invalid CSV"
+            recover taking failure of type FileReadFailure then
+                show "Cannot read ledger"
+        otherwise
+            show "Usage: report LEDGER.csv"

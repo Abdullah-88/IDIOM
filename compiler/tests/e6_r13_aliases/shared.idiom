@@ -1,0 +1,7 @@
+module SharedLoan contains
+    routine main of type action implements
+        create mutable name_value of type string set to "shared"
+        borrow name_value as reader_loan within
+            show reader_loan
+        set name_value to "after"
+        show name_value

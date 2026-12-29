@@ -1,0 +1,12 @@
+module ExpressionFormat contains
+    blueprint Point defines
+        property x of type integer
+        property title of type string
+    routine main of type action implements
+        create n of type integer set to 6
+        create point of type Point set to build Point providing
+            x as 4
+            title as "test"
+        show interpolate "{n plus 1}:{n plus 2 times 3}:{n greater than 3}:{not false}"
+        show interpolate "{x from point}:{length of title from point}:{true}"
+        show interpolate "{{{n minus 2}}}"

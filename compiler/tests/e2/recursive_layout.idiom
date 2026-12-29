@@ -1,0 +1,15 @@
+module NestedRecursive contains
+    blueprint Item defines
+        property value of type integer
+        property items of type list of list of Item
+    routine main of type action implements
+        create leaf of type Item set to build Item providing
+            value as 42
+            items as empty list of list of Item
+        create row of type list of Item set to list of Item containing leaf
+        create root of type Item set to build Item providing
+            value as 0
+            items as list of list of Item containing row
+        create selected of type list of Item set to item at index 0 in items from root
+        create child of type Item set to item at index 0 in selected
+        show value from child

@@ -1,0 +1,8 @@
+module FatalAssertion contains
+    issue Failure carries
+        property message of type string
+    routine main of type action implements
+        attempt
+            verify false
+        recover taking err of type Failure then
+            show "incorrect catch"

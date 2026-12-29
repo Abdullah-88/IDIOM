@@ -1,0 +1,30 @@
+module TypeExample contains
+    import Parcel from Alpha as A
+    import Result from Alpha as A
+    import Holder from Alpha as A
+    import makeParcel from Alpha as A
+    import readParcel from Alpha as A
+    import Parcel from Beta as B
+    import Result from Beta as B
+    import Holder from Beta as B
+    import makeParcel from Beta as B
+    import readParcel from Beta as B
+    routine main of type action implements
+        create first of type Parcel from A set to makeParcel from A taking 7
+        create second of type Parcel from B set to makeParcel from B taking "pear"
+        create boxA of type Holder from A of Parcel from A set to build Holder from A of Parcel from A providing
+            payload as first
+        create boxB of type Holder from B of Parcel from B set to build Holder from B of Parcel from B providing
+            payload as second
+        create chosenA of type Result from A set to choice Found from A taking payload from boxA
+        create chosenB of type Result from B set to choice Found from B taking payload from boxB
+        match chosenA with
+            when Found from A as itemA of type Parcel from A then
+                show readParcel from A taking itemA
+            when Missing from A then
+                show "missing A"
+        match chosenB with
+            when Found from B as itemB of type Parcel from B then
+                show readParcel from B taking itemB
+            when Missing from B then
+                show "missing B"

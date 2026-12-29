@@ -1,0 +1,6 @@
+module Bad contains
+    blueprint Box generic over T defines
+        property self_copy of type Box of T
+    routine main of type action implements
+        create b of type Box of integer set to build Box of integer providing
+            self_copy as 1

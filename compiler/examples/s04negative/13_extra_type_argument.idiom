@@ -1,0 +1,6 @@
+module Bad contains
+    blueprint Simple defines
+        property n of type integer
+    routine main of type action implements
+        create x of type Simple of integer set to build Simple providing
+            n as 5

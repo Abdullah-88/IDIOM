@@ -1,0 +1,9 @@
+module Requests contains
+    routine main of type action implements
+        attempt
+            create client of type TcpStream set to start stream to "127.0.0.1" at port 38587
+            await exchange on client sending argument at index 0 within 2000 milliseconds
+            await exchange on client sending argument at index 1 within 2000 milliseconds
+            close stream client
+        recover taking failure of type AsyncFailure then
+            show failure

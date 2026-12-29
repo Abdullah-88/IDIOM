@@ -1,0 +1,26 @@
+module TypedPatterns contains
+    choices Result enumerate
+        choice Count taking integer
+        choice Missing
+    blueprint Holder defines
+        property maybe of type optional Result
+    routine main of type action implements
+        create result of type Result set to choice Count taking 17
+        create opt of type optional Result set to present of Result taking result
+        create h of type Holder set to build Holder providing
+            maybe as opt
+        match maybe from h with
+            when absent of Result then
+                show "unexpected"
+            when present of Result as inner_value of type Result then
+                match inner_value with
+                    when Count as value of type integer then
+                        show value
+                    when Missing then
+                        show "unexpected"
+        create scalar of type optional string set to present of string taking "typed"
+        match scalar with
+            when absent of string then
+                show "unexpected"
+            when present of string as label of type string then
+                show label

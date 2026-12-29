@@ -1,0 +1,21 @@
+module NestedMatch contains
+    choices Event enumerate
+        choice Start taking integer
+        choice Stop
+    choices Response enumerate
+        choice Good taking string
+        choice Bad
+    routine score of type calculation taking value of type Event and status of type Response giving back integer implements
+        match value with
+            when Start as number of type integer then
+                match status with
+                    when Good as label of type string then
+                        give back number plus length of label
+                    when Bad then
+                        give back 0
+            when Stop then
+                give back 0
+    routine main of type action implements
+        create event of type Event set to choice Start taking 10
+        create status of type Response set to choice Good taking "abc"
+        show score taking event and status

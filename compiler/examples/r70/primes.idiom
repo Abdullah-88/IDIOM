@@ -1,0 +1,31 @@
+module Primes contains
+    import IntegerParse from StdNumbers
+    import parseInteger from StdNumbers
+    import floorSquareRoot from StdIntegerMath
+    routine main of type action implements
+        if number of arguments is 1 then
+            create parsed of type IntegerParse set to parseInteger taking argument at index 0
+            match parsed with
+                when InvalidInteger then
+                    show "Expected an integer."
+                when IntegerOutOfRange then
+                    show "Integer is out of range."
+                when ParsedInteger as limit of type integer then
+                    if limit less than 2 or limit greater than 100000 then
+                        show "Choose a limit between 2 and 100000."
+                    otherwise
+                        create mutable total of type integer set to 0
+                        for candidate of type integer from 2 to limit loop
+                            create mutable prime of type boolean set to true
+                            create root of type integer set to floorSquareRoot taking candidate
+                            for divisor of type integer from 2 to root loop
+                                if mathematical(candidate % divisor) is 0 then
+                                    set prime to false
+                                    break
+                            if not prime then
+                                continue
+                            show candidate
+                            set total to total plus 1
+                        show interpolate "Prime count: {total}"
+        otherwise
+            show "Usage: primes LIMIT"

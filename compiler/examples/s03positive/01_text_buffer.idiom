@@ -1,0 +1,7 @@
+module Buffer contains
+    routine main of type action implements
+        create mutable output of type text buffer set to empty text buffer
+        append text "Hello" into output
+        append text " world" into output
+        show contents of output
+        show length of output

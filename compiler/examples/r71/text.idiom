@@ -1,0 +1,12 @@
+module TextDemo contains
+    import trimText from StdText
+    import replaceText from StdText
+    import findText from StdText
+    import hasSuffix from StdText
+    import containsText from StdText
+    routine main of type action implements
+        create clean of type string set to trimText taking "  بغداد::Paris::  "
+        show replaceText taking clean and "::" and ", "
+        show findText taking clean and "Paris"
+        show hasSuffix taking clean and "::"
+        show containsText taking clean and "بغداد"

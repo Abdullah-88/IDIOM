@@ -1,0 +1,12 @@
+module BuildOrder contains
+    blueprint Pair defines
+        property left of type integer
+        property right of type integer
+    routine compute of type calculation taking label of type string giving back integer implements
+        show label
+        give back 2
+    routine main of type action implements
+        create pair of type Pair set to build Pair providing
+            left as compute taking "first"
+            right as compute taking "second"
+        show left from pair

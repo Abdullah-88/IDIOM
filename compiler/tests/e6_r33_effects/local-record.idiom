@@ -1,0 +1,18 @@
+module LocalRecord contains
+    blueprint Detail defines
+        property labelText of type string
+        property numbers of type list of integer
+    routine adjust of type calculation taking val of type Detail giving back Detail implements
+        create mutable localVal of type Detail set to val
+        set labelText from localVal to "changed"
+        create result of type Detail set to move localVal
+        give back result
+    routine render of type calculation taking val of type Detail giving back string implements
+        create result of type Detail set to adjust taking val
+        give back labelText from result
+    routine main of type action implements
+        create original of type Detail set to build Detail providing
+            labelText as "original"
+            numbers as list of integer containing 8
+        show interpolate "{render taking original}"
+        show labelText from original

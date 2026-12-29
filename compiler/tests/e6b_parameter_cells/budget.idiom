@@ -1,0 +1,84 @@
+module ParameterCells contains
+    issue Fault carries
+        property message of type integer
+    routine work of type action taking source of type string and other of type list of string implements
+        create x0 of type integer set to 0
+        create x1 of type integer set to 1
+        create x2 of type integer set to 2
+        create x3 of type integer set to 3
+        create x4 of type integer set to 4
+        create x5 of type integer set to 5
+        create x6 of type integer set to 6
+        create x7 of type integer set to 7
+        create x8 of type integer set to 8
+        create x9 of type integer set to 9
+        create x10 of type integer set to 10
+        create x11 of type integer set to 11
+        create x12 of type integer set to 12
+        create x13 of type integer set to 13
+        create x14 of type integer set to 14
+        create x15 of type integer set to 15
+        create x16 of type integer set to 16
+        create x17 of type integer set to 17
+        create x18 of type integer set to 18
+        create x19 of type integer set to 19
+        create x20 of type integer set to 20
+        create x21 of type integer set to 21
+        create x22 of type integer set to 22
+        create x23 of type integer set to 23
+        create x24 of type integer set to 24
+        create x25 of type integer set to 25
+        create x26 of type integer set to 26
+        create x27 of type integer set to 27
+        create x28 of type integer set to 28
+        create x29 of type integer set to 29
+        create x30 of type integer set to 30
+        create x31 of type integer set to 31
+        create x32 of type integer set to 32
+        create x33 of type integer set to 33
+        create x34 of type integer set to 34
+        create x35 of type integer set to 35
+        create x36 of type integer set to 36
+        create x37 of type integer set to 37
+        create x38 of type integer set to 38
+        create x39 of type integer set to 39
+        create x40 of type integer set to 40
+        create x41 of type integer set to 41
+        create x42 of type integer set to 42
+        create x43 of type integer set to 43
+        create x44 of type integer set to 44
+        create x45 of type integer set to 45
+        create x46 of type integer set to 46
+        create x47 of type integer set to 47
+        create x48 of type integer set to 48
+        create x49 of type integer set to 49
+        create x50 of type integer set to 50
+        create x51 of type integer set to 51
+        create x52 of type integer set to 52
+        create x53 of type integer set to 53
+        create x54 of type integer set to 54
+        create x55 of type integer set to 55
+        create x56 of type integer set to 56
+        create x57 of type integer set to 57
+        create x58 of type integer set to 58
+        create x59 of type integer set to 59
+        create x60 of type integer set to 60
+        create x61 of type integer set to 61
+        create x62 of type integer set to 62
+        create x63 of type integer set to 63
+        create x64 of type integer set to 64
+        attempt
+            create taken of type string set to move source
+            verify taken is "initial"
+            raise Fault taking 1
+        recover taking err of type Fault then
+            verify message from err is 1
+            verify item at index 0 in other is "other"
+        verify item at index 0 in other is "other"
+    routine main of type action implements
+        create original of type string set to "initial"
+        create other of type list of string set to list of string containing "other"
+        perform work taking original and other
+        verify original is "initial"
+        verify item at index 0 in other is "other"
+        show "parameter cells"

@@ -1,0 +1,26 @@
+module OptionalExample contains
+    routine main of type action implements
+        create mutable maybe_count of type optional integer set to absent
+        match maybe_count with
+            when PresentInteger as count of type integer then
+                show count
+            when AbsentInteger then
+                show "none"
+        set maybe_count to present of integer taking 7
+        match maybe_count with
+            when AbsentInteger then
+                show "none"
+            when PresentInteger as count of type integer then
+                show count
+        create state of type optional boolean set to present of boolean taking false
+        match state with
+            when PresentBoolean as ready of type boolean then
+                show ready
+            when AbsentBoolean then
+                show "missing"
+        create name of type optional string set to absent of string
+        match name with
+            when PresentString as label of type string then
+                show label
+            when AbsentString then
+                show "no name"

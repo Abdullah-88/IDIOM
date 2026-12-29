@@ -1,0 +1,7 @@
+module Translator contains
+    routine main of type action implements
+        create inpath of type string set to argument at index 0
+        create outpath of type string set to argument at index 1
+        create source of type string set to read file at inpath
+        write file at outpath containing source
+        show length of source

@@ -1,0 +1,10 @@
+module OptionalGenericList contains
+    routine wrap of type calculation generic over T taking value of type T giving back optional list of T implements
+        give back present of list of T taking list of T containing value
+    routine main of type action implements
+        create result of type optional list of string set to wrap of type string taking "list"
+        match result with
+            when present of list of string as values of type list of string then
+                show item at index 0 in values
+            when absent of list of string then
+                show "absent"

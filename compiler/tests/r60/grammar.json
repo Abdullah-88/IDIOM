@@ -1,0 +1,32 @@
+{
+  "core": "677fb0a658621135531c0770b7072e6cde166ad5a81083425ce2b39ef9a04635",
+  "profile": "954d539dfef17413dab050f062a6b76290fcb9580911583af48ca3fd090a10dc",
+  "routines": {
+    "e1_effect_summary": "498ed4f6f047a90bf12aff8a837b1b89cfd4047f86d7807030fafdfda0552187",
+    "e1_interpolation_admission": "6305d0866b0794249e6f62e88ef37e2a68c18da616be6740bcbfc5787c99ffd6",
+    "e1_pure_closure": "3f9d508230adb776501313f0ffc133f842b2451eb45d9f6108dda04bb996e7ca",
+    "e2_field_pattern": "b5b59625516c9a1373f0376833af9c9a5739eef108051731c3da3707195bbe88",
+    "e2_match": "9527fab9306703100b1b2c367242bf9a62044388b374b8854c436db075c462d6",
+    "identifier": "af6fe3cd5301919471cdc48e0fa1c1ce8a53ca08d0f095e08b0bd31c2cf89aaa",
+    "parse_atom_step": "8e8fa834c6f4816086202cca96af4eeb013570e2913f20c706cabc8dc558f522",
+    "parse_binary_node": "821b75637a0778310327af15fdb0f380d4da983e28552251336a73b4f84c80f1",
+    "parse_blueprint": "6f13f48a731b5b5aa793ccf0767abb32cffbe2893078250b720a234b7cd98eb5",
+    "parse_body": "69bc07c45a790c5fa9f087a17adfbe180065bd1db082974f62e9e77daa9ce0ce",
+    "parse_compound_head": "34b5adab00ba5646fe0906cf6e835efaede94652cb63382a23cc6a853786b7fd",
+    "parse_contract": "11f8f5759e594a28c99a9b6703eab1dd24b364d448fc3d21a67381e6983e59f6",
+    "parse_expr": "9730798c31debf3c1d841de674371a66b97f933c80bc42abbd18261d00c3d6f8",
+    "parse_finish_compound": "90e795c9f13822e454f5407f074c8791ce3a6886cab38f21963ffc93ebc2e2cf",
+    "parse_head_error": "cb750a56055b6e4d9569374087a5cfd80ef86dfbbbe1c49fe45f9390cc3ec16e",
+    "parse_implementation": "9007c3b8fa898d7e9186d18a0e15c6e7e072f7b4f9bc85be6e5a2b010bfa5e24",
+    "parse_module": "1067ce27b7ee7746dc2d0dc7f1bf084e266f59d7ab53e299d693c6beaa47aac8",
+    "parse_operator": "f45e6353b017a5b0daeceaa0d31dd4bd7fdcdb60192cf95895175a493f7db3e9",
+    "parse_prefix_end": "db94b0f05c564ff223e4d638520f2be10ffd831c92342f7577e09293a1a49675",
+    "parse_prefix_wrap": "b0bb8cd30e21e3727476f8bbb2e19e9f7c3c3d0ef474fba00b32e7ec6816ec1d",
+    "parse_property": "3da0848d723370cdb0ada757e02f43ce3412c0e132ba84563144e7b1025898a1",
+    "parse_routine": "4e7a5fde83faa8688c9a2701877cd6d158e711d116da20a8e2eba3de35d54aaa",
+    "parse_statement": "3b0f84ad148b9012fc059dc25a59dcb952ff06c5195cca0ee158b7cd4638c1e4",
+    "parse_type": "8efc35b6f3e138ff38b6b74d94f2404bdb4694df3e880170050b7655096cafe3",
+    "reserved": "75acad3dbb403aa6241594e2b066079df28f869b2819decd31d722a7c0c4202e",
+    "scan": "2d364b13785d2125edc464526f11316a928ba682d29429cd2d605f0dc6e70016"
+  }
+}

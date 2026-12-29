@@ -1,0 +1,7 @@
+module Unicode contains
+    routine main of type action implements
+        create mutable output of type text buffer set to empty text buffer
+        append text "α" into output
+        append text "β" into output
+        show contents of output
+        show length of output

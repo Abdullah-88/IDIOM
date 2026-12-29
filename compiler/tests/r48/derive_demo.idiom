@@ -1,0 +1,19 @@
+module Demo contains
+    import Data from Model
+    import Nested from Model
+    import deriveJsonData from Derived
+    routine main of type action implements
+        create innerData of type Nested set to build Nested providing
+            count as 42
+        create data of type Data set to build Data providing
+            label as argument at index 0
+            active as true
+            inner as innerData
+            numbers as list of integer containing 7
+            maybe as present of string taking "ok"
+        create result of type optional string set to deriveJsonData taking data
+        match result with
+            when present of string as token of type string then
+                show token
+            when absent of string then
+                show "absent"

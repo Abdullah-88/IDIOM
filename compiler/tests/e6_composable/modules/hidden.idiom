@@ -1,0 +1,6 @@
+module App contains
+    import alphaByte from Alpha
+    routine main of type action implements
+        resources
+            create a_file of type resource Reader set to read resource open Reader at "/dev/zero"
+            show read resource byte at a_file

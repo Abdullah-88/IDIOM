@@ -1,0 +1,12 @@
+module RangeTool contains
+    import IntRange from StdRangeJson
+    import decodeRange from StdRangeJson
+    import encodeRange from StdRangeJson
+    routine main of type action implements
+        if number of arguments is 1 then
+            create decoded of type optional IntRange set to decodeRange taking argument at index 0
+            match decoded with
+                when present of IntRange as bounds of type IntRange then
+                    show encodeRange taking bounds
+                otherwise
+                    show "Invalid range"

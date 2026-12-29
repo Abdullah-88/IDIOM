@@ -1,0 +1,6 @@
+module WrongOpen contains
+    routine main of type action implements
+        attempt
+            create wrong_file of type FileResource set to read resource open at 5
+        recover taking err of type FileResourceFailure then
+            show "error"

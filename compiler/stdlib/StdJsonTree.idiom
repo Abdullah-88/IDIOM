@@ -1,0 +1,569 @@
+module StdJsonTree contains
+    import JsonNode from StdJson
+    import JsonDocument from StdJson
+    import jsonParse from StdJson
+    import jsonDecodeScalars from StdJson
+    import jsonScalarsEqual from StdJson
+    import IntegerParse from StdNumbers
+    import parseInteger from StdNumbers
+    export JsonTree
+    export JsonMember
+    export JsonTreeResult
+    export jsonParseTree
+    export jsonTreeChildAt
+    export jsonTreeObjectValueRaw
+    export jsonSerializeTree
+    export jsonTreeInteger
+    export jsonTreeBoolean
+    export jsonTreeScalars
+    export jsonTreeObjectValueDecoded
+    export jsonTreeExactInteger
+    export JsonDecimal
+    export jsonTreeDecimal
+    export jsonTreeBigInteger
+    -- Exact finite decimal: sign * digits * 10^(signed exponent - fractionDigits).
+    -- Mantissa and exponent have no machine-integer magnitude restriction.
+    blueprint JsonDecimal defines
+        property negativeValue of type boolean
+        property digits of type string
+        property fractionDigits of type integer
+        property negativeExponent of type boolean
+        property exponentDigits of type string
+    blueprint JsonMember defines
+        property rawKey of type string
+        property child of type JsonTree
+    choices JsonTree enumerate
+        choice TreeArray taking list of JsonTree
+        choice TreeObject taking list of JsonMember
+        choice TreeString taking string
+        choice TreeNumber taking string
+        choice TreeTrue
+        choice TreeFalse
+        choice TreeNull
+    choices JsonTreeResult enumerate
+        choice TreeParsed taking JsonTree
+        choice TreeMalformed
+        choice TreeLimit
+    -- Private conversion of a validated flat parser result. Retain source lexemes.
+    routine treeToken of type calculation taking sourceText of type string and node of type JsonNode giving back string implements
+        create a of type integer set to startByte from node
+        create b of type integer set to finishByte from node
+        give back slice of sourceText from index mathematical (a) taking mathematical (b - a)
+    routine treeValueAt of type calculation taking sourceText of type string and nodes of type list of JsonNode and position of type integer giving back JsonTree implements
+        create node of type JsonNode set to item at index position in nodes
+        create kindText of type string set to nodeKind from node
+        if kindText is "array" then
+            create mutable children of type list of JsonTree set to empty list of JsonTree
+            create mutable i of type integer set to position plus 1
+            while i less than length of nodes loop
+                create candidate of type JsonNode set to item at index i in nodes
+                if startByte from candidate at least finishByte from node then
+                    break
+                if parentIndex from candidate is position then
+                    create child of type JsonTree set to treeValueAt taking sourceText and nodes and i
+                    append move child into children
+                set i to i plus 1
+            give back choice TreeArray taking children
+        if kindText is "object" then
+            create mutable entries of type list of JsonMember set to empty list of JsonMember
+            create mutable i of type integer set to position plus 1
+            while i less than length of nodes loop
+                create candidate of type JsonNode set to item at index i in nodes
+                if startByte from candidate at least finishByte from node then
+                    break
+                if parentIndex from candidate is position and nodeKind from candidate is "key" then
+                    create rawKey of type string set to treeToken taking sourceText and candidate
+                    create valueNode of type JsonTree set to treeValueAt taking sourceText and nodes and i plus 1
+                    create entry of type JsonMember set to build JsonMember providing
+                        rawKey as rawKey
+                        child as valueNode
+                    append move entry into entries
+                set i to i plus 1
+            give back choice TreeObject taking entries
+        if kindText is "string" then
+            give back choice TreeString taking treeToken taking sourceText and node
+        if kindText is "number" then
+            give back choice TreeNumber taking treeToken taking sourceText and node
+        if kindText is "true" then
+            give back choice TreeTrue
+        if kindText is "false" then
+            give back choice TreeFalse
+        give back choice TreeNull
+    routine jsonParseTree of type calculation taking sourceText of type string giving back JsonTreeResult implements
+        create document of type JsonDocument set to jsonParse taking sourceText
+        match document with
+            when JsonParsed as nodes of type list of JsonNode then
+                create root of type JsonTree set to treeValueAt taking sourceText and nodes and 0
+                give back choice TreeParsed taking root
+            when JsonMalformed then
+                give back choice TreeMalformed
+            when JsonDocumentLimit then
+                give back choice TreeLimit
+    routine jsonTreeChildAt of type calculation taking tree of type JsonTree and position of type integer giving back optional JsonTree implements
+        match tree with
+            when TreeArray as children of type list of JsonTree then
+                if position less than 0 or position at least length of children then
+                    give back absent of JsonTree
+                create selected of type JsonTree set to item at index position in children
+                give back present of JsonTree taking selected
+            when TreeObject as entries of type list of JsonMember then
+                give back absent of JsonTree
+            when TreeString as token of type string then
+                give back absent of JsonTree
+            when TreeNumber as token of type string then
+                give back absent of JsonTree
+            when TreeTrue then
+                give back absent of JsonTree
+            when TreeFalse then
+                give back absent of JsonTree
+            when TreeNull then
+                give back absent of JsonTree
+    routine jsonTreeObjectValueRaw of type calculation taking tree of type JsonTree and keyText of type string giving back optional JsonTree implements
+        match tree with
+            when TreeObject as entries of type list of JsonMember then
+                for every entry of type JsonMember in entries loop
+                    if rawKey from entry is keyText then
+                        create selected of type JsonTree set to child from entry
+                        give back present of JsonTree taking selected
+                give back absent of JsonTree
+            when TreeArray as children of type list of JsonTree then
+                give back absent of JsonTree
+            when TreeString as token of type string then
+                give back absent of JsonTree
+            when TreeNumber as token of type string then
+                give back absent of JsonTree
+            when TreeTrue then
+                give back absent of JsonTree
+            when TreeFalse then
+                give back absent of JsonTree
+            when TreeNull then
+                give back absent of JsonTree
+    -- Validate raw lexemes independently before putting them into a container.
+    routine treeRawValid of type calculation taking rawText of type string and expectedKind of type string giving back boolean implements
+        create parsed of type JsonDocument set to jsonParse taking rawText
+        match parsed with
+            when JsonParsed as nodes of type list of JsonNode then
+                if length of nodes is not 1 then
+                    give back false
+                create node of type JsonNode set to item at index 0 in nodes
+                give back nodeKind from node is expectedKind and startByte from node is 0 and finishByte from node is length of rawText
+            when JsonMalformed then
+                give back false
+            when JsonDocumentLimit then
+                give back false
+    -- Empty text is the internal failure sentinel, never a valid JSON value.
+    routine treeSerializeAt of type calculation taking tree of type JsonTree and depth of type integer giving back string implements
+        if depth greater than 32 then
+            give back ""
+        match tree with
+            when TreeString as token of type string then
+                if treeRawValid taking token and "string" then
+                    give back token
+                give back ""
+            when TreeNumber as token of type string then
+                if treeRawValid taking token and "number" then
+                    give back token
+                give back ""
+            when TreeTrue then
+                give back "true"
+            when TreeFalse then
+                give back "false"
+            when TreeNull then
+                give back "null"
+            when TreeArray as children of type list of JsonTree then
+                create mutable outputText of type text buffer set to empty text buffer
+                append text "[" into outputText
+                create mutable size of type integer set to 1
+                create mutable firstChild of type boolean set to true
+                for every child of type JsonTree in children loop
+                    create encoded of type string set to treeSerializeAt taking child and depth plus 1
+                    if encoded is "" then
+                        give back ""
+                    set size to size plus length of encoded
+                    if not firstChild then
+                        set size to size plus 1
+                    if size at least 65536 then
+                        give back ""
+                    if not firstChild then
+                        append text "," into outputText
+                    append text encoded into outputText
+                    set firstChild to false
+                append text "]" into outputText
+                give back contents of outputText
+            when TreeObject as entries of type list of JsonMember then
+                create mutable outputText of type text buffer set to empty text buffer
+                append text "{" into outputText
+                create mutable size of type integer set to 1
+                create mutable firstEntry of type boolean set to true
+                for every entry of type JsonMember in entries loop
+                    create keyText of type string set to rawKey from entry
+                    if not treeRawValid taking keyText and "string" then
+                        give back ""
+                    create child of type JsonTree set to child from entry
+                    create encoded of type string set to treeSerializeAt taking child and depth plus 1
+                    if encoded is "" then
+                        give back ""
+                    set size to size plus length of keyText plus length of encoded plus 1
+                    if not firstEntry then
+                        set size to size plus 1
+                    if size at least 65536 then
+                        give back ""
+                    if not firstEntry then
+                        append text "," into outputText
+                    append text keyText into outputText
+                    append text ":" into outputText
+                    append text encoded into outputText
+                    set firstEntry to false
+                append text "}" into outputText
+                give back contents of outputText
+    routine jsonSerializeTree of type calculation taking tree of type JsonTree giving back optional string implements
+        create encoded of type string set to treeSerializeAt taking tree and 0
+        if encoded is "" then
+            give back absent of string
+        -- Recheck the entire output, including parser node and nesting limits.
+        create parsed of type JsonDocument set to jsonParse taking encoded
+        match parsed with
+            when JsonParsed as nodes of type list of JsonNode then
+                give back present of string taking encoded
+            when JsonMalformed then
+                give back absent of string
+            when JsonDocumentLimit then
+                give back absent of string
+    -- Strict JSON integer lexeme conversion; fractions and exponent forms are absent.
+    routine jsonTreeInteger of type calculation taking tree of type JsonTree giving back optional integer implements
+        match tree with
+            when TreeNumber as token of type string then
+                if not treeRawValid taking token and "number" then
+                    give back absent of integer
+                create parsed of type IntegerParse set to parseInteger taking token
+                match parsed with
+                    when ParsedInteger as value of type integer then
+                        give back present of integer taking value
+                    when InvalidInteger then
+                        give back absent of integer
+                    when IntegerOutOfRange then
+                        give back absent of integer
+            when TreeArray as children of type list of JsonTree then
+                give back absent of integer
+            when TreeObject as entries of type list of JsonMember then
+                give back absent of integer
+            when TreeString as token of type string then
+                give back absent of integer
+            when TreeTrue then
+                give back absent of integer
+            when TreeFalse then
+                give back absent of integer
+            when TreeNull then
+                give back absent of integer
+    routine jsonTreeBoolean of type calculation taking tree of type JsonTree giving back optional boolean implements
+        match tree with
+            when TreeTrue then
+                give back present of boolean taking true
+            when TreeFalse then
+                give back present of boolean taking false
+            when TreeArray as children of type list of JsonTree then
+                give back absent of boolean
+            when TreeObject as entries of type list of JsonMember then
+                give back absent of boolean
+            when TreeString as token of type string then
+                give back absent of boolean
+            when TreeNumber as token of type string then
+                give back absent of boolean
+            when TreeNull then
+                give back absent of boolean
+    routine jsonTreeScalars of type calculation taking tree of type JsonTree giving back optional list of integer implements
+        match tree with
+            when TreeString as token of type string then
+                give back jsonDecodeScalars taking token
+            when TreeArray as children of type list of JsonTree then
+                give back absent of list of integer
+            when TreeObject as entries of type list of JsonMember then
+                give back absent of list of integer
+            when TreeNumber as token of type string then
+                give back absent of list of integer
+            when TreeTrue then
+                give back absent of list of integer
+            when TreeFalse then
+                give back absent of list of integer
+            when TreeNull then
+                give back absent of list of integer
+    routine jsonTreeObjectValueDecoded of type calculation taking tree of type JsonTree and keyToken of type string giving back optional JsonTree implements
+        match tree with
+            when TreeObject as entries of type list of JsonMember then
+                create wanted of type optional list of integer set to jsonDecodeScalars taking keyToken
+                match wanted with
+                    when absent of list of integer then
+                        give back absent of JsonTree
+                    when present of list of integer as wantedScalars of type list of integer then
+                        for every entry of type JsonMember in entries loop
+                            create keyText of type string set to rawKey from entry
+                            create decoded of type optional list of integer set to jsonDecodeScalars taking keyText
+                            match decoded with
+                                when absent of list of integer then
+                                    continue
+                                when present of list of integer as actualScalars of type list of integer then
+                                    if jsonScalarsEqual taking wantedScalars and actualScalars then
+                                        create selected of type JsonTree set to child from entry
+                                        give back present of JsonTree taking selected
+                        give back absent of JsonTree
+            when TreeArray as children of type list of JsonTree then
+                give back absent of JsonTree
+            when TreeString as token of type string then
+                give back absent of JsonTree
+            when TreeNumber as token of type string then
+                give back absent of JsonTree
+            when TreeTrue then
+                give back absent of JsonTree
+            when TreeFalse then
+                give back absent of JsonTree
+            when TreeNull then
+                give back absent of JsonTree
+    -- Exact decimal -> signed int64, no floating point or exponent overflow.
+    -- Grammar already checked; a saturated exponent cannot cancel a <=65536
+    -- byte mantissa. Zero remains zero even for arbitrarily large exponents.
+    routine treeExactNumber of type calculation taking token of type string giving back optional integer implements
+        if not treeRawValid taking token and "number" then
+            give back absent of integer
+        create size of type integer set to length of token
+        create mutable cursor of type integer set to 0
+        create firstCode of type integer set to byte at index 0 in token
+        if firstCode is 45 then
+            set cursor to 1
+        create mantissaStart of type integer set to cursor
+        create mutable digitCount of type integer set to 0
+        create mutable firstNonzero of type integer set to negative 1
+        create mutable lastNonzero of type integer set to negative 1
+        create mutable fractionDigits of type integer set to 0
+        create mutable fractional of type boolean set to false
+        while cursor less than size loop
+            create code of type integer set to byte at index cursor in token
+            if code is 101 or code is 69 then
+                break
+            if code is 46 then
+                set fractional to true
+            otherwise
+                if code is not 48 then
+                    if firstNonzero less than 0 then
+                        set firstNonzero to digitCount
+                    set lastNonzero to digitCount
+                set digitCount to digitCount plus 1
+                if fractional then
+                    set fractionDigits to fractionDigits plus 1
+            set cursor to cursor plus 1
+        if firstNonzero less than 0 then
+            give back present of integer taking 0
+        create mantissaEnd of type integer set to cursor
+        create mutable exponent of type integer set to 0
+        create mutable exponentNegative of type boolean set to false
+        if cursor less than size then
+            set cursor to cursor plus 1
+            create signCode of type integer set to byte at index cursor in token
+            if signCode is 45 or signCode is 43 then
+                set exponentNegative to signCode is 45
+                set cursor to cursor plus 1
+            while cursor less than size loop
+                create code of type integer set to byte at index cursor in token
+                if exponent less than 131072 then
+                    set exponent to exponent times 10 plus code minus 48
+                    if exponent greater than 131072 then
+                        set exponent to 131072
+                set cursor to cursor plus 1
+        if exponentNegative then
+            set exponent to 0 minus exponent
+        create trailing of type integer set to digitCount minus lastNonzero minus 1
+        create zeros of type integer set to exponent minus fractionDigits plus trailing
+        create significant of type integer set to lastNonzero minus firstNonzero plus 1
+        if zeros less than 0 or zeros plus significant greater than 19 then
+            give back absent of integer
+        create mutable outText of type text buffer set to empty text buffer
+        if firstCode is 45 then
+            append text "-" into outText
+        set cursor to mantissaStart
+        set digitCount to 0
+        while cursor less than mantissaEnd loop
+            create code of type integer set to byte at index cursor in token
+            if code is not 46 then
+                if digitCount at least firstNonzero and digitCount at most lastNonzero then
+                    append text text of byte code into outText
+                set digitCount to digitCount plus 1
+            set cursor to cursor plus 1
+        create mutable i of type integer set to 0
+        while i less than zeros loop
+            append text "0" into outText
+            set i to i plus 1
+        create parsed of type IntegerParse set to parseInteger taking contents of outText
+        match parsed with
+            when ParsedInteger as value of type integer then
+                give back present of integer taking value
+            when InvalidInteger then
+                give back absent of integer
+            when IntegerOutOfRange then
+                give back absent of integer
+    routine treeBigNumber of type calculation taking token of type string giving back optional string implements
+        if not treeRawValid taking token and "number" then
+            give back absent of string
+        create size of type integer set to length of token
+        create mutable cursor of type integer set to 0
+        create firstCode of type integer set to byte at index 0 in token
+        if firstCode is 45 then
+            set cursor to 1
+        create mantissaStart of type integer set to cursor
+        create mutable digitCount of type integer set to 0
+        create mutable firstNonzero of type integer set to negative 1
+        create mutable lastNonzero of type integer set to negative 1
+        create mutable fractionDigits of type integer set to 0
+        create mutable fractional of type boolean set to false
+        while cursor less than size loop
+            create code of type integer set to byte at index cursor in token
+            if code is 101 or code is 69 then
+                break
+            if code is 46 then
+                set fractional to true
+            otherwise
+                if code is not 48 then
+                    if firstNonzero less than 0 then
+                        set firstNonzero to digitCount
+                    set lastNonzero to digitCount
+                set digitCount to digitCount plus 1
+                if fractional then
+                    set fractionDigits to fractionDigits plus 1
+            set cursor to cursor plus 1
+        if firstNonzero less than 0 then
+            give back present of string taking "0"
+        create mantissaEnd of type integer set to cursor
+        create mutable exponent of type integer set to 0
+        create mutable exponentNegative of type boolean set to false
+        if cursor less than size then
+            set cursor to cursor plus 1
+            create signCode of type integer set to byte at index cursor in token
+            if signCode is 45 or signCode is 43 then
+                set exponentNegative to signCode is 45
+                set cursor to cursor plus 1
+            while cursor less than size loop
+                create code of type integer set to byte at index cursor in token
+                if exponent less than 131072 then
+                    set exponent to exponent times 10 plus code minus 48
+                    if exponent greater than 131072 then
+                        set exponent to 131072
+                set cursor to cursor plus 1
+        if exponentNegative then
+            set exponent to 0 minus exponent
+        create trailing of type integer set to digitCount minus lastNonzero minus 1
+        create zeros of type integer set to exponent minus fractionDigits plus trailing
+        create significant of type integer set to lastNonzero minus firstNonzero plus 1
+        if zeros less than 0 or zeros plus significant greater than 65536 then
+            give back absent of string
+        create mutable outText of type text buffer set to empty text buffer
+        if firstCode is 45 then
+            append text "-" into outText
+        set cursor to mantissaStart
+        set digitCount to 0
+        while cursor less than mantissaEnd loop
+            create code of type integer set to byte at index cursor in token
+            if code is not 46 then
+                if digitCount at least firstNonzero and digitCount at most lastNonzero then
+                    append text text of byte code into outText
+                set digitCount to digitCount plus 1
+            set cursor to cursor plus 1
+        create mutable i of type integer set to 0
+        while i less than zeros loop
+            append text "0" into outText
+            set i to i plus 1
+        give back present of string taking contents of outText
+    routine jsonTreeExactInteger of type calculation taking tree of type JsonTree giving back optional integer implements
+        match tree with
+            when TreeNumber as token of type string then
+                give back treeExactNumber taking token
+            when TreeArray as children of type list of JsonTree then
+                give back absent of integer
+            when TreeObject as entries of type list of JsonMember then
+                give back absent of integer
+            when TreeString as token of type string then
+                give back absent of integer
+            when TreeTrue then
+                give back absent of integer
+            when TreeFalse then
+                give back absent of integer
+            when TreeNull then
+                give back absent of integer
+    routine treeDecimalValue of type calculation taking token of type string giving back optional JsonDecimal implements
+        if not treeRawValid taking token and "number" then
+            give back absent of JsonDecimal
+        create size of type integer set to length of token
+        create negativeFlag of type boolean set to byte at index 0 in token is 45
+        create mutable cursor of type integer set to 0
+        if negativeFlag then
+            set cursor to 1
+        create mutable mantissa of type text buffer set to empty text buffer
+        create mutable fractional of type boolean set to false
+        create mutable scale of type integer set to 0
+        create mutable nonzero of type boolean set to false
+        while cursor less than size loop
+            create code of type integer set to byte at index cursor in token
+            if code is 101 or code is 69 then
+                break
+            if code is 46 then
+                set fractional to true
+            otherwise
+                if code is not 48 then
+                    set nonzero to true
+                if nonzero then
+                    append text text of byte code into mantissa
+                if fractional then
+                    set scale to scale plus 1
+            set cursor to cursor plus 1
+        if not nonzero then
+            append text "0" into mantissa
+        create mutable exponentFlag of type boolean set to false
+        create mutable exponentText of type string set to "0"
+        if cursor less than size then
+            set cursor to cursor plus 1
+            create signCode of type integer set to byte at index cursor in token
+            if signCode is 45 or signCode is 43 then
+                set exponentFlag to signCode is 45
+                set cursor to cursor plus 1
+            while cursor less than size and byte at index cursor in token is 48 loop
+                set cursor to cursor plus 1
+            if cursor less than size then
+                set exponentText to slice of token from index mathematical (cursor) taking size minus cursor
+            otherwise
+                set exponentFlag to false
+        create result of type JsonDecimal set to build JsonDecimal providing
+            negativeValue as negativeFlag
+            digits as contents of mantissa
+            fractionDigits as scale
+            negativeExponent as exponentFlag
+            exponentDigits as exponentText
+        give back present of JsonDecimal taking result
+    routine jsonTreeDecimal of type calculation taking tree of type JsonTree giving back optional JsonDecimal implements
+        match tree with
+            when TreeNumber as token of type string then
+                give back treeDecimalValue taking token
+            when TreeArray as children of type list of JsonTree then
+                give back absent of JsonDecimal
+            when TreeObject as entries of type list of JsonMember then
+                give back absent of JsonDecimal
+            when TreeString as token of type string then
+                give back absent of JsonDecimal
+            when TreeTrue then
+                give back absent of JsonDecimal
+            when TreeFalse then
+                give back absent of JsonDecimal
+            when TreeNull then
+                give back absent of JsonDecimal
+    routine jsonTreeBigInteger of type calculation taking tree of type JsonTree giving back optional string implements
+        match tree with
+            when TreeNumber as token of type string then
+                give back treeBigNumber taking token
+            when TreeArray as children of type list of JsonTree then
+                give back absent of string
+            when TreeObject as entries of type list of JsonMember then
+                give back absent of string
+            when TreeString as token of type string then
+                give back absent of string
+            when TreeTrue then
+                give back absent of string
+            when TreeFalse then
+                give back absent of string
+            when TreeNull then
+                give back absent of string

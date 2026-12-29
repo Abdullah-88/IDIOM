@@ -1,0 +1,11 @@
+module LoopBuffer contains
+    routine render of type calculation taking numbers of type list of integer giving back string implements
+        create mutable buf of type text buffer set to empty text buffer
+        for every n of type integer in numbers loop
+            append text text of integer n into buf
+            append text ";" into buf
+        give back contents of buf
+    routine main of type action implements
+        create mutable nums of type list of integer set to list of integer containing 7
+        append 8 into nums
+        show interpolate "{render taking nums}"

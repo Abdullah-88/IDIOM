@@ -1,0 +1,32 @@
+module DecimalTest contains
+    import JsonTree from StdJsonTree
+    import JsonDecimal from StdJsonTree
+    import jsonTreeDecimal from StdJsonTree
+    import jsonTreeBigInteger from StdJsonTree
+    routine checkNumber of type action taking token of type string implements
+        create tree of type JsonTree set to choice TreeNumber taking token
+        create result of type optional JsonDecimal set to jsonTreeDecimal taking tree
+        match result with
+            when present of JsonDecimal as decimalValue of type JsonDecimal then
+                show negativeValue from decimalValue
+                show digits from decimalValue
+                show fractionDigits from decimalValue
+                show negativeExponent from decimalValue
+                show exponentDigits from decimalValue
+            when absent of JsonDecimal then
+                show "absent"
+        create integral of type optional string set to jsonTreeBigInteger taking tree
+        match integral with
+            when present of string as value of type string then
+                show value
+            when absent of string then
+                show "absent"
+    routine main of type action implements
+        perform checkNumber taking "-0.000e-000"
+        perform checkNumber taking "-0.001200e+0003"
+        perform checkNumber taking "123456789012345678901234567890.00e2"
+        perform checkNumber taking "1e9999999999999999999999999999999999999999"
+        perform checkNumber taking "1e-9999999999999999999999999999999999999999"
+        perform checkNumber taking "01"
+        perform checkNumber taking "1e"
+        perform checkNumber taking "1.5"

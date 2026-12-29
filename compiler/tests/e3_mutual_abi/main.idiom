@@ -1,0 +1,24 @@
+module Application contains
+    import Tree from Families
+    import Branch from Families
+    import leaf from Families
+    import extend from Families
+    routine main of type action implements
+        create mutable root of type Tree set to leaf taking 1
+        create mutable i of type integer set to 2
+        while i at most 12 loop
+            create next of type Tree set to extend taking i and root
+            set root to move next
+            set i to i plus 1
+        create snapshot of type Tree set to root
+        create mutable branches of type list of Branch set to branches from root
+        create mutable branch of type Branch set to item at index 0 in branches
+        create mutable child of type Tree set to inner from branch
+        set value from child to 99
+        set inner from branch to child
+        set item at index 0 in branches to branch
+        set branches from root to branches
+        show value from inner from item at index 0 in branches from snapshot
+        show value from inner from item at index 0 in branches from root
+        show label from inner from item at index 0 in branches from root
+        show item at index 0 in notes from item at index 0 in branches from root

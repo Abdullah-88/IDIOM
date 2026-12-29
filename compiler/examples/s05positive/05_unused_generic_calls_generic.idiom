@@ -1,0 +1,8 @@
+module S05 contains
+    routine identity of type calculation generic over T taking value of type T giving back T implements
+        give back value
+    routine forward of type calculation generic over T taking item_value of type T giving back T implements
+        create result of type T set to identity of type T taking item_value
+        give back result
+    routine main of type action implements
+        show "ready"

@@ -1,0 +1,8 @@
+module Utility contains
+    export identity
+    export label
+    import Named from Models
+    routine identity of type calculation generic over T taking value of type T giving back T implements
+        give back value
+    routine label of type calculation generic over T where T conforms to Named taking value of type T giving back string implements
+        give back describe taking value

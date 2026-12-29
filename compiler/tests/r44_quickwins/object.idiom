@@ -1,0 +1,17 @@
+module ObjectTest contains
+    import jsonObjectFromRaw from StdJson
+    routine printResult of type action taking keys of type list of string and values of type list of string implements
+        create result of type optional string set to jsonObjectFromRaw taking keys and values
+        match result with
+            when present of string as outputText of type string then
+                show outputText
+            when absent of string then
+                show "absent"
+    routine main of type action implements
+        create mutable keys of type list of string set to list of string containing argument at index 0
+        append argument at index 1 into keys
+        create mutable values of type list of string set to list of string containing argument at index 2
+        append argument at index 3 into values
+        perform printResult taking keys and values
+        perform printResult taking empty list of string and empty list of string
+        perform printResult taking keys and empty list of string

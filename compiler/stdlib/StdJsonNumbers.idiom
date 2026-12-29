@@ -1,0 +1,25 @@
+module StdJsonNumbers contains
+    import JsonTree from StdJsonTree
+    import JsonTreeResult from StdJsonTree
+    import jsonParseTree from StdJsonTree
+    import jsonTreeInteger from StdJsonTree
+    export parseJsonInts
+    routine parseJsonInts of type calculation taking sourceText of type string giving back optional list of integer implements
+        create parsed of type JsonTreeResult set to jsonParseTree taking sourceText
+        match parsed with
+            when TreeParsed as root of type JsonTree then
+                match root with
+                    when TreeArray as children of type list of JsonTree then
+                        create mutable values of type list of integer set to empty list of integer
+                        for every child of type JsonTree in children loop
+                            create decoded of type optional integer set to jsonTreeInteger taking child
+                            match decoded with
+                                when present of integer as value of type integer then
+                                    append value into values
+                                when absent of integer then
+                                    give back absent of list of integer
+                        give back present of list of integer taking values
+                    otherwise
+                        give back absent of list of integer
+            otherwise
+                give back absent of list of integer

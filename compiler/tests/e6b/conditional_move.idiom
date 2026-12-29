@@ -1,0 +1,10 @@
+module ConditionalMove contains
+    routine accepts of type calculation taking textValue of type string giving back boolean implements
+        show textValue
+        give back true
+    routine main of type action implements
+        create mutable source of type string set to "never evaluated"
+        create result of type boolean set to false and accepts taking move source
+        show result
+        set source to "restored"
+        show source

@@ -1,0 +1,18 @@
+module Unmatched contains
+    issue Fault carries
+        property message of type integer
+    issue OtherFault carries
+        property message of type boolean
+    issue ThirdFault carries
+        property message of type string
+    routine main of type action implements
+        attempt
+            attempt
+                raise Fault taking 7
+            recover taking err of type OtherFault then
+                show "wrong"
+            recover taking err of type ThirdFault then
+                show "wrong"
+        recover taking err of type Fault then
+            show message from err
+        show "done"

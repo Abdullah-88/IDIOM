@@ -1,0 +1,8 @@
+module Bad contains
+    blueprint Invoice defines
+        property n of type integer
+    implementation Unknown for Invoice supplies
+        routine describe of type calculation taking value of type Invoice giving back string implements
+            give back "x"
+    routine main of type action implements
+        show "x"

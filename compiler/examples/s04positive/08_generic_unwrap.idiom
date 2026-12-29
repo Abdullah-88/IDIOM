@@ -1,0 +1,11 @@
+module Test contains
+    blueprint Box generic over T defines
+        property value of type T
+    routine unwrap of type calculation generic over T taking box of type Box of T giving back T implements
+        create result of type T set to value from box
+        give back result
+    routine main of type action implements
+        create b of type Box of string set to build Box of string providing
+            value as "found"
+        create result of type string set to unwrap of type string taking b
+        show result

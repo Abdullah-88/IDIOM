@@ -1,0 +1,12 @@
+module GenericMatch contains
+    routine unwrap of type calculation generic over T taking opt of type optional T and fallback of type T giving back T implements
+        match opt with
+            when present of T as value of type T then
+                give back value
+            when absent of T then
+                give back fallback
+    routine main of type action implements
+        create result of type optional integer set to present of integer taking 42
+        show unwrap of type integer taking result and 9
+        create missing of type optional integer set to absent of integer
+        show unwrap of type integer taking missing and 9

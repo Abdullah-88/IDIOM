@@ -1,0 +1,7 @@
+module Limits contains
+    export limit
+    routine limit of type calculation taking left of type integer and right of type integer giving back integer implements
+        if left greater than right then
+            give back left minus right
+        otherwise
+            give back right minus left

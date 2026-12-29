@@ -1,0 +1,3 @@
+module NotAContract abstracts
+    routine main of type action implements
+        show "x"

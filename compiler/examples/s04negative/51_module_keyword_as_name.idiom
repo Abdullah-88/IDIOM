@@ -1,0 +1,3 @@
+module defines contains
+    routine main of type action implements
+        show "x"

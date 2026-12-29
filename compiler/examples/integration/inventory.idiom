@@ -1,0 +1,35 @@
+module Inventory contains
+    blueprint Entry defines
+        property name of type string
+        property units of type integer
+    contract Labelled abstracts
+        routine label of type calculation taking value of type Self giving back string
+    implementation Labelled for Entry supplies
+        routine label of type calculation taking value of type Entry giving back string implements
+            give back name from value
+    routine identify of type calculation generic over T where T conforms to Labelled taking value of type T giving back string implements
+        give back label taking value
+    routine sum_units of type calculation taking entries of type list of Entry giving back integer implements
+        create mutable total of type integer set to 0
+        for every entry of type Entry in entries loop
+            set total to total plus units from entry
+        give back total
+    routine main of type action implements
+        create first of type Entry set to build Entry providing
+            name as "apples"
+            units as 4
+        create second of type Entry set to build Entry providing
+            name as "pears"
+            units as 7
+        create mutable entries of type list of Entry set to list of Entry containing first
+        append second into entries
+        create mutable report of type text buffer set to empty text buffer
+        borrow entries within
+            for every entry of type Entry in entries loop
+                create title of type string set to identify of type Entry in entries taking entry
+                append text title into report
+                append text text of byte 10 into report
+        create saved of type string set to contents of report
+        write file at "inventory.txt" containing saved
+        show sum_units taking entries
+        show read file at "inventory.txt"

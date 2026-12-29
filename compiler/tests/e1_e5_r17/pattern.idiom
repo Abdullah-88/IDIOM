@@ -1,0 +1,31 @@
+module FieldPatterns contains
+    blueprint Inner defines
+        property labelText of type string
+        property amount of type integer
+    blueprint Outer defines
+        property child of type Inner
+        property flag of type boolean
+    choices Packet enumerate
+        choice Wrapped taking Outer
+        choice Missing
+    routine main of type action implements
+        create inner of type Inner set to build Inner providing
+            labelText as "hello"
+            amount as 42
+        create outer of type Outer set to build Outer providing
+            child as inner
+            flag as true
+        create packet of type Packet set to choice Wrapped from Packet taking outer
+        match packet with
+            when Wrapped from Packet as (child as (labelText as label of type string and amount as number of type integer) and flag as enabled of type boolean) then
+                show label
+                show number
+                show enabled
+            when Missing from Packet then
+                show "missing"
+        create other of type Packet set to choice Missing from Packet
+        match other with
+            when Wrapped from Packet as (child as (amount as number of type integer)) then
+                show number
+            when Missing from Packet then
+                show "missing"

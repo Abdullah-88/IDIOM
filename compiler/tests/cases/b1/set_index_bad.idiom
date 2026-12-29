@@ -1,0 +1,14 @@
+module Attachment contains
+    blueprint Leaf defines
+        property value of type integer
+    blueprint Holder defines
+        property leaf of type Leaf
+    routine main of type action implements
+        create mutable h of type Holder set to build Holder providing
+            leaf as build Leaf providing
+                value as 7
+        create initial of type Leaf set to build Leaf providing
+            value as 9
+        create mutable xs of type list of Leaf set to list of Leaf containing initial
+        set item at index 0 in xs to 7
+        show value from item at index 0 in xs

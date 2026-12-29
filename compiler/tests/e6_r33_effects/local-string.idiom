@@ -1,0 +1,9 @@
+module LocalMove contains
+    routine render of type calculation taking val of type string giving back string implements
+        create mutable localText of type string set to val
+        create result of type string set to move localText
+        give back result
+    routine main of type action implements
+        create original of type string set to "caller"
+        show interpolate "{render taking original}/{render taking original}"
+        show original

@@ -1,0 +1,32 @@
+module ManagedPatterns contains
+    blueprint Leaf defines
+        property values of type list of integer
+        property description of type string
+    blueprint Parent defines
+        property nested of type Leaf
+    choices Envelope enumerate
+        choice Payload taking Parent
+        choice EmptyEnvelope
+    routine main of type action implements
+        create mutable data of type list of integer set to empty list of integer
+        append 10 into data
+        append 20 into data
+        create mutable buffer of type text buffer set to empty text buffer
+        append text "managed" into buffer
+        create descriptionText of type string set to contents of buffer
+        clear text buffer buffer
+        create leaf of type Leaf set to build Leaf providing
+            values as data
+            description as descriptionText
+        create parent of type Parent set to build Parent providing
+            nested as leaf
+        create envelope of type Envelope set to choice Payload taking parent
+        append 99 into data
+        match envelope with
+            when Payload as (nested as (values as numbers of type list of integer and description as label of type string)) then
+                show length of numbers
+                show item at index 0 in numbers
+                show item at index 1 in numbers
+                show label
+            when EmptyEnvelope then
+                show "empty"

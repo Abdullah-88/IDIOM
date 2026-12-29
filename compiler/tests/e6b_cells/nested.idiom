@@ -1,0 +1,26 @@
+module NestedCells contains
+    issue Fault carries
+        property message of type integer
+    issue Other carries
+        property message of type integer
+    routine main of type action implements
+        create mutable value of type integer set to 10
+        create mutable outer of type integer set to 1
+        attempt
+            create mutable value of type integer set to 20
+            attempt
+                set value to 21
+                set outer to 2
+                raise Fault taking 9
+            recover taking err of type Fault then
+                verify value is 21
+                verify outer is 2
+                set value to 22
+                set outer to 3
+            verify value is 22
+            raise Other taking outer
+        recover taking err of type Other then
+            verify value is 10
+            verify outer is 3
+            verify message from err is 3
+        show "nested cells"

@@ -1,0 +1,28 @@
+module DeepValues contains
+    blueprint Leaf defines
+        property text_value of type string
+        property values of type list of integer
+    blueprint Middle defines
+        property leaf of type Leaf
+    blueprint Outer defines
+        property inner of type Middle
+        property other of type integer
+    routine main of type action implements
+        create mutable owner of type Outer set to build Outer providing
+            inner as build Middle providing
+                leaf as build Leaf providing
+                    text_value as "original"
+                    values as list of integer containing 42
+            other as 9
+        create text_value of type string set to move text_value from leaf from inner from owner
+        create v of type list of integer set to move values from leaf from inner from owner
+        verify text_value is "original"
+        verify item at index 0 in v is 42
+        verify other from owner is 9
+        set inner from owner to build Middle providing
+            leaf as build Leaf providing
+                text_value as "new"
+                values as list of integer containing 17
+        verify text_value from leaf from inner from owner is "new"
+        verify item at index 0 in values from leaf from inner from owner is 17
+        show "nested restored"

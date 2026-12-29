@@ -1,0 +1,10 @@
+module SharedChain contains
+    routine main of type action implements
+        create mutable number_value of type integer set to 9
+        exclusive number_value as writer_loan guarding
+            borrow writer_loan as reader_loan within
+                borrow reader_loan as child_loan within
+                    verify child_loan is 9
+                verify reader_loan is 9
+            set writer_loan to 12
+        show number_value

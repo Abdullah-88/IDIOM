@@ -1,0 +1,5 @@
+module RecursiveOptional contains
+    blueprint Node defines
+        property child of type optional Node
+    routine main of type action implements
+        show "not yet supported"

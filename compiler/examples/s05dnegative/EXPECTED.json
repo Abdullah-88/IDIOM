@@ -1,0 +1,12 @@
+{
+  "01_string.idiom": "S0-T004",
+  "02_boolean.idiom": "S0-T004",
+  "03_missing_operand.idiom": "S0-P005",
+  "04_wrong_word_in_math.idiom": "S0-P008",
+  "05_bad_move.idiom": "S0-T011",
+  "06_nested_bad_type.idiom": "S0-T004",
+  "07_wrong_record_type.idiom": "S0-T004",
+  "08_bad_symbol_outside_math.idiom": "S0-P009",
+  "09_missing_type.idiom": "S0-P001",
+  "10_no_generic_coercion.idiom": "S0-T004"
+}

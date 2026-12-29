@@ -1,0 +1,13 @@
+module MixedResources contains
+    resource family Reader
+    routine main of type action implements
+        resources
+            create source_file of type resource Reader set to read resource open Reader at "/dev/zero"
+            create source_buffer of type BufferResource set to read resource allocate at 64
+            create moved_buffer of type BufferResource set to read resource move at source_buffer
+            show read resource byte at source_file
+            show read resource byte at moved_buffer
+            create empty_buffer of type BufferResource set to read resource allocate at 0
+            show read resource byte at empty_buffer
+            show read resource close at moved_buffer
+        show "mixed resources passed"

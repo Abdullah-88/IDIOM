@@ -1,0 +1,6 @@
+module Probe contains
+    choices Color enumerate
+        choice Red
+        choice Blue
+    routine main of type action implements
+        show "ok"

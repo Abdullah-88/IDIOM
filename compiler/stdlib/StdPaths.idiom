@@ -1,0 +1,71 @@
+module StdPaths contains
+    export isAbsolutePath
+    export joinPath
+    export normalizePath
+    routine isAbsolutePath of type calculation taking pathText of type string giving back boolean implements
+        if length of pathText is 0 then
+            give back false
+        give back byte at index 0 in pathText is 47
+    routine joinPath of type calculation taking parentText of type string and childText of type string giving back string implements
+        if length of childText is 0 then
+            give back parentText
+        if byte at index 0 in childText is 47 then
+            give back childText
+        if length of parentText is 0 then
+            give back childText
+        create mutable outputText of type text buffer set to empty text buffer
+        append text parentText into outputText
+        create finalIndex of type integer set to length of parentText minus 1
+        if byte at index finalIndex in parentText is not 47 then
+            append text "/" into outputText
+        append text childText into outputText
+        give back contents of outputText
+    -- Lexical POSIX-style normalization, not filesystem resolution or a sandbox.
+    routine normalizePath of type calculation taking pathText of type string giving back string implements
+        create absolutePath of type boolean set to isAbsolutePath taking pathText
+        create mutable parts of type list of string set to empty list of string
+        create mutable activeCount of type integer set to 0
+        create mutable cursor of type integer set to 0
+        while cursor less than length of pathText loop
+            create code of type integer set to byte at index cursor in pathText
+            if code is 47 then
+                set cursor to cursor plus 1
+                continue
+            create startIndex of type integer set to cursor
+            while cursor less than length of pathText loop
+                create nextCode of type integer set to byte at index cursor in pathText
+                if nextCode is 47 then
+                    break
+                set cursor to cursor plus 1
+            create segmentSize of type integer set to cursor minus startIndex
+            create segmentText of type string set to slice of pathText from index mathematical (startIndex) taking segmentSize
+            if segmentText is "." then
+                continue
+            if segmentText is ".." then
+                if activeCount greater than 0 then
+                    create topIndex of type integer set to activeCount minus 1
+                    create previousSegment of type string set to item at index topIndex in parts
+                    if previousSegment is not ".." then
+                        set activeCount to activeCount minus 1
+                        continue
+                if absolutePath then
+                    continue
+            if activeCount is length of parts then
+                append segmentText into parts
+            otherwise
+                set item at index activeCount in parts to segmentText
+            set activeCount to activeCount plus 1
+        if activeCount is 0 then
+            if absolutePath then
+                give back "/"
+            give back "."
+        create mutable outputText of type text buffer set to empty text buffer
+        if absolutePath then
+            append text "/" into outputText
+        create mutable i of type integer set to 0
+        while i less than activeCount loop
+            if i greater than 0 then
+                append text "/" into outputText
+            append text item at index i in parts into outputText
+            set i to i plus 1
+        give back contents of outputText

@@ -1,0 +1,34 @@
+module StdTableJson contains
+    import CsvRow from StdCsv
+    import jsonObjectFromStrings from StdJson
+    import jsonArrayFromRaw from StdJson
+    export tableJson
+    routine tableJson of type calculation taking rows of type list of CsvRow giving back optional string implements
+        if length of rows is 0 then
+            give back absent of string
+        create header of type CsvRow set to item at index 0 in rows
+        create keys of type list of string set to cells from header
+        if length of keys is 0 then
+            give back absent of string
+        for every keyText of type string in keys with index idx of type integer loop
+            if keyText is "" then
+                give back absent of string
+            create mutable prior of type integer set to 0
+            while prior less than idx loop
+                create other of type string set to item at index prior in keys
+                if keyText is other then
+                    give back absent of string
+                set prior to prior plus 1
+        create mutable objects of type list of string set to empty list of string
+        create mutable cursor of type integer set to 1
+        while cursor less than length of rows loop
+            create row of type CsvRow set to item at index cursor in rows
+            create fields of type list of string set to cells from row
+            create encoded of type optional string set to jsonObjectFromStrings taking keys and fields
+            match encoded with
+                when present of string as document of type string then
+                    append document into objects
+                when absent of string then
+                    give back absent of string
+            set cursor to cursor plus 1
+        give back jsonArrayFromRaw taking objects

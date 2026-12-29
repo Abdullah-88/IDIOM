@@ -1,0 +1,15 @@
+module StdCollections contains
+    export containsInt
+    export reverseInts
+    routine containsInt of type calculation taking values of type list of integer and wanted of type integer giving back boolean implements
+        for every element of type integer in values loop
+            if element is wanted then
+                give back true
+        give back false
+    routine reverseInts of type calculation taking values of type list of integer giving back list of integer implements
+        create mutable result of type list of integer set to empty list of integer
+        create mutable i of type integer set to length of values
+        while i greater than 0 loop
+            set i to i minus 1
+            append item at index i in values into result
+        give back result

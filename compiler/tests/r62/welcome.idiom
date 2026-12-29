@@ -1,0 +1,7 @@
+module Welcome contains
+    routine welcome of type calculation taking listener of type TcpListener and code of type integer and inputFile of type FileResource giving back TcpResource implements
+        create peer of type TcpResource set to acceptPeer taking listener
+        show read resource byte at inputFile
+        exclusive peer guarding
+            send code into peer
+        give back peer

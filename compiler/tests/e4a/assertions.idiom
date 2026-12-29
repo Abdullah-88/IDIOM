@@ -1,0 +1,12 @@
+module Assertions contains
+    routine positive of type calculation taking n of type integer giving back boolean implements
+        give back n greater than 0
+    routine main of type action implements
+        create mutable n of type integer set to 0
+        while n less than 5 loop
+            set n to n plus 1
+            verify positive taking n
+            expect n at most 5
+        ensure n is 5
+        verify true or false
+        show "assertions passed"

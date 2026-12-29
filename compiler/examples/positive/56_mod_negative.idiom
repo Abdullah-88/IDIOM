@@ -1,0 +1,4 @@
+module NegativeModulo contains
+    routine main of type action implements
+        create n of type integer set to negative 7 remainder 3
+        show n

@@ -1,0 +1,9 @@
+module Payloads contains
+    routine produce of type action taking outgoing of type channel of list of integer implements
+        create mutable values of type list of integer set to empty list of integer
+        append number of arguments into values
+        send values into outgoing
+    routine main of type action implements
+        graph of list of integer
+            start produce as first
+            start produce as second after first when number of arguments at least 1

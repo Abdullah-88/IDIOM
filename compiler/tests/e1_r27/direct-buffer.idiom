@@ -1,0 +1,9 @@
+module DirectBuffer contains
+    routine main of type action implements
+        create mutable buf of type text buffer set to empty text buffer
+        append text "alpha" into buf
+        create saved of type string set to interpolate "{contents of buf}"
+        clear text buffer buf
+        append text "beta" into buf
+        show saved
+        show interpolate "{contents of buf}"

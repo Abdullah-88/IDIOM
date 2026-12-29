@@ -1,0 +1,29 @@
+module App contains
+    import IntegerParse from StdNumbers
+    import parseInteger from StdNumbers
+    import isAbsolutePath from StdPaths
+    import joinPath from StdPaths
+    routine showParse of type action taking inputText of type string implements
+        create parsed of type IntegerParse set to parseInteger taking inputText
+        match parsed with
+            when ParsedInteger as number of type integer then
+                show number
+            when InvalidInteger then
+                show "invalid"
+            when IntegerOutOfRange then
+                show "overflow"
+    routine main of type action implements
+        perform showParse taking "9223372036854775807"
+        perform showParse taking "-9223372036854775808"
+        perform showParse taking "9223372036854775808"
+        perform showParse taking "-9223372036854775809"
+        perform showParse taking ""
+        perform showParse taking "+"
+        perform showParse taking "12x"
+        perform showParse taking "+0007"
+        verify isAbsolutePath taking "/a"
+        create relativeCheck of type boolean set to isAbsolutePath taking "a"
+        verify not relativeCheck
+        show joinPath taking "/tmp/" and "é"
+        show joinPath taking "/tmp" and "/absolute"
+        show joinPath taking "" and "child"

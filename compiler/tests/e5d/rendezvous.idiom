@@ -1,0 +1,22 @@
+module Rendezvous contains
+    routine meet of type calculation taking n of type integer giving back integer implements
+        create mutable own of type string set to "one.ready"
+        create mutable other of type string set to "two.ready"
+        if n is 2 then
+            set own to "two.ready"
+            set other to "one.ready"
+        write checked file at own containing "ready"
+        while not file exists at other loop
+            if task cancellation requested then
+                give back 0
+        give back n
+    routine main of type action implements
+        attempt
+            create first of type integer set to start task meet taking 1
+            create second of type integer set to start task meet taking 2
+            create collected1 of type integer set to join task first
+            show collected1
+            create collected2 of type integer set to join task second
+            show collected2
+        recover taking err of type TaskFailure then
+            show message from err

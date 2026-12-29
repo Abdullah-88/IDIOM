@@ -1,0 +1,26 @@
+module OptionalGC contains
+    blueprint Parcel defines
+        property message of type string
+        property values of type list of integer
+    routine main of type action implements
+        create mutable opt of type optional Parcel set to absent
+        create mutable i of type integer set to 0
+        while i less than 3000 loop
+            create p of type Parcel set to build Parcel providing
+                message as text of integer i
+                values as list of integer containing i
+            set opt to present of Parcel taking p
+            set i to i plus 1
+        create snapshot of type optional Parcel set to move opt
+        set opt to absent of Parcel
+        match snapshot with
+            when absent of Parcel then
+                show "unexpected"
+            when present of Parcel as p of type Parcel then
+                show message from p
+                show item at index 0 in values from p
+        match opt with
+            when absent of Parcel then
+                show "absent"
+            when present of Parcel then
+                show "unexpected"

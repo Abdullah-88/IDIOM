@@ -1,0 +1,5 @@
+module RejectBuffer contains
+    routine main of type action implements
+        resources
+            create original of type FileResource set to read resource open at "/dev/zero"
+            create copied of type BufferResource set to read resource move at original

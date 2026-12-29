@@ -1,0 +1,14 @@
+module GenericIssues contains
+    issue NumFault carries
+        property message of type integer
+    routine valueOrFault of type calculation generic over T taking val of type T and n of type integer giving back T implements
+        attempt
+            if n is 0 then
+                raise NumFault taking 7
+            give back val
+        recover taking err of type NumFault then
+            show message from err
+            give back val
+    routine main of type action implements
+        show valueOrFault of type string taking "ok" and 0
+        show valueOrFault of type integer taking 9 and 1

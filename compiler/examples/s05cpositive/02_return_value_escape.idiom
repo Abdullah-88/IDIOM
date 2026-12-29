@@ -1,0 +1,7 @@
+module ReturnEscape contains
+    routine extract of type calculation taking source of type string giving back string implements
+        create result of type string set to slice of source from index 2 taking 3
+        give back result
+    routine main of type action implements
+        create saved of type string set to extract taking "abcdef"
+        show saved

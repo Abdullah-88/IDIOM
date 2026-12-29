@@ -1,0 +1,7 @@
+module Alpha contains
+    export Fault
+    export failAlpha
+    issue Fault carries
+        property message of type list of string
+    routine failAlpha of type action taking val of type string implements
+        raise Fault taking list of string containing val

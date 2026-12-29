@@ -1,0 +1,77 @@
+{
+  "cases": [
+    {
+      "file": "examples/s05cpositive/01_reassigned_string_read.idiom",
+      "stdout": "6\n",
+      "exit_code": 0,
+      "files": {
+        "payload.txt": "ABCDEF"
+      }
+    },
+    {
+      "file": "examples/s05cpositive/02_return_value_escape.idiom",
+      "stdout": "cde\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05cpositive/03_nested_record_replacement.idiom",
+      "stdout": "new\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05cpositive/04_contract_witness_lifetime.idiom",
+      "stdout": "persistent\nnext\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05cpositive/05_nested_generic_copy.idiom",
+      "stdout": "original\nreplaced\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05cpositive/06_for_snapshot_mutation.idiom",
+      "stdout": "a\nb\n4\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05cpositive/07_move_and_reinitialize.idiom",
+      "stdout": "first\nsecond\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05cpositive/08_buffer_snapshot_lifetime.idiom",
+      "stdout": "Hello\nbye\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05cpositive/09_call_argument_survives_nested_gc.idiom",
+      "stdout": "bcd\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05cpositive/10_shadowed_scopes.idiom",
+      "stdout": "BCD\nouter\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05cpositive/11_list_retains_old_string.idiom",
+      "stdout": "apple\npear\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05cpositive/12_borrow_scope_lifetime.idiom",
+      "stdout": "alive\nupdated\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05cpositive/13_while_condition_list_reallocation.idiom",
+      "stdout": "16\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s05cpositive/14_if_condition_list_reallocation.idiom",
+      "stdout": "5\nfirst\n",
+      "exit_code": 0
+    }
+  ]
+}

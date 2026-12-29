@@ -1,0 +1,23 @@
+module UseFamily contains
+    import A from Family as F
+    import B from Family as F
+    routine identity of type calculation generic over T taking input of type A from F of T giving back A from F of T implements
+        give back input
+    routine main of type action implements
+        create leaf of type A from F of string set to build A from F of string providing
+            value as "hello"
+            children as empty list of B from F of string
+        create branch of type B from F of string set to build B from F of string providing
+            parent as leaf
+        create root of type A from F of string set to build A from F of string providing
+            value as "root"
+            children as list of B from F of string containing branch
+        create copy_value of type A from F of string set to identity of type string taking root
+        create selected of type B from F of string set to item at index 0 in children from copy_value
+        show value from parent from selected
+        create opt of type optional A from F of string set to present of A from F of string taking root
+        match opt with
+            when absent of A from F of string then
+                show "bad"
+            when present of A from F of string as selected_value of type A from F of string then
+                show value from selected_value

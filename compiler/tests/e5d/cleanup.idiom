@@ -1,0 +1,28 @@
+module CleanupTasks contains
+    routine spin of type calculation taking n of type integer giving back integer implements
+        while not task cancellation requested loop
+            create value of type string set to text of integer n
+        give back n
+    routine early of type calculation taking n of type integer giving back integer implements
+        attempt
+            create ticket of type integer set to start task spin taking n
+            give back n
+        recover taking err of type TaskFailure then
+            give back 0
+    routine main of type action implements
+        show early taking 17
+        while true loop
+            attempt
+                create ticket of type integer set to start task spin taking 1
+                break
+            recover taking err of type TaskFailure then
+                show message from err
+        create mutable n of type integer set to 0
+        while n less than 3 loop
+            set n to n plus 1
+            attempt
+                create ticket of type integer set to start task spin taking n
+                continue
+            recover taking err of type TaskFailure then
+                show message from err
+        show n

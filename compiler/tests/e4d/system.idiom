@@ -1,0 +1,28 @@
+module SystemDemo contains
+    routine main of type action implements
+        attempt
+            create mutable args of type list of string set to list of string containing "/bin/echo"
+            append "literal; argument" into args
+            show execute checked process taking args
+            show read checked environment at "IDIOM_E4D_TEST"
+            create stamp of type string set to read checked clock at "utc"
+            verify length of stamp is 20
+            show "clock ok"
+        recover taking err of type ProcessFailure then
+            show message from err
+        recover taking err of type EnvironmentFailure then
+            show message from err
+        recover taking err of type ClockFailure then
+            show message from err
+        attempt
+            show execute checked process taking list of string containing "/not/a/real/idiom-program"
+        recover taking err of type ProcessFailure then
+            show message from err
+        attempt
+            show read checked environment at "IDIOM_E4D_NONEXISTENT"
+        recover taking err of type EnvironmentFailure then
+            show message from err
+        attempt
+            show read checked clock at "bad"
+        recover taking err of type ClockFailure then
+            show message from err

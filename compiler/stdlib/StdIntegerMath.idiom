@@ -1,0 +1,50 @@
+module StdIntegerMath contains
+    export sortedInts
+    export floorSquareRoot
+    export floorCubeRoot
+    export sumInts
+    export absoluteInt
+    routine absoluteInt of type calculation taking numberValue of type integer giving back integer implements
+        if numberValue less than 0 then
+            give back negative numberValue
+        give back numberValue
+    routine sumInts of type calculation taking numbers of type list of integer giving back integer implements
+        create mutable total of type integer set to 0
+        for every entry of type integer in numbers loop
+            set total to total plus entry
+        give back total
+    routine floorSquareRoot of type calculation taking radicand of type integer giving back integer implements
+        verify radicand at least 0
+        create mutable low of type integer set to 0
+        create mutable high of type integer set to 3037000500
+        while low plus 1 less than high loop
+            create mid of type integer set to mathematical((low + high) / 2)
+            if mid at most radicand divided by mid then
+                set low to mid
+            otherwise
+                set high to mid
+        give back low
+    routine floorCubeRoot of type calculation taking radicand of type integer giving back integer implements
+        create mutable low of type integer set to negative 2097152
+        create mutable high of type integer set to 2097152
+        while low plus 1 less than high loop
+            create mid of type integer set to mathematical(low + (high - low) / 2)
+            if mid to the power of 3 at most radicand then
+                set low to mid
+            otherwise
+                set high to mid
+        give back low
+    routine sortedInts of type calculation taking numbers of type list of integer giving back list of integer implements
+        create mutable result of type list of integer set to numbers
+        create count of type integer set to length of numbers
+        for i of type integer from 1 to count minus 1 loop
+            create key of type integer set to item at index i in result
+            create mutable j of type integer set to i
+            while j greater than 0 loop
+                create prior of type integer set to item at index j minus 1 in result
+                if prior at most key then
+                    break
+                set item at index j in result to prior
+                set j to j minus 1
+            set item at index j in result to key
+        give back result

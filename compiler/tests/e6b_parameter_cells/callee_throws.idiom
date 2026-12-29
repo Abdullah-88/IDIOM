@@ -1,0 +1,15 @@
+module CalleeThrows contains
+    issue Fault carries
+        property message of type integer
+    routine fails of type calculation taking data of type list of string giving back integer implements
+        verify item at index 0 in data is "initial"
+        raise Fault taking 8
+    routine work of type action taking source of type list of string implements
+        attempt
+            create ignored of type integer set to fails taking move source
+            verify false
+        recover taking err of type Fault then
+            verify message from err is 8
+    routine main of type action implements
+        perform work taking list of string containing "initial"
+        show "callee throws"

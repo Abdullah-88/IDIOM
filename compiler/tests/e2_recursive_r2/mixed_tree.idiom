@@ -1,0 +1,48 @@
+module MixedTree contains
+    blueprint Meta defines
+        property labels of type list of string
+        property number of type integer
+    blueprint Tree defines
+        property meta of type Meta
+        property numbers of type list of list of integer
+        property tag of type optional Meta
+        property children of type list of Tree
+    routine main of type action implements
+        create m of type Meta set to build Meta providing
+            labels as list of string containing "leaf"
+            number as 7
+        create leaf of type Tree set to build Tree providing
+            meta as m
+            numbers as list of list of integer containing list of integer containing 12
+            tag as present of Meta taking m
+            children as empty list of Tree
+        create mutable root of type Tree set to build Tree providing
+            meta as m
+            numbers as list of list of integer containing list of integer containing 20
+            tag as absent of Meta
+            children as list of Tree containing leaf
+        create saved of type Tree set to root
+        create mutable xs of type list of Tree set to children from root
+        create mutable child of type Tree set to item at index 0 in xs
+        create mutable cm of type Meta set to meta from child
+        create mutable labs of type list of string set to labels from cm
+        set item at index 0 in labs to "new"
+        set labels from cm to labs
+        set meta from child to cm
+        set item at index 0 in xs to child
+        set children from root to xs
+        create original of type Tree set to item at index 0 in children from saved
+        create changed of type Tree set to item at index 0 in children from root
+        create om of type Meta set to meta from original
+        create nm of type Meta set to meta from changed
+        show item at index 0 in labels from om
+        show item at index 0 in labels from nm
+        create nums of type list of integer set to item at index 0 in numbers from original
+        show item at index 0 in nums
+        create opt of type optional Meta set to tag from changed
+        match opt with
+            when absent of Meta then
+                show "unexpected"
+            when present of Meta as val of type Meta then
+                show item at index 0 in labels from val
+                show number from val

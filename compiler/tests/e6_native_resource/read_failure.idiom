@@ -1,0 +1,8 @@
+module ReadFailureResources contains
+    routine main of type action implements
+        attempt
+            create dir_file of type FileResource set to read resource open at "/proc/self"
+            create bad_byte of type integer set to read resource byte at dir_file
+            verify false
+        recover taking err of type FileResourceFailure then
+            show "read failure recovered"

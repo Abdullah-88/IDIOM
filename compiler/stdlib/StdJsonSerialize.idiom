@@ -1,0 +1,35 @@
+module StdJsonSerialize contains
+    import jsonCompact from StdJson
+    import jsonArrayFromRaw from StdJson
+    import jsonObjectFromRaw from StdJson
+    export JsonSerializable
+    export serializeJson
+    export serializeJsonList
+    export serializeJsonObject
+    -- Implementations produce one raw JSON value. The generic entry points
+    -- validate and compact it; invalid JSON is absent, not silently escaped.
+    contract JsonSerializable abstracts
+        routine jsonRaw of type calculation taking subject of type Self giving back string
+    routine serializeJson of type calculation generic over T where T conforms to JsonSerializable taking subject of type T giving back optional string implements
+        create raw of type string set to jsonRaw taking subject
+        give back jsonCompact taking raw
+    routine serializeJsonList of type calculation generic over T where T conforms to JsonSerializable taking values of type list of T giving back optional string implements
+        if length of values greater than 32767 then
+            give back absent of string
+        create mutable rawValues of type list of string set to empty list of string
+        create mutable i of type integer set to 0
+        while i less than length of values loop
+            create raw of type string set to jsonRaw taking item at index i in values
+            append raw into rawValues
+            set i to i plus 1
+        give back jsonArrayFromRaw taking rawValues
+    routine serializeJsonObject of type calculation generic over T where T conforms to JsonSerializable taking keys of type list of string and values of type list of T giving back optional string implements
+        if length of keys is not length of values or length of values greater than 13107 then
+            give back absent of string
+        create mutable rawValues of type list of string set to empty list of string
+        create mutable i of type integer set to 0
+        while i less than length of values loop
+            create raw of type string set to jsonRaw taking item at index i in values
+            append raw into rawValues
+            set i to i plus 1
+        give back jsonObjectFromRaw taking keys and rawValues

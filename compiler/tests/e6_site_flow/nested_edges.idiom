@@ -1,0 +1,21 @@
+module NestedEdges contains
+    routine probe of type calculation taking flag of type boolean giving back integer implements
+        resources
+            create outer_file of type FileResource set to read resource open at "/dev/zero"
+            resources
+                create inner_buffer of type BufferResource set to read resource allocate at 32
+                if flag then
+                    show read resource close at inner_buffer
+                    give back 1
+                otherwise
+                    show read resource byte at inner_buffer
+                    give back 2
+    routine main of type action implements
+        create mutable count of type integer set to 0
+        while count less than 200 loop
+            create first of type integer set to probe taking true
+            create second of type integer set to probe taking false
+            verify first is 1
+            verify second is 2
+            set count to count plus 1
+        show "nested edges passed"

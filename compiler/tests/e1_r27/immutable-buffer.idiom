@@ -1,0 +1,6 @@
+module ImmutableBuffer contains
+    routine render of type calculation taking n of type integer giving back string implements
+        create buf of type text buffer set to empty text buffer
+        give back contents of buf
+    routine main of type action implements
+        show interpolate "{render taking 9}"

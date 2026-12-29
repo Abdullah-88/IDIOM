@@ -1,0 +1,10 @@
+module Mismatch contains
+    issue OneFault carries
+        property message of type string
+    issue TwoFault carries
+        property message of type string
+    routine main of type action implements
+        attempt
+            raise TwoFault taking "not matched"
+        recover taking err of type OneFault then
+            show "unreachable"

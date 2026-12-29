@@ -1,0 +1,4 @@
+module Bad contains
+    routine main of type action implements
+        create mutable output of type text buffer set to empty text buffer
+        set output to empty text buffer

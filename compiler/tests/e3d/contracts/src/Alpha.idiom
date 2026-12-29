@@ -1,0 +1,13 @@
+module Alpha contains
+    export Model
+    export Metric
+    export scoreA
+    blueprint Model defines
+        property value of type integer
+    contract Metric abstracts
+        routine measureA of type calculation taking subject of type Self giving back integer
+    implementation Metric for Model supplies
+        routine measureA of type calculation taking subject of type Model giving back integer implements
+            give back value from subject
+    routine scoreA of type calculation generic over T where T conforms to Metric taking itemValue of type T giving back integer implements
+        give back measureA taking itemValue

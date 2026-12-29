@@ -1,0 +1,15 @@
+module BranchTasks contains
+    routine worker of type calculation taking n of type integer giving back integer implements
+        give back n times n
+    routine main of type action implements
+        attempt
+            create ticket of type task handle set to start task worker taking 7
+            if number of arguments is 0 then
+                create collected1 of type integer set to join task ticket
+                show collected1
+            otherwise
+                create answer of type integer set to join task ticket
+                show answer plus 1
+            show "done"
+        recover taking err of type TaskFailure then
+            show message from err

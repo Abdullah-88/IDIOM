@@ -1,0 +1,12 @@
+module OptionalPattern contains
+    blueprint Leaf defines
+        property amount of type integer
+    routine main of type action implements
+        create leaf of type Leaf set to build Leaf providing
+            amount as 99
+        create wrapped of type optional Leaf set to present of Leaf taking leaf
+        match wrapped with
+            when present of Leaf as (amount as value of type integer) then
+                show value
+            when absent of Leaf then
+                show 0

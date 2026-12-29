@@ -1,0 +1,41 @@
+module StdSeries contains
+    import parseJsonInts from StdJsonNumbers
+    import parseCsv from StdCsv
+    import CsvRow from StdCsv
+    import parseInteger from StdNumbers
+    import IntegerParse from StdNumbers
+    export readSeries
+    routine readSeries of type calculation taking dataText of type string and columnName of type string giving back optional list of integer implements
+        if columnName is "" then
+            give back parseJsonInts taking dataText
+        create parsed of type optional list of CsvRow set to parseCsv taking dataText
+        match parsed with
+            when absent of list of CsvRow then
+                give back absent of list of integer
+            when present of list of CsvRow as rows of type list of CsvRow then
+                if length of rows less than 1 then
+                    give back absent of list of integer
+                create header of type CsvRow set to item at index 0 in rows
+                create labels of type list of string set to cells from header
+                create mutable selected of type integer set to negative 1
+                for every label of type string in labels with index idx of type integer loop
+                    if label is columnName then
+                        if selected at least 0 then
+                            give back absent of list of integer
+                        set selected to idx
+                if selected less than 0 then
+                    give back absent of list of integer
+                create mutable result of type list of integer set to empty list of integer
+                for every row of type CsvRow in rows with index rowIndex of type integer loop
+                    if rowIndex greater than 0 then
+                        create fields of type list of string set to cells from row
+                        if length of fields is not length of labels then
+                            give back absent of list of integer
+                        create numberText of type string set to item at index selected in fields
+                        create parsedNumber of type IntegerParse set to parseInteger taking numberText
+                        match parsedNumber with
+                            when ParsedInteger as value of type integer then
+                                append value into result
+                            otherwise
+                                give back absent of list of integer
+                give back present of list of integer taking result

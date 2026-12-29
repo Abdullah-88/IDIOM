@@ -1,0 +1,4 @@
+module MathSpec contains
+    routine main of type action implements
+        show mathematical ("abc" == "abc")
+        show mathematical ("abc" != "def")

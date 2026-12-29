@@ -1,0 +1,22 @@
+module TextMessages contains
+    routine worker of type action taking outgoing of type channel of string implements
+        create mutable n of type integer set to number of arguments
+        while n less than 6 loop
+            set n to n plus 1
+        send "مرحبا" into outgoing
+        send text of integer n into outgoing
+    routine main of type action implements
+        tasks
+            create messages of type channel of string set to 1
+            create writer of type task handle set to start task worker taking messages
+            tasks
+                create child of type channel of string set to 1
+                create inner of type task handle set to start task worker taking child
+                create collected1 of type string set to receive from child
+                show collected1
+                create collected2 of type string set to receive from child
+                show collected2
+            create collected3 of type string set to receive from messages
+            show collected3
+            create collected4 of type string set to receive from messages
+            show collected4

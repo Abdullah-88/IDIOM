@@ -1,0 +1,8 @@
+module S05 contains
+    routine accept_number of type calculation taking number of type integer giving back integer implements
+        give back number
+    routine probe of type calculation generic over T taking value of type T giving back T implements
+        create result of type integer set to accept_number taking value
+        give back value
+    routine main of type action implements
+        show "ready"

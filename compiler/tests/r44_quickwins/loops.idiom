@@ -1,0 +1,13 @@
+module LoopReplay contains
+    routine consume of type action taking f of type FileResource implements
+        show read resource byte at f
+    routine probe of type action implements
+        attempt
+            create owner of type FileResource set to read resource open at "/dev/zero"
+            while false loop
+                show read resource byte at owner
+            perform consume taking owner
+        recover taking failure of type FileResourceFailure then
+            show 0
+    routine main of type action implements
+        show 0

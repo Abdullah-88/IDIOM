@@ -1,0 +1,7 @@
+module Probe contains
+    routine main of type action implements
+        match present of integer taking 5 with
+            when PresentInteger as n of type integer then
+                show n
+            when AbsentInteger then
+                show 0

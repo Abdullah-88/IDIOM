@@ -1,0 +1,10 @@
+module UnsupportedLoopBad contains
+    routine main of type action implements
+        attempt
+            create file_token of type FileResource set to read resource open at "/dev/zero"
+            create numbers of type list of integer set to list of integer containing 1
+            for every n of type integer in numbers loop
+                show n
+            show read resource byte at file_token
+        recover taking err of type FileResourceFailure then
+            verify false

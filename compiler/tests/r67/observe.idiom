@@ -1,0 +1,5 @@
+module Observers contains
+    routine observe of type action generic over L and S and F taking server of type borrowed L and peer of type borrowed S and input of type F implements
+        show read resource port at server
+        show read resource byte at peer
+        show read resource byte at input

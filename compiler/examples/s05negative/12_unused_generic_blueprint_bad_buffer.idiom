@@ -1,0 +1,5 @@
+module S05 contains
+    blueprint Box generic over T defines
+        property value of type text buffer
+    routine main of type action implements
+        show "ready"

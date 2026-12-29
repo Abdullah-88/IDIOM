@@ -1,0 +1,15 @@
+module Nested contains
+    routine main of type action implements
+        create mutable outer of type integer set to 0
+        create mutable sum of type integer set to 0
+        while outer less than 3 loop
+            set outer to outer plus 1
+            create mutable inner of type integer set to 0
+            while inner less than 5 loop
+                set inner to inner plus 1
+                if inner is 2 then
+                    continue
+                if inner is 4 then
+                    break
+                set sum to sum plus outer
+        show sum

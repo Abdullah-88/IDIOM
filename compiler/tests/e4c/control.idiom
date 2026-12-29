@@ -1,0 +1,37 @@
+module Control contains
+    issue Fault carries
+        property message of type integer
+    routine leaveEarly of type calculation taking ignored of type integer giving back integer implements
+        attempt
+            give back 19
+        recover taking err of type Fault then
+            give back message from err
+    routine leaveRecovered of type calculation taking ignored of type integer giving back integer implements
+        attempt
+            raise Fault taking 23
+        recover taking err of type Fault then
+            give back message from err
+    routine main of type action implements
+        show leaveEarly taking 0
+        show leaveRecovered taking 0
+        create mutable n of type integer set to 0
+        while n less than 4 loop
+            set n to n plus 1
+            attempt
+                if n is 2 then
+                    continue
+                if n is 4 then
+                    break
+                show n
+            recover taking err of type Fault then
+                show "wrong"
+        create nums of type list of integer set to list of integer containing 1
+        for every x of type integer in nums loop
+            attempt
+                continue
+            recover taking err of type Fault then
+                show "wrong"
+        attempt
+            raise Fault taking 77
+        recover taking err of type Fault then
+            show message from err

@@ -1,0 +1,14 @@
+module RecoveryLoans contains
+    issue Fault carries
+        property message of type string
+    routine main of type action implements
+        create mutable number_value of type integer set to 1
+        exclusive number_value as parent_loan guarding
+            attempt
+                borrow parent_loan as child_loan within
+                    verify child_loan is 1
+                    raise Fault taking "stop"
+            recover taking message of type Fault then
+                verify parent_loan is 1
+                set parent_loan to 3
+        show number_value

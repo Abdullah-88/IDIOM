@@ -1,0 +1,6 @@
+module ParameterBuffer contains
+    routine render of type calculation taking buf of type text buffer giving back string implements
+        give back contents of buf
+    routine main of type action implements
+        create mutable buf of type text buffer set to empty text buffer
+        show interpolate "{render taking buf}"

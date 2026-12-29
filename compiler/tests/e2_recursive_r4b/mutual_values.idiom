@@ -1,0 +1,41 @@
+module MutualValues contains
+    blueprint A defines
+        property value of type integer
+        property label of type string
+        property branches of type list of B
+    blueprint B defines
+        property other of type A
+        property numbers of type list of list of integer
+    routine main of type action implements
+        create mutable root of type A set to build A providing
+            value as 0
+            label as "leaf"
+            branches as empty list of B
+        create mutable i of type integer set to 1
+        while i at most 50 loop
+            create child of type B set to build B providing
+                other as root
+                numbers as list of list of integer containing list of integer containing i
+            create next of type A set to build A providing
+                value as i
+                label as text of integer i
+                branches as list of B containing child
+            set root to move next
+            set i to i plus 1
+        create snapshot of type A set to root
+        create mutable children of type list of B set to branches from root
+        create mutable child of type B set to item at index 0 in children
+        create mutable inside of type A set to other from child
+        set value from inside to 999
+        set other from child to inside
+        set item at index 0 in children to child
+        set branches from root to children
+        create old of type B set to item at index 0 in branches from snapshot
+        create changed of type B set to item at index 0 in branches from root
+        show value from other from old
+        show value from other from changed
+        create mutable cursor of type A set to snapshot
+        while length of branches from cursor greater than 0 loop
+            create next of type B set to item at index 0 in branches from cursor
+            set cursor to other from next
+        show label from cursor

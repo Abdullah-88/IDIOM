@@ -1,0 +1,13 @@
+module Lists contains
+    blueprint Box defines
+        property value of type integer
+    routine main of type action implements
+        create mutable xs of type list of Box set to empty list of Box
+        create a of type Box set to build Box providing
+            value as 1
+        create b of type Box set to build Box providing
+            value as 9
+        append a into xs
+        set item at index 0 in xs to b
+        create found of type Box set to item at index 0 in xs
+        show value from found

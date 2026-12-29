@@ -1,0 +1,11 @@
+module OuterMutationReject contains
+    issue Failure carries
+        property message of type integer
+    routine main of type action implements
+        create mutable value of type integer set to 1
+        attempt
+            set value to 2
+            raise Failure taking value
+        recover taking err of type Failure then
+            show message from err
+        show value

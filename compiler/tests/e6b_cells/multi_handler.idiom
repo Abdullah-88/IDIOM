@@ -1,0 +1,17 @@
+module MultiHandlerCells contains
+    issue Fault carries
+        property message of type integer
+    issue Other carries
+        property message of type string
+    routine main of type action implements
+        create mutable value of type string set to "initial"
+        attempt
+            set value to "changed"
+            raise Other taking "payload"
+        recover taking err of type Fault then
+            verify false
+        recover taking other of type Other then
+            verify message from other is "payload"
+            verify value is "changed"
+        verify value is "changed"
+        show "multi-handler cells"

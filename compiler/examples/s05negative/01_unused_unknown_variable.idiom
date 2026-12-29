@@ -1,0 +1,5 @@
+module S05 contains
+    routine probe of type calculation generic over T taking value of type T giving back T implements
+        give back missing
+    routine main of type action implements
+        show "ready"

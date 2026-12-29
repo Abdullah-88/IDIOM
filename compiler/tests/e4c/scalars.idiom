@@ -1,0 +1,22 @@
+module Scalars contains
+    issue NumFault carries
+        property message of type integer
+    issue BoolFault carries
+        property message of type boolean
+    routine failNum of type action taking val of type integer implements
+        raise NumFault taking val
+    routine failBool of type action taking val of type boolean implements
+        raise BoolFault taking val
+    routine main of type action implements
+        attempt
+            perform failNum taking 9223372036854775807
+        recover taking err of type NumFault then
+            show message from err
+        recover taking err of type BoolFault then
+            show "wrong"
+        attempt
+            perform failBool taking true
+        recover taking err of type NumFault then
+            show "wrong"
+        recover taking err of type BoolFault then
+            show message from err

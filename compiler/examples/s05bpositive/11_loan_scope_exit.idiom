@@ -1,0 +1,7 @@
+module BorrowTests contains
+    routine main of type action implements
+        create mutable name of type string set to "hello"
+        borrow name within
+            show name
+        set name to "done"
+        show name

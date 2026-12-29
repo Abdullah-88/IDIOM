@@ -1,0 +1,7 @@
+module Bad contains
+    contract A abstracts
+        routine say of type action taking value of type Self
+    contract B abstracts
+        routine say of type action taking value of type Self
+    routine main of type action implements
+        show "x"

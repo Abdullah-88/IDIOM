@@ -1,0 +1,7 @@
+module Moves contains
+    routine main of type action implements
+        create mutable source of type list of string set to list of string containing "first"
+        create destination of type list of string set to move source
+        set source to list of string containing "second"
+        show item at index 0 in destination
+        show item at index 0 in source

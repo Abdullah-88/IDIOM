@@ -1,0 +1,12 @@
+module JsonSmoke contains
+    import JsonValidation from StdJson
+    import jsonValidate from StdJson
+    routine main of type action implements
+        create status of type JsonValidation set to jsonValidate taking "{\"a\":[1,true,null,\"é\"]}"
+        match status with
+            when JsonValid then
+                show "valid"
+            when JsonInvalid then
+                show "invalid"
+            when JsonLimit then
+                show "limit"

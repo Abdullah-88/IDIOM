@@ -1,0 +1,3 @@
+module Bad implements
+    routine main of type action implements
+        show "no"

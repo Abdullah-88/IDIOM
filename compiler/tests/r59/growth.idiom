@@ -1,0 +1,6 @@
+module Growth contains
+    blueprint Nest generic over T defines
+        property children of type list of Nest of list of T
+    routine main of type action implements
+        create xs of type list of Nest of integer set to empty list of Nest of integer
+        show length of xs

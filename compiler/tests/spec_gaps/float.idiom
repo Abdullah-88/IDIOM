@@ -1,0 +1,4 @@
+module Probe contains
+    routine main of type action implements
+        create x of type float set to 1.5
+        show x

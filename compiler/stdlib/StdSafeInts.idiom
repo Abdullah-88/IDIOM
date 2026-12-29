@@ -1,0 +1,100 @@
+module StdSafeInts contains
+    export checkedAddInt
+    export checkedSubtractInt
+    export checkedMultiplyInt
+    export checkedPowerInt
+    export checkedDivideInt
+    export checkedRemainderInt
+    export intAt
+    export firstInt
+    export lastInt
+    routine checkedAddInt of type calculation taking lhs of type integer and rhs of type integer giving back optional integer implements
+        create lower of type integer set to negative 9223372036854775808
+        create upper of type integer set to 9223372036854775807
+        if rhs greater than 0 then
+            if lhs greater than upper minus rhs then
+                give back absent of integer
+        if rhs less than 0 then
+            if lhs less than lower minus rhs then
+                give back absent of integer
+        create answer of type integer set to lhs plus rhs
+        give back present of integer taking answer
+    routine checkedSubtractInt of type calculation taking lhs of type integer and rhs of type integer giving back optional integer implements
+        create lower of type integer set to negative 9223372036854775808
+        create upper of type integer set to 9223372036854775807
+        if rhs greater than 0 then
+            if lhs less than lower plus rhs then
+                give back absent of integer
+        if rhs less than 0 then
+            if lhs greater than upper plus rhs then
+                give back absent of integer
+        create answer of type integer set to lhs minus rhs
+        give back present of integer taking answer
+    routine checkedMultiplyInt of type calculation taking lhs of type integer and rhs of type integer giving back optional integer implements
+        create lower of type integer set to negative 9223372036854775808
+        create upper of type integer set to 9223372036854775807
+        if lhs greater than 0 then
+            if rhs greater than 0 then
+                if lhs greater than upper divided by rhs then
+                    give back absent of integer
+            if rhs less than 0 then
+                if rhs less than lower divided by lhs then
+                    give back absent of integer
+        if lhs less than 0 then
+            if rhs greater than 0 then
+                if lhs less than lower divided by rhs then
+                    give back absent of integer
+            if rhs less than 0 then
+                if lhs less than upper divided by rhs then
+                    give back absent of integer
+        create answer of type integer set to lhs times rhs
+        give back present of integer taking answer
+    routine checkedDivideInt of type calculation taking lhs of type integer and rhs of type integer giving back optional integer implements
+        if rhs is 0 then
+            give back absent of integer
+        create lower of type integer set to negative 9223372036854775808
+        if lhs is lower and rhs is negative 1 then
+            give back absent of integer
+        create answer of type integer set to lhs divided by rhs
+        give back present of integer taking answer
+    routine checkedRemainderInt of type calculation taking lhs of type integer and rhs of type integer giving back optional integer implements
+        if rhs is 0 then
+            give back absent of integer
+        create lower of type integer set to negative 9223372036854775808
+        if lhs is lower and rhs is negative 1 then
+            give back absent of integer
+        create answer of type integer set to lhs remainder rhs
+        give back present of integer taking answer
+    routine intAt of type calculation taking values of type list of integer and position of type integer giving back optional integer implements
+        if position less than 0 or position at least length of values then
+            give back absent of integer
+        create answer of type integer set to item at index position in values
+        give back present of integer taking answer
+    routine firstInt of type calculation taking values of type list of integer giving back optional integer implements
+        give back intAt taking values and 0
+    routine lastInt of type calculation taking values of type list of integer giving back optional integer implements
+        create position of type integer set to length of values minus 1
+        give back intAt taking values and position
+    routine checkedPowerInt of type calculation taking baseNumber of type integer and exponentValue of type integer giving back optional integer implements
+        if exponentValue less than 0 then
+            give back absent of integer
+        create mutable productValue of type integer set to 1
+        create mutable factor of type integer set to baseNumber
+        create mutable remaining of type integer set to exponentValue
+        while remaining greater than 0 loop
+            if remaining remainder 2 is 1 then
+                create nextProduct of type optional integer set to checkedMultiplyInt taking productValue and factor
+                match nextProduct with
+                    when present of integer as value of type integer then
+                        set productValue to value
+                    when absent of integer then
+                        give back absent of integer
+            set remaining to remaining divided by 2
+            if remaining greater than 0 then
+                create squared of type optional integer set to checkedMultiplyInt taking factor and factor
+                match squared with
+                    when present of integer as nextFactor of type integer then
+                        set factor to nextFactor
+                    when absent of integer then
+                        give back absent of integer
+        give back present of integer taking productValue

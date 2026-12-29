@@ -1,0 +1,13 @@
+module OptionalNested contains
+    routine main of type action implements
+        create inner of type optional integer set to present of integer taking 9
+        create outer of type optional optional integer set to present of optional integer taking inner
+        match outer with
+            when AbsentType_8_optional_7_integer then
+                show "unexpected"
+            when PresentType_8_optional_7_integer as inner_value of type optional integer then
+                match inner_value with
+                    when PresentInteger as value of type integer then
+                        show value
+                    when AbsentInteger then
+                        show "inner absent"

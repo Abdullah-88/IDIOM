@@ -1,0 +1,8 @@
+module App contains
+    import Outer from Shapes
+    import makeOuter from Shapes
+    import readOuter from Shapes
+    routine main of type action implements
+        create obj of type Outer set to makeOuter taking 42
+        show readOuter taking obj
+        show tag from nested from obj

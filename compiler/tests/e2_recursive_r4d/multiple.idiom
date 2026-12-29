@@ -1,0 +1,33 @@
+module MultiTree contains
+    blueprint Tree generic over T defines
+        property value of type T
+        property children of type list of list of Tree of T
+    routine identity of type calculation generic over T taking input of type Tree of T giving back Tree of T implements
+        give back input
+    routine main of type action implements
+        create child of type Tree of integer set to build Tree of integer providing
+            value as 17
+            children as empty list of list of Tree of integer
+        create root of type Tree of integer set to build Tree of integer providing
+            value as 1
+            children as list of list of Tree of integer containing list of Tree of integer containing child
+        create snapshot of type Tree of integer set to identity of type integer taking root
+        create mutable rows of type list of list of Tree of integer set to children from root
+        create mutable row of type list of Tree of integer set to item at index 0 in rows
+        create mutable changed of type Tree of integer set to item at index 0 in row
+        set value from changed to 99
+        set item at index 0 in row to changed
+        set item at index 0 in rows to row
+        create oldrow of type list of Tree of integer set to item at index 0 in children from snapshot
+        create oldchild of type Tree of integer set to item at index 0 in oldrow
+        show value from oldchild
+        show value from changed
+        create other of type Tree of string set to build Tree of string providing
+            value as "hello"
+            children as empty list of list of Tree of string
+        create othercopy of type Tree of string set to identity of type string taking other
+        show value from othercopy
+        create many of type Tree of list of integer set to build Tree of list of integer providing
+            value as list of integer containing 42
+            children as empty list of list of Tree of list of integer
+        show item at index 0 in value from many

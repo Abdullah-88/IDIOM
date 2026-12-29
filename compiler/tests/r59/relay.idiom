@@ -1,0 +1,21 @@
+module Relay contains
+    routine relay of type calculation taking source of type FileResource and count of type integer giving back FileResource implements
+        create mutable i of type integer set to 0
+        while i less than count loop
+            show read resource byte at source
+            set i to i plus 1
+        if count is 0 then
+            give back source
+        otherwise
+            resources
+                create replacement of type FileResource set to read resource open at "/dev/null"
+                give back replacement
+    routine main of type action implements
+        attempt
+            create original of type FileResource set to read resource open at "/dev/zero"
+            create nextFile of type FileResource set to relay taking original and number of arguments
+            create lastFile of type FileResource set to relay taking nextFile and 0
+            show read resource byte at lastFile
+            show read resource close at lastFile
+        recover taking failure of type FileResourceFailure then
+            show "caught"

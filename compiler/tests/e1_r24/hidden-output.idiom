@@ -1,0 +1,10 @@
+module Probe contains
+    routine noisy of type calculation taking n of type integer giving back integer implements
+        show n
+        give back n
+    routine indirect of type calculation taking n of type integer giving back integer implements
+        create mutable nums of type list of integer set to empty list of integer
+        append noisy taking n into nums
+        give back item at index 0 in nums
+    routine main of type action implements
+        show interpolate "{indirect taking 7}"

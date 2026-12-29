@@ -1,0 +1,4 @@
+module App contains
+    import reportValue from Worker
+    routine main of type action implements
+        perform reportValue taking 42

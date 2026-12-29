@@ -1,0 +1,6 @@
+module CheckedFileExample contains
+    import readTextChecked from StdCheckedFiles
+    import writeTextChecked from StdCheckedFiles
+    routine main of type action implements
+        perform writeTextChecked taking "r47-example.txt" and "hello"
+        show readTextChecked taking "r47-example.txt"

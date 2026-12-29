@@ -1,0 +1,10 @@
+module Recovery contains
+    issue OperationFailure carries
+        property message of type string
+    routine operation of type action implements
+        raise OperationFailure taking "Operation failed"
+    routine main of type action implements
+        attempt
+            perform operation
+        recover taking failure of type OperationFailure then
+            show failure

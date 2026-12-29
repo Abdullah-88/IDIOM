@@ -1,0 +1,49 @@
+module StdRangeJson contains
+    import JsonTree from StdJsonTree
+    import JsonTreeResult from StdJsonTree
+    import jsonParseTree from StdJsonTree
+    import jsonTreeInteger from StdJsonTree
+    import jsonTreeObjectValueDecoded from StdJsonTree
+    export IntRange
+    export decodeRange
+    export encodeRange
+    blueprint IntRange defines
+        property lower of type integer
+        property upper of type integer
+    routine numberField of type calculation taking root of type JsonTree and keyToken of type string giving back optional integer implements
+        create found of type optional JsonTree set to jsonTreeObjectValueDecoded taking root and keyToken
+        match found with
+            when present of JsonTree as child of type JsonTree then
+                give back jsonTreeInteger taking child
+            otherwise
+                give back absent of integer
+    routine decodeRange of type calculation taking sourceText of type string giving back optional IntRange implements
+        create parsed of type JsonTreeResult set to jsonParseTree taking sourceText
+        match parsed with
+            when TreeParsed as root of type JsonTree then
+                create left of type optional integer set to numberField taking root and "\"lower\""
+                create right of type optional integer set to numberField taking root and "\"upper\""
+                match left with
+                    when present of integer as lo of type integer then
+                        match right with
+                            when present of integer as hi of type integer then
+                                if lo greater than hi then
+                                    give back absent of IntRange
+                                create result of type IntRange set to build IntRange providing
+                                    lower as lo
+                                    upper as hi
+                                give back present of IntRange taking result
+                            otherwise
+                                give back absent of IntRange
+                    otherwise
+                        give back absent of IntRange
+            otherwise
+                give back absent of IntRange
+    routine encodeRange of type calculation taking bounds of type IntRange giving back string implements
+        create mutable outputText of type text buffer set to empty text buffer
+        append text "{\"lower\":" into outputText
+        append text text of integer lower from bounds into outputText
+        append text ",\"upper\":" into outputText
+        append text text of integer upper from bounds into outputText
+        append text "}" into outputText
+        give back contents of outputText

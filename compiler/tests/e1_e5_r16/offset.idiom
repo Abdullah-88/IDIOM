@@ -1,0 +1,45 @@
+module OffsetTest contains
+    import UtcCalendar from StdSystem
+    import offsetToEpoch from StdSystem
+    import epochToOffset from StdSystem
+    import parseUtcOffset from StdSystem
+    routine showOffset of type action taking textValue of type string implements
+        create result of type optional integer set to parseUtcOffset taking textValue
+        match result with
+            when present of integer as value of type integer then
+                show value
+            when absent of integer then
+                show "absent"
+    routine roundtrip of type action taking epoch of type integer and minutes of type integer implements
+        create result of type optional UtcCalendar set to epochToOffset taking epoch and minutes
+        match result with
+            when present of UtcCalendar as civil of type UtcCalendar then
+                show year from civil
+                show month from civil
+                show day from civil
+                show hour from civil
+                show minute from civil
+                show second from civil
+                create restored of type optional integer set to offsetToEpoch taking civil and minutes
+                match restored with
+                    when present of integer as value of type integer then
+                        verify value is epoch
+                        show value
+                    when absent of integer then
+                        verify false
+            when absent of UtcCalendar then
+                show "absent"
+    routine main of type action implements
+        perform showOffset taking "Z"
+        perform showOffset taking "+05:45"
+        perform showOffset taking "-03:30"
+        perform showOffset taking "+23:59"
+        perform showOffset taking "-00:00"
+        perform showOffset taking "+24:00"
+        perform showOffset taking "+12:60"
+        perform showOffset taking "+0x:00"
+        perform roundtrip taking 0 and 345
+        perform roundtrip taking 0 and negative 210
+        perform roundtrip taking negative 62135596800 and negative 1
+        perform roundtrip taking 253402300799 and 1
+        perform roundtrip taking 0 and 1440

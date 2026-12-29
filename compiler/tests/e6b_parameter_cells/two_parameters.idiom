@@ -1,0 +1,15 @@
+module TwoParameters contains
+    issue Fault carries
+        property message of type integer
+    routine work of type action taking left of type list of string and right of type string implements
+        attempt
+            create a of type list of string set to move left
+            create b of type string set to move right
+            verify item at index 0 in a is "left"
+            verify b is "right"
+            raise Fault taking 1
+        recover taking err of type Fault then
+            verify message from err is 1
+    routine main of type action implements
+        perform work taking list of string containing "left" and "right"
+        show "two parameters"

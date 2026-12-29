@@ -1,0 +1,17 @@
+module RecoveryScalar contains
+    issue Fault carries
+        property message of type string
+    resource family Meter payload integer acquire makeMeter dispose dropMeter
+    routine makeMeter of type calculation taking n of type integer giving back integer implements
+        give back n plus 1
+    routine dropMeter of type action taking n of type integer implements
+        show n
+    routine main of type action implements
+        resources
+            create owner of type resource Meter set to read resource open Meter at 40
+            attempt
+                raise Fault taking "inner"
+            recover taking err of type Fault then
+                show read resource payload at owner
+            show read resource payload at owner
+        show "done"

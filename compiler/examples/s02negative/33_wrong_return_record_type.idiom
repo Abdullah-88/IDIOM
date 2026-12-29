@@ -1,0 +1,7 @@
+module Bad contains
+    blueprint Point defines
+        property x of type integer
+    routine construct of type calculation giving back Point implements
+        give back 7
+    routine main of type action implements
+        show 1

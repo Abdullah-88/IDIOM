@@ -1,0 +1,24 @@
+module Managed contains
+    blueprint Message defines
+        property title of type string
+        property samples of type list of integer
+    routine produce of type action taking outgoing of type channel of Message and gate of type borrowed mutex implements
+        under lock gate
+            create mutable values of type list of integer set to empty list of integer
+            append 10 into values
+            create first of type Message set to build Message providing
+                title as argument at index 0
+                samples as values
+            append 20 into values
+            send first into outgoing
+        under shared lock gate
+            create second of type Message set to build Message providing
+                title as argument at index 1
+                samples as values
+            send second into outgoing
+    routine main of type action implements
+        graph of Message
+            create barrier of type mutex set to new mutex
+            start produce as alpha taking barrier
+        recover taking failure of type TaskFailure then
+            show failure

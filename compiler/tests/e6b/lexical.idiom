@@ -1,0 +1,16 @@
+module LexicalProjection contains
+    routine combine of type calculation taking a of type integer and b of type integer giving back integer implements
+        give back a times 10 plus b
+    routine main of type action implements
+        create n of type integer set to 7
+        if true then
+            create n of type string set to "inner"
+            show n
+        show n
+        create values of type list of integer set to list of integer containing n
+        for every n of type integer in values loop
+            show combine taking n and 3
+        show n
+        show slice of "abcd" from index 1 taking 2
+        show false and true
+        show negative 9223372036854775808

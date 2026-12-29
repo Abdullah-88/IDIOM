@@ -1,0 +1,16 @@
+module Hook contains
+    export Fault
+    export startState
+    export doTransfer
+    export checkState
+    issue Fault carries
+        property message of type string
+    routine startState of type action taking dummy of type integer implements
+        show dummy
+    routine doTransfer of type action taking mode of type integer implements
+        if mode is 0 then
+            raise Fault taking "precommit"
+        if mode is 1 then
+            raise Fault taking "postcommit"
+    routine checkState of type action taking mode of type integer implements
+        show mode

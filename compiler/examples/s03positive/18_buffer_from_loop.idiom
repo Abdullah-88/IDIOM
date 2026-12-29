@@ -1,0 +1,10 @@
+module MakeTokens contains
+    routine main of type action implements
+        create mutable values of type list of string set to empty list of string
+        append "a" into values
+        append "b" into values
+        append "c" into values
+        create mutable buf of type text buffer set to empty text buffer
+        for every value of type string in values loop
+            append text value into buf
+        show contents of buf

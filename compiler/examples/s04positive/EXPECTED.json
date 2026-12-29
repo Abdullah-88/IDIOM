@@ -1,0 +1,114 @@
+{
+  "cases": [
+    {
+      "file": "examples/s04positive/01_contract_static.idiom",
+      "stdout": "invoice\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s04positive/02_contract_dynamic.idiom",
+      "stdout": "invoice\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s04positive/03_contract_local.idiom",
+      "stdout": "invoice\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s04positive/04_contract_multi.idiom",
+      "stdout": "invoice\npoint\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s04positive/05_generic_identity.idiom",
+      "stdout": "42\nabc\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s04positive/06_generic_blueprint.idiom",
+      "stdout": "20\nhello\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s04positive/07_generic_nested.idiom",
+      "stdout": "12\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s04positive/08_generic_unwrap.idiom",
+      "stdout": "found\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s04positive/09_bounded_generic.idiom",
+      "stdout": "invoice\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s04positive/10_bounded_dynamic_both.idiom",
+      "stdout": "invoice\ninvoice\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s04positive/11_generic_list.idiom",
+      "stdout": "9\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s04positive/12_contract_actions.idiom",
+      "stdout": "93\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s04positive/13_generic_unused.idiom",
+      "stdout": "unused\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s04positive/14_contract_primitive_result.idiom",
+      "stdout": "8\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s04positive/15_generic_blueprint_list.idiom",
+      "stdout": "5\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s04positive/16_generic_reuse_once.idiom",
+      "stdout": "1\n2\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s04positive/17_multi_method.idiom",
+      "stdout": "point\n13\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s04positive/18_generic_list_record.idiom",
+      "stdout": "71\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s04positive/19_contract_mutable_dispatch.idiom",
+      "stdout": "a\nb\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s04positive/20_generic_blueprint_boolean.idiom",
+      "stdout": "true\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s04positive/21_supplies_canonical.idiom",
+      "stdout": "invoice\ninvoice\ninvoice\n",
+      "exit_code": 0
+    },
+    {
+      "file": "examples/s04positive/22_all_declaration_keywords.idiom",
+      "stdout": "record\n11\n",
+      "exit_code": 0
+    }
+  ]
+}

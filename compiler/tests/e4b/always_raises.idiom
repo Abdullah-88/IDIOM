@@ -1,0 +1,10 @@
+module AlwaysRaise contains
+    issue Failure carries
+        property message of type string
+    routine failValue of type calculation taking value of type integer giving back integer implements
+        raise Failure taking text of integer value
+    routine main of type action implements
+        attempt
+            show failValue taking 17
+        recover taking err of type Failure then
+            show message from err

@@ -1,0 +1,4 @@
+module Probe contains
+    import hello from Other
+    routine main of type action implements
+        perform hello

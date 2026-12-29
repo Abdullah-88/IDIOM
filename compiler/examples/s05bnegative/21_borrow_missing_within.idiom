@@ -1,0 +1,5 @@
+module BorrowTests contains
+    routine main of type action implements
+        create n of type integer set to 1
+        borrow n guarding
+            show n

@@ -1,0 +1,15 @@
+module OuterMove contains
+    blueprint Tree defines
+        property value of type integer
+        property children of type list of Tree
+    issue Failure carries
+        property message of type integer
+    routine main of type action implements
+        create mutable original of type Tree set to build Tree providing
+            value as 1
+            children as empty list of Tree
+        attempt
+            create taken of type Tree set to move original
+            raise Failure taking value from taken
+        recover taking err of type Failure then
+            show message from err

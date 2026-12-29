@@ -1,0 +1,11 @@
+module Workers contains
+    routine produce of type action taking outgoing of type channel of string implements
+        if number of arguments greater than 0 then
+            raise TaskFailure taking "stopped"
+        send "ready" into outgoing
+    routine main of type action implements
+        graph of string
+            start produce as first when number of arguments at least 1
+            start produce as second after first if active
+        recover taking failure of type TaskFailure then
+            show failure

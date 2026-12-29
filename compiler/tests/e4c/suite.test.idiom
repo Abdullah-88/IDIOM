@@ -1,0 +1,14 @@
+module TestSuite contains
+    suite Arithmetic groups
+        test Addition checks
+            create x of type integer set to 2 plus 3
+            verify x is 5
+            show "addition"
+        test Subtraction checks
+            create x of type integer set to 9 minus 5
+            expect x is 4
+            show "subtraction"
+    suite Other groups
+        test Addition checks
+            ensure true
+            show "other"

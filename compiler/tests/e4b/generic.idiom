@@ -1,0 +1,11 @@
+module GenericIssue contains
+    issue Failure carries
+        property message of type string
+    routine guarded of type calculation generic over T taking original of type T giving back T implements
+        attempt
+            raise Failure
+        recover taking err of type Failure then
+            verify message from err is ""
+        give back original
+    routine main of type action implements
+        show guarded of type integer taking 42

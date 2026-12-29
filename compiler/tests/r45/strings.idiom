@@ -1,0 +1,21 @@
+module StringsTest contains
+    import jsonObjectFromStrings from StdJson
+    routine printResult of type action taking keys of type list of string and vals of type list of string implements
+        create value of type optional string set to jsonObjectFromStrings taking keys and vals
+        match value with
+            when absent of string then
+                show "absent"
+            when present of string as token of type string then
+                show token
+    routine main of type action implements
+        create k0 of type string set to argument at index 0
+        create k1 of type string set to argument at index 1
+        create mutable keys of type list of string set to list of string containing k0
+        append k1 into keys
+        create v0 of type string set to argument at index 2
+        create v1 of type string set to argument at index 3
+        create mutable vals of type list of string set to list of string containing v0
+        append v1 into vals
+        perform printResult taking keys and vals
+        perform printResult taking empty list of string and empty list of string
+        perform printResult taking keys and empty list of string

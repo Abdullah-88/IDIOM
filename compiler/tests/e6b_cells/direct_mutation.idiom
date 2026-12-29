@@ -1,0 +1,31 @@
+module DirectCells contains
+    blueprint Counter defines
+        property amount of type integer
+        property words of type list of string
+    issue Fault carries
+        property message of type integer
+    routine main of type action implements
+        create mutable values of type list of integer set to list of integer containing 1
+        create mutable counter of type Counter set to build Counter providing
+            amount as 1
+            words as list of string containing "original"
+        create mutable buffer of type text buffer set to empty text buffer
+        append text "before" into buffer
+        attempt
+            append 2 into values
+            set item at index 0 in values to 3
+            set amount from counter to 4
+            set words from counter to list of string containing "changed"
+            clear text buffer buffer
+            append text "after" into buffer
+            raise Fault taking 7
+        recover taking err of type Fault then
+            verify message from err is 7
+            verify item at index 0 in values is 3
+            verify item at index 1 in values is 2
+            verify amount from counter is 4
+            verify item at index 0 in words from counter is "changed"
+            verify contents of buffer is "after"
+        append 5 into values
+        verify length of values is 3
+        show "direct cells"

@@ -1,0 +1,23 @@
+module SetDemo contains
+    import setUnion from StdSet
+    import setIntersection from StdSet
+    import setDifference from StdSet
+    import uniqueValues from StdSet
+    routine main of type action implements
+        create mutable lhs of type list of string set to list of string containing "Ada"
+        append "Ada" into lhs
+        append "Ali" into lhs
+        create mutable rhs of type list of string set to list of string containing "Ali"
+        append "Sam" into rhs
+        create combined of type list of string set to setUnion of type string taking lhs and rhs
+        create overlap of type list of string set to setIntersection of type string taking lhs and rhs
+        create remainderNames of type list of string set to setDifference of type string taking lhs and rhs
+        show length of combined
+        create firstName of type string set to item at index 0 in overlap
+        show firstName
+        create otherName of type string set to item at index 0 in remainderNames
+        show otherName
+        create mutable flags of type list of boolean set to list of boolean containing true
+        append true into flags
+        create distinctFlags of type list of boolean set to uniqueValues of type boolean taking flags
+        show length of distinctFlags

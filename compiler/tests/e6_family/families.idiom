@@ -1,0 +1,12 @@
+module FileFamilies contains
+    resource family InputFile
+    resource family AuditFile
+    routine main of type action implements
+        resources
+            create input_file of type resource InputFile set to read resource open InputFile at "/dev/zero"
+            create audit_file of type resource AuditFile set to read resource open AuditFile at "/dev/null"
+            create moved_file of type resource InputFile set to read resource move at input_file
+            show read resource byte at moved_file
+            show read resource byte at audit_file
+            show read resource close at moved_file
+        show "families passed"

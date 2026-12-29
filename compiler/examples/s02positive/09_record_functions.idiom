@@ -1,0 +1,12 @@
+module Functions contains
+    blueprint Box defines
+        property value of type integer
+    routine build_box of type calculation taking n of type integer giving back Box implements
+        create record of type Box set to build Box providing
+            value as n
+        give back record
+    routine show_box of type action taking val of type Box implements
+        show value from val
+    routine main of type action implements
+        create p of type Box set to build_box taking 13
+        perform show_box taking p

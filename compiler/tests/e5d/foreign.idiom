@@ -1,0 +1,16 @@
+module ForeignTicket contains
+    routine spin of type calculation taking n of type integer giving back integer implements
+        while not task cancellation requested loop
+            create value of type string set to text of integer n
+        give back n
+    routine steal of type calculation taking n of type integer giving back integer implements
+        give back join task n
+    routine main of type action implements
+        attempt
+            create original of type integer set to start task spin taking 7
+            create intruder of type integer set to start task steal taking original
+            create collected1 of type integer set to join task intruder
+            show collected1
+        recover taking err of type TaskFailure then
+            show message from err
+        show "parent survived"

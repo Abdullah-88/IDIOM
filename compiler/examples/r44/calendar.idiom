@@ -1,0 +1,36 @@
+module CalendarTest contains
+    import UtcCalendar from StdSystem
+    import utcOrdinalDay from StdSystem
+    import utcIsoWeekday from StdSystem
+    import formatUtcOrdinalDate from StdSystem
+    import epochToUtc from StdSystem
+    import parseRfc3339Seconds from StdSystem
+    routine main of type action implements
+        create parsed of type optional integer set to parseRfc3339Seconds taking argument at index 0
+        match parsed with
+            when absent of integer then
+                show "absent"
+            when present of integer as epoch of type integer then
+                create converted of type optional UtcCalendar set to epochToUtc taking epoch
+                match converted with
+                    when absent of UtcCalendar then
+                        show "absent"
+                    when present of UtcCalendar as civil of type UtcCalendar then
+                        create ordinal of type optional integer set to utcOrdinalDay taking civil
+                        create weekday of type optional integer set to utcIsoWeekday taking civil
+                        match ordinal with
+                            when present of integer as n of type integer then
+                                show n
+                            when absent of integer then
+                                show "absent"
+                        match weekday with
+                            when present of integer as n of type integer then
+                                show n
+                            when absent of integer then
+                                show "absent"
+                        create formatted of type optional string set to formatUtcOrdinalDate taking civil
+                        match formatted with
+                            when present of string as resultText of type string then
+                                show resultText
+                            when absent of string then
+                                show "absent"

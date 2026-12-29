@@ -1,0 +1,13 @@
+module ResourceLoops contains
+    routine main of type action implements
+        create mutable count of type integer set to 0
+        while count less than 200 loop
+            attempt
+                create loop_file of type FileResource set to read resource open at "/dev/zero"
+                create loop_byte of type integer set to read resource byte at loop_file
+                verify loop_byte is 0
+            recover taking err of type FileResourceFailure then
+                verify false
+            set count to count plus 1
+        verify count is 200
+        show "loop cleanup passed"

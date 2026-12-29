@@ -1,0 +1,110 @@
+{
+  "name": "IDIOM",
+  "scopeName": "source.idiom",
+  "fileTypes": [
+    "idiom"
+  ],
+  "patterns": [
+    {
+      "name": "comment.line.double-dash.idiom",
+      "match": "--.*$"
+    },
+    {
+      "name": "string.quoted.double.idiom",
+      "begin": "\\b(interpolate)([ \\t]+)(\")",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.idiom"
+        },
+        "3": {
+          "name": "punctuation.definition.string.begin.idiom"
+        }
+      },
+      "end": "\"|$",
+      "patterns": [
+        {
+          "name": "constant.character.escape.idiom",
+          "match": "\\\\."
+        },
+        {
+          "name": "constant.character.escape.brace.idiom",
+          "match": "\\{\\{|\\}\\}"
+        },
+        {
+          "name": "variable.other.interpolation.idiom",
+          "match": "\\{[A-Za-z_][A-Za-z_0-9]*\\}"
+        },
+        {
+          "name": "meta.interpolation.expression.idiom",
+          "begin": "\\{(?=[^{}\"\\\\\\n]+\\})",
+          "end": "\\}|$",
+          "patterns": [
+            {
+              "name": "keyword.operator.word.idiom",
+              "match": "\\b(?:at least|at most|less than|greater than|divided by|is not|is|plus|minus|times|remainder|and|or|not)\\b"
+            },
+            {
+              "name": "constant.language.idiom",
+              "match": "\\b(?:true|false|absent|present)\\b"
+            },
+            {
+              "name": "constant.numeric.idiom",
+              "match": "\\b[0-9]+\\b"
+            },
+            {
+              "name": "variable.other.interpolation.idiom",
+              "match": "\\b[A-Za-z_][A-Za-z_0-9]*\\b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.double.idiom",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        {
+          "name": "constant.character.escape.idiom",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "storage.type.request.idiom",
+      "match": "\\b(TcpProbe|BufferResource|ByteBuffer|TcpStream|TcpAcceptRequest|TcpReadRequest|TcpWriteRequest|DnsRequest|ProcessHandle|AsyncFailure)\\b"
+    },
+    {
+      "name": "keyword.control.request.idiom",
+      "match": "\\b(bitwise and|bitwise or|append all moving|send all items from|exclusive or|cancel all requests|dispose taking|clear|reverse of|sending bytes from|slice of|joined with|await all requests|await exchange on|start exchange on|start stream to|cancel stream|close stream|(?:await|cancel) (?:connection|resolution|process|accept|read|write)|start read from|start write of|start accept at port|start connection to|start resolution of|start process at)\\b"
+    },
+    {
+      "name": "keyword.control.concurrent.idiom",
+      "match": "\\b(interleaved|mutex|within|milliseconds|under lock|append move|borrowed|recover|raise)\\b"
+    },
+    {
+      "name": "keyword.control.idiom",
+      "match": "\\b(?:attempt|join|task|receive|send|channel|cancel|await|resources|tasks|graph|under shared lock|under lock|after|if active|start|give back|borrow|borrowed|within|exclusive|guarding|if|then|otherwise|while|loop|for|every|match|when|recover|raise|return|break|continue|perform|verify)\\b"
+    },
+    {
+      "name": "keyword.declaration.idiom",
+      "match": "\\b(?:module|contains|import|from|export|blueprint|defines|property|routine|generic|over|where|conforms to|contract|abstracts|implementation|supplies|implements|create|mutable|choice|choices|enumerate|issue|carries|resource family|acquire|dispose|taking|providing|giving back)\\b"
+    },
+    {
+      "name": "storage.type.idiom",
+      "match": "\\b(?:integer|boolean|string|list|optional|action|calculation|text buffer|Self|FileResource|TcpResource|TcpListener|resource)\\b"
+    },
+    {
+      "name": "keyword.operator.word.idiom",
+      "match": "\\b(?:at least|at most|less than|greater than|divided by|is not|is|plus|minus|times|remainder|and|or|not)\\b"
+    },
+    {
+      "name": "constant.language.idiom",
+      "match": "\\b(?:true|false|empty|nothing|absent|present)\\b"
+    },
+    {
+      "name": "constant.numeric.idiom",
+      "match": "\\b[0-9]+\\b"
+    }
+  ]
+}

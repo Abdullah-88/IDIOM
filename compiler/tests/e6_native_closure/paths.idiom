@@ -1,0 +1,24 @@
+module PathEvidence contains
+    blueprint Leaf defines
+        property value of type integer
+    blueprint Pair defines
+        property left of type Leaf
+        property right of type Leaf
+    routine main of type action implements
+        create mutable pair of type Pair set to build Pair providing
+            left as build Leaf providing
+                value as 1
+            right as build Leaf providing
+                value as 2
+        show value from left from pair
+        if true then
+            create mutable pair of type Pair set to build Pair providing
+                left as build Leaf providing
+                    value as 3
+                right as build Leaf providing
+                    value as 4
+            show value from left from pair
+            set right from pair to build Leaf providing
+                value as 5
+            show value from right from pair
+        show value from right from pair

@@ -1,0 +1,2726 @@
+    blueprint GABinding defines
+        property site of type integer
+        property nm of type string
+        property ct of type string
+        property sym of type string
+        property writable of type boolean
+    blueprint GAExpr defines
+        property ok of type boolean
+        property ct of type string
+        property val of type string
+        property pre of type string
+        property next_id of type integer
+        property fresh of type boolean
+    blueprint GABlock defines
+        property ok of type boolean
+        property code of type string
+        property next_id of type integer
+        property next_sym of type integer
+    routine ga_bad of type calculation taking unused of type integer giving back GAExpr implements
+        give back ga_result taking "" and "" and "" and 0 and false
+    routine ga_result of type calculation taking ct of type string and val of type string and pre of type string and next_id of type integer and fresh of type boolean giving back GAExpr implements
+        give back build GAExpr providing
+            ok as ct is not "" and val is not ""
+            ct as ct
+            val as val
+            pre as pre
+            next_id as next_id
+            fresh as fresh
+    routine ga_block of type calculation taking valid of type boolean and code of type string and next_id of type integer and next_sym of type integer giving back GABlock implements
+        give back build GABlock providing
+            ok as valid
+            code as code
+            next_id as next_id
+            next_sym as next_sym
+    routine ga_line of type calculation taking depth of type integer and code of type string giving back string implements
+        create mutable buf of type text buffer set to empty text buffer
+        create mutable i of type integer set to 0
+        while i less than depth loop
+            append text "    " into buf
+            set i to i plus 1
+        append text code into buf
+        append text "\n" into buf
+        give back contents of buf
+    routine ga_lookup of type calculation taking env of type list of GABinding and nm of type string giving back GABinding implements
+        create mutable i of type integer set to length of env minus 1
+        while i at least 0 loop
+            create entry of type GABinding set to item at index i in env
+            if nm from entry is nm then
+                give back entry
+            set i to i minus 1
+        give back build GABinding providing
+            site as negative 1
+            nm as ""
+            ct as ""
+            sym as ""
+            writable as false
+    routine ga_bind of type calculation taking nm of type string and ct of type string and sym of type string and writable of type boolean and site of type integer giving back GABinding implements
+        give back build GABinding providing
+            site as site
+            nm as nm
+            ct as ct
+            sym as sym
+            writable as writable
+    routine ga_prefix of type calculation taking text of type string and prefix of type string giving back boolean implements
+        if length of text less than length of prefix then
+            give back false
+        create head of type string set to slice of text from index 0 taking length of prefix
+        give back head is prefix
+    routine ga_element of type calculation taking ct of type string giving back string implements
+        if ga_prefix taking ct and "idiom_list_list_" then
+            create inner of type string set to slice of ct from index 11 taking length of ct minus 11
+            give back gl_join taking "idiom_" and inner
+        if ct is "idiom_list_int" then
+            give back "int64_t"
+        if ct is "idiom_list_bool" then
+            give back "bool"
+        if ct is "idiom_list_str" then
+            give back "const char *"
+        if ga_prefix taking ct and "idiom_list_rec_" then
+            create suffix of type string set to slice of ct from index 15 taking length of ct minus 15
+            create gahoist15 of type string set to gl_join taking "idiom_record_" and suffix
+            give back gahoist15
+        give back ""
+    routine ga_c_byte of type calculation taking b of type integer giving back string implements
+        if b is 34 or b is 92 then
+            create mutable out of type text buffer set to empty text buffer
+            append text "\\" into out
+            append text text of byte b into out
+            give back contents of out
+        if b at least 32 and b at most 126 then
+            give back text of byte b
+        create mutable out of type text buffer set to empty text buffer
+        append text "\\" into out
+        append text text of byte mathematical (48 + b / 64) into out
+        append text text of byte mathematical (48 + (b / 8) % 8) into out
+        append text text of byte mathematical (48 + b % 8) into out
+        give back contents of out
+    routine ga_quote of type calculation taking raw of type string giving back string implements
+        create mutable out of type text buffer set to empty text buffer
+        append text "\"" into out
+        create mutable i of type integer set to 0
+        while i less than length of raw loop
+            create mutable code of type integer set to byte at index i in raw
+            set i to i plus 1
+            if code is 92 then
+                set code to byte at index i in raw
+                set i to i plus 1
+                if code is 117 then
+                    set code to 0
+                    create mutable j of type integer set to 0
+                    while j less than 4 loop
+                        create digit of type integer set to byte at index i in raw
+                        set code to code times 16 plus hex_value taking digit
+                        set i to i plus 1
+                        set j to j plus 1
+                    if code at least 55296 and code at most 56319 then
+                        set i to i plus 2
+                        create mutable low of type integer set to 0
+                        set j to 0
+                        while j less than 4 loop
+                            create digit of type integer set to byte at index i in raw
+                            set low to low times 16 plus hex_value taking digit
+                            set i to i plus 1
+                            set j to j plus 1
+                        set code to mathematical (65536 + (code - 55296) * 1024 + low - 56320)
+                otherwise
+                    if code is 110 then
+                        set code to 10
+                    otherwise
+                        if code is 114 then
+                            set code to 13
+                        otherwise
+                            if code is 116 then
+                                set code to 9
+                            otherwise
+                                if code is 98 then
+                                    set code to 8
+                                otherwise
+                                    if code is 102 then
+                                        set code to 12
+            if code less than 128 then
+                append text ga_c_byte taking code into out
+            otherwise
+                if code less than 2048 then
+                    append text ga_c_byte taking 192 plus code divided by 64 into out
+                otherwise
+                    if code less than 65536 then
+                        append text ga_c_byte taking 224 plus code divided by 4096 into out
+                    otherwise
+                        append text ga_c_byte taking 240 plus code divided by 262144 into out
+                        append text ga_c_byte taking mathematical (128 + (code / 4096) % 64) into out
+                    append text ga_c_byte taking mathematical (128 + (code / 64) % 64) into out
+                append text ga_c_byte taking 128 plus code remainder 64 into out
+        append text "\"" into out
+        give back contents of out
+    routine ga_assigned of type calculation taking e of type GAExpr giving back string implements
+        if fresh from e then
+            give back val from e
+        give back gl_copy taking ct from e and val from e
+    routine ga_hold of type calculation taking e of type GAExpr and depth of type integer and copy_value of type boolean giving back GAExpr implements
+        if not ok from e or ct from e is "void" then
+            give back ga_bad taking 0
+        create idx of type integer set to next_id from e plus 1
+        create tmp of type string set to guard_temp taking idx
+        create mutable expr of type string set to val from e
+        if copy_value then
+            set expr to ga_assigned taking e
+        create gahoist16 of type string set to gl_join taking ct from e and " "
+        create gahoist17 of type string set to gl_join taking gahoist16 and tmp
+        create gahoist18 of type string set to gl_join taking gahoist17 and " = "
+        create gahoist19 of type string set to gl_join taking gahoist18 and expr
+        create gahoist20 of type string set to gl_join taking gahoist19 and ";"
+        create gahoist21 of type string set to ga_line taking depth and gahoist20
+        create gahoist22 of type string set to gl_join taking "(void)" and tmp
+        create gahoist23 of type string set to gl_join taking gahoist22 and ";"
+        create gahoist24 of type string set to ga_line taking depth and gahoist23
+        create gahoist25 of type string set to gl_join taking pre from e and gahoist21
+        create gahoist26 of type string set to gl_join taking gahoist25 and gahoist24
+        create mutable pre of type string set to gahoist26
+        create tr of type string set to gl_trace taking ct from e
+        if tr is not "" then
+            create gahoist27 of type string set to gl_join taking "idiom_gc_hold(&" and tmp
+            create gahoist28 of type string set to gl_join taking gahoist27 and ", sizeof("
+            create gahoist29 of type string set to gl_join taking gahoist28 and tmp
+            create gahoist30 of type string set to gl_join taking gahoist29 and "), "
+            create gahoist31 of type string set to gl_join taking gahoist30 and tr
+            create gahoist32 of type string set to gl_join taking gahoist31 and ");"
+            create gahoist33 of type string set to ga_line taking depth and gahoist32
+            create gahoist34 of type string set to gl_join taking pre and gahoist33
+            set pre to gahoist34
+        give back ga_result taking ct from e and tmp and pre and idx and true
+    routine ga_binary_finish of type calculation taking op of type string and a of type GAExpr and b of type GAExpr and depth of type integer giving back GAExpr implements
+        if op is "and" or op is "or" then
+            create mid of type integer set to next_id from a plus 1
+            create tmp of type string set to guard_temp taking mid
+            if not ok from b or ct from a is not "bool" or ct from b is not "bool" then
+                give back ga_bad taking 0
+            create mutable cond of type string set to tmp
+            if op is "or" then
+                create gahoist44 of type string set to gl_join taking "!" and tmp
+                set cond to gahoist44
+            create gahoist45 of type string set to gl_join taking "bool " and tmp
+            create gahoist46 of type string set to gl_join taking gahoist45 and " = "
+            create gahoist47 of type string set to gl_join taking gahoist46 and val from a
+            create gahoist48 of type string set to gl_join taking gahoist47 and ";"
+            create gahoist49 of type string set to ga_line taking depth and gahoist48
+            if depth at least 96 then
+                create label_name of type string set to gl_join taking tmp and "_short_end"
+                create mutable flat of type text buffer set to empty text buffer
+                append text pre from a into flat
+                append text gahoist49 into flat
+                create mutable linebuf of type text buffer set to empty text buffer
+                append text "if (!(" into linebuf
+                append text cond into linebuf
+                append text ")) goto " into linebuf
+                append text label_name into linebuf
+                append text ";" into linebuf
+                append text ga_line taking depth and contents of linebuf into flat
+                append text pre from b into flat
+                clear text buffer linebuf
+                append text tmp into linebuf
+                append text " = " into linebuf
+                append text val from b into linebuf
+                append text ";" into linebuf
+                append text ga_line taking depth and contents of linebuf into flat
+                create label_line of type string set to gl_join taking label_name and ": ;"
+                append text ga_line taking depth and label_line into flat
+                give back ga_result taking "bool" and tmp and contents of flat and next_id from b and true
+            create gahoist50 of type string set to gl_join taking "if (" and cond
+            create gahoist51 of type string set to gl_join taking gahoist50 and ") {"
+            create gahoist52 of type string set to ga_line taking depth and gahoist51
+            create gahoist53 of type string set to gl_join taking tmp and " = "
+            create gahoist54 of type string set to gl_join taking gahoist53 and val from b
+            create gahoist55 of type string set to gl_join taking gahoist54 and ";"
+            create gahoist56 of type integer set to depth plus 1
+            create gahoist57 of type string set to ga_line taking gahoist56 and gahoist55
+            create gahoist58 of type string set to ga_line taking depth and "}"
+            create gahoist59 of type string set to gl_join taking pre from a and gahoist49
+            create gahoist60 of type string set to gl_join taking gahoist59 and gahoist52
+            create gahoist61 of type string set to gl_join taking gahoist60 and pre from b
+            create gahoist62 of type string set to gl_join taking gahoist61 and gahoist57
+            create gahoist63 of type string set to gl_join taking gahoist62 and gahoist58
+            create pre of type string set to gahoist63
+            give back ga_result taking "bool" and tmp and pre and next_id from b and true
+        if ok from a and ok from b then
+            if ct from a is "double" or ct from b is "double" then
+                if ct from a is not "double" and ct from a is not "int64_t" then
+                    give back ga_bad taking 0
+                if ct from b is not "double" and ct from b is not "int64_t" then
+                    give back ga_bad taking 0
+                create real_pre of type string set to gl_join taking pre from a and pre from b
+                create mutable real_ct of type string set to "double"
+                if op is "gt" or op is "ge" or op is "lt" or op is "le" or op is "eq" or op is "ne" then
+                    set real_ct to "bool"
+                create av of type string set to val from a
+                create bv of type string set to val from b
+                create real_call of type string set to interpolate "idiom_fp_{op}((double)({av}), (double)({bv}))"
+                give back ga_result taking real_ct and real_call and real_pre and next_id from b and true
+        if not ok from b or ct from a is not ct from b then
+            give back ga_bad taking 0
+        create gahoist67 of type string set to gl_join taking pre from a and pre from b
+        create pre of type string set to gahoist67
+        if op is "interp_concat" and ct from a is "const char *" then
+            create mutable buf of type text buffer set to empty text buffer
+            append text "idiom_interp_concat(" into buf
+            append text val from a into buf
+            append text ", " into buf
+            append text val from b into buf
+            append text ")" into buf
+            give back ga_result taking "const char *" and contents of buf and pre and next_id from b and true
+        if op is "add" or op is "sub" or op is "mul" or op is "pow" or op is "div" or op is "mod" then
+            if ct from a is not "int64_t" then
+                give back ga_bad taking 0
+            create gahoist68 of type string set to gl_join taking "idiom_" and op
+            create gahoist69 of type string set to gl_join taking gahoist68 and "("
+            create gahoist70 of type string set to gl_join taking gahoist69 and val from a
+            create gahoist71 of type string set to gl_join taking gahoist70 and ", "
+            create gahoist72 of type string set to gl_join taking gahoist71 and val from b
+            create gahoist73 of type string set to gl_join taking gahoist72 and ")"
+            give back ga_result taking "int64_t" and gahoist73 and pre and next_id from b and true
+        create eq_op of type boolean set to op is "eq" or op is "ne"
+        if ct from a is "const char *" and eq_op then
+            create gahoist74 of type string set to gl_join taking "(strcmp(" and val from a
+            create gahoist75 of type string set to gl_join taking gahoist74 and ", "
+            create gahoist76 of type string set to gl_join taking gahoist75 and val from b
+            create gahoist77 of type string set to gl_join taking gahoist76 and ") == 0)"
+            create mutable expr of type string set to gahoist77
+            if op is "ne" then
+                create gahoist78 of type string set to gl_join taking "(!" and expr
+                create gahoist79 of type string set to gl_join taking gahoist78 and ")"
+                set expr to gahoist79
+            give back ga_result taking "bool" and expr and pre and next_id from b and true
+        create mutable oper of type string set to ""
+        if op is "eq" then
+            set oper to "=="
+        if op is "ne" then
+            set oper to "!="
+        if ct from a is "int64_t" then
+            if op is "lt" then
+                set oper to "<"
+            if op is "gt" then
+                set oper to ">"
+            if op is "le" then
+                set oper to "<="
+            if op is "ge" then
+                set oper to ">="
+        create scalar_cmp of type boolean set to ct from a is "int64_t" or ct from a is "bool"
+        if oper is "" or not scalar_cmp then
+            give back ga_bad taking 0
+        create gahoist80 of type string set to gl_join taking "((" and val from a
+        create gahoist81 of type string set to gl_join taking gahoist80 and ") "
+        create gahoist82 of type string set to gl_join taking gahoist81 and oper
+        create gahoist83 of type string set to gl_join taking gahoist82 and " ("
+        create gahoist84 of type string set to gl_join taking gahoist83 and val from b
+        create gahoist85 of type string set to gl_join taking gahoist84 and "))"
+        give back ga_result taking "bool" and gahoist85 and pre and next_id from b and true
+    -- One explicit dispatcher for all expression forms. Binary frames retain
+    -- their left result directly; other forms suspend at child requests and
+    -- replay only deterministic, compiler-local prefix work with memoized children.
+    -- This removes recursive lowering, not the separate parser/semantic recursion.
+    blueprint GAStep defines
+        property done of type boolean
+        property value of type GAExpr
+        property site of type integer
+        property next_counter of type integer
+        property level of type integer
+        property remaining of type integer
+    routine ga_step_done of type calculation taking value of type GAExpr giving back GAStep implements
+        give back build GAStep providing
+            done as true
+            value as value
+            site as 0
+            next_counter as 0
+            level as 0
+            remaining as 0
+    routine ga_step_need of type calculation taking site of type integer and next_counter of type integer and level of type integer and remaining of type integer giving back GAStep implements
+        create blank of type GAExpr set to ga_bad taking 0
+        give back build GAStep providing
+            done as false
+            value as blank
+            site as site
+            next_counter as next_counter
+            level as level
+            remaining as remaining
+    -- A suspended fixed-arity node returns its already-held child as value.
+    -- The dispatcher emits that child's remaining prelude before descending.
+    routine ga_step_need_held of type calculation taking site of type integer and next_counter of type integer and level of type integer and remaining of type integer and held of type GAExpr giving back GAStep implements
+        give back build GAStep providing
+            done as false
+            value as held
+            site as site
+            next_counter as next_counter
+            level as level
+            remaining as remaining
+    -- A wide node holds its already emitted prefix and advances one child
+    -- at a time. It never replays ga_hold, property validation or emission
+    -- for a previously completed argument/initializer.
+    blueprint GAWideState defines
+        property done of type boolean
+        property value of type GAExpr
+        property record_mode of type boolean
+        property target of type integer
+        property cursor of type integer
+        property limit_at of type integer
+        property other of type integer
+        property other_limit of type integer
+        property first_at of type integer
+        property idx of type integer
+        property site of type integer
+        property ct of type string
+        property expr_parts of type list of string
+        property pre of type string
+        property seen of type list of string
+        property field_at of type string
+        property expected of type string
+    routine ga_wide_blank of type calculation taking unused of type integer giving back GAWideState implements
+        create invalid of type GAExpr set to ga_bad taking 0
+        give back build GAWideState providing
+            done as true
+            value as invalid
+            record_mode as false
+            target as 0
+            cursor as 0
+            limit_at as 0
+            other as 0
+            other_limit as 0
+            first_at as 0
+            idx as 0
+            site as 0
+            ct as ""
+            expr_parts as empty list of string
+            pre as ""
+            seen as empty list of string
+            field_at as ""
+            expected as ""
+    routine ga_wide_prepare of type calculation taking nodes of type list of JNode and initial of type GAWideState giving back GAWideState implements
+        create mutable state of type GAWideState set to initial
+        create i of type integer set to cursor from state
+        if i at least limit_at from state then
+            create mutable ct of type string set to ct from state
+            create mutable suffix of type string set to "})"
+            if record_mode from state then
+                create np of type integer set to guard_count_children taking nodes and other from state
+                if length of seen from state is not np then
+                    give back ga_wide_blank taking 0
+            otherwise
+                if other from state is not other_limit from state then
+                    give back ga_wide_blank taking 0
+                create ret of type integer set to s1g031_schema_unique taking nodes and target from state and "result"
+                set ct to gl_type taking nodes and ret
+                set suffix to ")"
+            create mutable expr_out of type text buffer set to empty text buffer
+            create parts_at of type list of string set to expr_parts from state
+            create mutable part_at of type integer set to 0
+            while part_at less than length of parts_at loop
+                append text item at index part_at in parts_at into expr_out
+                set part_at to part_at plus 1
+            append text suffix into expr_out
+            create finished of type string set to contents of expr_out
+            create value_at of type GAExpr set to ga_result taking ct and finished and pre from state and idx from state and record_mode from state
+            set done from state to true
+            set value from state to value_at
+            give back state
+        if record_mode from state then
+            create nm_at of type string set to field_text taking nodes and i and "name"
+            create prop of type integer set to abi_find_unique taking nodes and other from state and nm_at
+            create known of type boolean set to gl_has taking seen from state and nm_at
+            if prop less than 0 or known then
+                give back ga_wide_blank taking 0
+            create mutable seen_at of type list of string set to seen from state
+            append nm_at into seen_at
+            set seen from state to seen_at
+            set field_at from state to nm_at
+            create ptype of type integer set to s1g031_schema_unique taking nodes and prop and "typ"
+            set expected from state to gl_type taking nodes and ptype
+            set site from state to s1g031_schema_unique taking nodes and i and "expr"
+        otherwise
+            if other from state at least other_limit from state then
+                give back ga_wide_blank taking 0
+            set site from state to i
+        set done from state to false
+        give back state
+    routine e5d_task_signature of type calculation taking nodes of type list of JNode and target of type integer giving back boolean implements
+        if target less than 0 then
+            give back false
+        create target_kind of type string set to field_text taking nodes and target and "kind"
+        if target_kind is not "calculation" then
+            give back false
+        create target_param of type string set to field_text taking nodes and target and "type_param"
+        if target_param is not "null" then
+            give back false
+        create result_at of type integer set to member taking nodes and target and "result"
+        create rt of type string set to type_name taking nodes and result_at
+        if rt is not "integer" then
+            give back false
+        create ps of type integer set to member taking nodes and target and "params"
+        create count_at of type integer set to guard_count_children taking nodes and ps
+        if count_at is not 1 then
+            give back false
+        create pt of type integer set to member taking nodes and ps plus 1 and "typ"
+        create arg_type of type string set to type_name taking nodes and pt
+        give back arg_type is "integer"
+    routine ga_wide_start of type calculation taking nodes of type list of JNode and rs of type integer and bs of type integer and pos of type integer and counter of type integer and record_mode of type boolean giving back GAWideState implements
+        create mutable state of type GAWideState set to ga_wide_blank taking 0
+        set record_mode from state to record_mode
+        set idx from state to counter
+        if record_mode then
+            create nm of type string set to field_text taking nodes and pos and "blueprint"
+            create bp of type integer set to abi_find_unique taking nodes and bs and nm
+            if bp less than 0 then
+                give back state
+            create props of type integer set to s1g031_schema_unique taking nodes and bp and "properties"
+            create fields of type integer set to s1g031_schema_unique taking nodes and pos and "fields"
+            if props less than 0 or fields less than 0 then
+                give back state
+            create fn of type JNode set to item at index fields in nodes
+            create ct of type string set to gl_join taking "idiom_record_" and nm
+            create head of type string set to gl_join taking "((" and ct
+            set ct from state to ct
+            create mutable parts of type list of string set to empty list of string
+            append gl_join taking head and "){" into parts
+            set expr_parts from state to parts
+            set other from state to props
+            set cursor from state to fields plus 1
+            set first_at from state to fields plus 1
+            set limit_at from state to last from fn
+        otherwise
+            create nm of type string set to field_text taking nodes and pos and "callee"
+            create target of type integer set to abi_find_unique taking nodes and rs and nm
+            if target less than 0 then
+                give back state
+            create params of type integer set to s1g031_schema_unique taking nodes and target and "params"
+            create args of type integer set to s1g031_schema_unique taking nodes and pos and "args"
+            if params less than 0 or args less than 0 then
+                give back state
+            create pn of type JNode set to item at index params in nodes
+            create an of type JNode set to item at index args in nodes
+            create head of type string set to gl_join taking "idiom_r_" and nm
+            create mutable parts of type list of string set to empty list of string
+            create spawn_marker of type string set to field_text taking nodes and pos and "e5d_spawn"
+            if spawn_marker is not "" then
+                if not e5d_task_signature taking nodes and target then
+                    give back state
+                append "idiom_lang_task_start(" into parts
+                append head into parts
+                append ", " into parts
+            otherwise
+                append gl_join taking head and "(" into parts
+            set expr_parts from state to parts
+            set target from state to target
+            set other from state to params plus 1
+            set other_limit from state to last from pn
+            set cursor from state to args plus 1
+            set first_at from state to args plus 1
+            set limit_at from state to last from an
+        give back ga_wide_prepare taking nodes and state
+    routine ga_wide_resume of type calculation taking nodes of type list of JNode and initial of type GAWideState and child of type GAExpr and depth of type integer giving back GAWideState implements
+        create mutable state of type GAWideState set to initial
+        create x of type GAExpr set to ga_hold taking child and depth and true
+        create mutable pt of type string set to expected from state
+        if not record_mode from state then
+            create ptype of type integer set to s1g031_schema_unique taking nodes and other from state and "typ"
+            set pt to gl_type taking nodes and ptype
+        if not ok from x or ct from x is not pt then
+            give back ga_wide_blank taking 0
+        create mutable parts of type list of string set to expr_parts from state
+        if cursor from state is not first_at from state then
+            append ", " into parts
+        if record_mode from state then
+            append ".f_" into parts
+            append field_at from state into parts
+            append " = " into parts
+        append val from x into parts
+        set expr_parts from state to parts
+        set pre from state to gl_join taking pre from state and pre from x
+        set idx from state to next_id from x
+        create n of type JNode set to item at index cursor from state in nodes
+        set cursor from state to last from n
+        if not record_mode from state then
+            create p of type JNode set to item at index other from state in nodes
+            set other from state to last from p
+        give back ga_wide_prepare taking nodes and state
+    -- Separate short-circuit head/tail retain the original emitted byte sequence.
+    routine ga_stream_short_head of type calculation taking op of type string and a of type GAExpr and depth of type integer giving back string implements
+        create tmp of type string set to guard_temp taking next_id from a plus 1
+        create mutable cond of type string set to tmp
+        if op is "or" then
+            set cond to gl_join taking "!" and tmp
+        create mutable out of type text buffer set to empty text buffer
+        create mutable linebuf of type text buffer set to empty text buffer
+        append text "bool " into linebuf
+        append text tmp into linebuf
+        append text " = " into linebuf
+        append text val from a into linebuf
+        append text ";" into linebuf
+        append text ga_line taking depth and contents of linebuf into out
+        clear text buffer linebuf
+        if depth at least 96 then
+            append text "if (!(" into linebuf
+            append text cond into linebuf
+            append text ")) goto " into linebuf
+            append text tmp into linebuf
+            append text "_short_end;" into linebuf
+        otherwise
+            append text "if (" into linebuf
+            append text cond into linebuf
+            append text ") {" into linebuf
+        append text ga_line taking depth and contents of linebuf into out
+        give back contents of out
+    routine ga_stream_short_tail of type calculation taking op of type string and a of type GAExpr and b of type GAExpr and depth of type integer giving back GAExpr implements
+        if not ok from b or ct from a is not "bool" or ct from b is not "bool" then
+            give back ga_bad taking 0
+        create tmp of type string set to guard_temp taking next_id from a plus 1
+        create mutable out of type text buffer set to empty text buffer
+        create mutable linebuf of type text buffer set to empty text buffer
+        append text tmp into linebuf
+        append text " = " into linebuf
+        append text val from b into linebuf
+        append text ";" into linebuf
+        if depth at least 96 then
+            append text ga_line taking depth and contents of linebuf into out
+            create label_line of type string set to gl_join taking tmp and "_short_end: ;"
+            append text ga_line taking depth and label_line into out
+        otherwise
+            append text ga_line taking depth plus 1 and contents of linebuf into out
+            append text ga_line taking depth and "}" into out
+        give back ga_result taking "bool" and tmp and contents of out and next_id from b and true
+    blueprint GAExprFrame defines
+        property site of type integer
+        property level of type integer
+        property remaining of type integer
+        property original_counter of type integer
+        property phase of type integer
+        property left_result of type GAExpr
+        property supplied of type list of GAExpr
+        property fragment_start of type integer
+    routine ga_expr_frame of type calculation taking site of type integer and level of type integer and remaining of type integer and original_counter of type integer and phase of type integer and left_result of type GAExpr and supplied of type list of GAExpr and fragment_start of type integer giving back GAExprFrame implements
+        give back build GAExprFrame providing
+            site as site
+            level as level
+            remaining as remaining
+            original_counter as original_counter
+            phase as phase
+            left_result as left_result
+            supplied as supplied
+            fragment_start as fragment_start
+    routine e4_exact_inside of type calculation taking nodes of type list of JNode and site of type integer giving back boolean implements
+        create mutable cursor of type integer set to site
+        while cursor greater than 0 loop
+            create n of type JNode set to item at index cursor in nodes
+            if kind from n is "array" and key from n is "then_body" then
+                create attempt_mark of type string set to field_text taking nodes and parent from n and "e4b_attempt"
+                if attempt_mark is not "" then
+                    create mutable j of type integer set to cursor plus 1
+                    while j less than last from n loop
+                        create child of type JNode set to item at index j in nodes
+                        if key from child is "e6r_op" then
+                            give back true
+                        set j to j plus 1
+            set cursor to parent from n
+        give back false
+    routine e4_exact_expr of type calculation taking nodes of type list of JNode and site of type integer and original of type GAExpr giving back GAExpr implements
+        if not ok from original then
+            give back original
+        create shape of type string set to field_text taking nodes and site and "node"
+        create direct of type string set to e6a_direct_issue taking nodes and site
+        if shape is not "Call" and direct is "" then
+            give back original
+        if not e4_exact_inside taking nodes and site then
+            give back original
+        create mutable result of type GAExpr set to original
+        create expression of type string set to val from original
+        set val from result to interpolate "(idiom_issue_note_origin(_idiom_issue_frame_mark, {site}), {expression})"
+        give back result
+    routine ga_expr of type calculation taking nodes of type list of JNode and rs of type integer and bs of type integer and env of type list of GABinding and pos of type integer and counter of type integer and depth of type integer and fuel of type integer giving back GAExpr implements
+        create empty_children of type list of GAExpr set to empty list of GAExpr
+        create blank of type GAExpr set to ga_bad taking 0
+        create cleared of type GAExprFrame set to ga_expr_frame taking 0 and 0 and 0 and 0 and 0 and blank and empty_children and 0
+        create mutable frames of type list of GAExprFrame set to empty list of GAExprFrame
+        create mutable top of type integer set to 0
+        create mutable fragments of type list of string set to empty list of string
+        create mutable fragment_top of type integer set to 0
+        create blank_wide of type GAWideState set to ga_wide_blank taking 0
+        create mutable wide_frames of type list of GAWideState set to empty list of GAWideState
+        create mutable wide_top of type integer set to 0
+        create mutable cursor of type integer set to pos
+        create mutable idx of type integer set to counter
+        create mutable dep of type integer set to depth
+        create mutable remaining of type integer set to fuel
+        create mutable descending of type boolean set to true
+        create mutable result of type GAExpr set to blank
+        while true loop
+            if descending then
+                if cursor less than 0 or cursor at least length of nodes or remaining less than 1 then
+                    give back ga_bad taking 0
+                create tag of type string set to field_text taking nodes and cursor and "node"
+                if tag is "Binary" then
+                    create frame of type GAExprFrame set to ga_expr_frame taking cursor and dep and remaining and idx and 0 and blank and empty_children and fragment_top
+                    if top is length of frames then
+                        append frame into frames
+                    otherwise
+                        set item at index top in frames to frame
+                    set top to top plus 1
+                    set cursor to s1g031_schema_unique taking nodes and cursor and "left"
+                    set remaining to remaining minus 1
+                otherwise
+                    if tag is "Call" or tag is "Build" then
+                        create record_mode of type boolean set to tag is "Build"
+                        create state of type GAWideState set to ga_wide_start taking nodes and rs and bs and cursor and idx and record_mode
+                        if done from state then
+                            set result to e4_exact_expr taking nodes and cursor and value from state
+                            set descending to false
+                        otherwise
+                            create frame of type GAExprFrame set to ga_expr_frame taking cursor and dep and remaining and idx and 3 and blank and empty_children and fragment_top
+                            if top is length of frames then
+                                append frame into frames
+                            otherwise
+                                set item at index top in frames to frame
+                            set top to top plus 1
+                            if wide_top is length of wide_frames then
+                                append state into wide_frames
+                            otherwise
+                                set item at index wide_top in wide_frames to state
+                            set wide_top to wide_top plus 1
+                            set cursor to site from state
+                            set idx to idx from state
+                            set remaining to remaining minus 1
+                    otherwise
+                        create step of type GAStep set to ga_expr_step taking nodes and rs and bs and env and cursor and idx and dep and remaining and empty_children
+                        if done from step then
+                            set result to e4_exact_expr taking nodes and cursor and value from step
+                            set descending to false
+                        otherwise
+                            create frame of type GAExprFrame set to ga_expr_frame taking cursor and dep and remaining and idx and 2 and blank and empty_children and fragment_top
+                            if top is length of frames then
+                                append frame into frames
+                            otherwise
+                                set item at index top in frames to frame
+                            set top to top plus 1
+                            set cursor to site from step
+                            set idx to next_counter from step
+                            set dep to level from step
+                            set remaining to remaining from step
+            otherwise
+                if not ok from result then
+                    give back result
+                if top is 0 then
+                    if not ok from result then
+                        give back result
+                    create mutable out of type text buffer set to empty text buffer
+                    create mutable j of type integer set to 0
+                    while j less than fragment_top loop
+                        append text item at index j in fragments into out
+                        set j to j plus 1
+                    append text pre from result into out
+                    create collected_pre of type string set to contents of out
+                    set pre from result to collected_pre
+                    give back result
+                create frame_at of type integer set to top minus 1
+                create frame of type GAExprFrame set to item at index frame_at in frames
+                set dep to level from frame
+                if phase from frame is 3 then
+                    create wide_at of type integer set to wide_top minus 1
+                    create state of type GAWideState set to item at index wide_at in wide_frames
+                    create mutable resumed of type GAWideState set to ga_wide_resume taking nodes and state and result and dep
+                    if done from resumed then
+                        set result to e4_exact_expr taking nodes and site from frame and value from resumed
+                        set item at index wide_at in wide_frames to blank_wide
+                        set wide_top to wide_at
+                        set item at index frame_at in frames to cleared
+                        set top to frame_at
+                    otherwise
+                        if pre from resumed is not "" then
+                            if fragment_top is length of fragments then
+                                append pre from resumed into fragments
+                            otherwise
+                                set item at index fragment_top in fragments to pre from resumed
+                            set fragment_top to fragment_top plus 1
+                        set pre from resumed to ""
+                        set item at index wide_at in wide_frames to resumed
+                        set cursor to site from resumed
+                        set idx to idx from resumed
+                        set remaining to remaining from frame minus 1
+                        set descending to true
+                otherwise
+                    if phase from frame is 2 then
+                        create mutable children of type list of GAExpr set to supplied from frame
+                        append result into children
+                        create step of type GAStep set to ga_expr_step taking nodes and rs and bs and env and site from frame and original_counter from frame and dep and remaining from frame and children
+                        if done from step then
+                            set result to e4_exact_expr taking nodes and site from frame and value from step
+                            set item at index frame_at in frames to cleared
+                            set top to frame_at
+                        otherwise
+                            create mutable held of type GAExpr set to value from step
+                            if not ok from held then
+                                give back ga_bad taking 0
+                            if pre from held is not "" then
+                                if fragment_top is length of fragments then
+                                    append pre from held into fragments
+                                otherwise
+                                    set item at index fragment_top in fragments to pre from held
+                                set fragment_top to fragment_top plus 1
+                            set pre from held to ""
+                            set item at index length of children minus 1 in children to held
+                            create resumed of type GAExprFrame set to ga_expr_frame taking site from frame and dep and remaining from frame and original_counter from frame and 2 and blank and children and fragment_top
+                            set item at index frame_at in frames to resumed
+                            set cursor to site from step
+                            set idx to next_counter from step
+                            set dep to level from step
+                            set remaining to remaining from step
+                            set descending to true
+                    otherwise
+                        create op of type string set to field_text taking nodes and site from frame and "op"
+                        create short_op of type boolean set to op is "and" or op is "or"
+                        if phase from frame is 1 then
+                            create mutable right_depth of type integer set to dep
+                            if short_op and dep less than 96 then
+                                set right_depth to dep plus 1
+                            create mutable b of type GAExpr set to ga_hold taking result and right_depth and false
+                            if pre from b is not "" then
+                                if fragment_top is length of fragments then
+                                    append pre from b into fragments
+                                otherwise
+                                    set item at index fragment_top in fragments to pre from b
+                                set fragment_top to fragment_top plus 1
+                            set pre from b to ""
+                            if short_op then
+                                set result to ga_stream_short_tail taking op and left_result from frame and b and dep
+                            otherwise
+                                set result to ga_binary_finish taking op and left_result from frame and b and dep
+                            set item at index frame_at in frames to cleared
+                            set top to frame_at
+                        otherwise
+                            create mutable a of type GAExpr set to ga_hold taking result and dep and false
+                            if not ok from a then
+                                give back ga_bad taking 0
+                            if pre from a is not "" then
+                                if fragment_top is length of fragments then
+                                    append pre from a into fragments
+                                otherwise
+                                    set item at index fragment_top in fragments to pre from a
+                                set fragment_top to fragment_top plus 1
+                            set pre from a to ""
+                            if short_op then
+                                create head_at of type string set to ga_stream_short_head taking op and a and dep
+                                if head_at is not "" then
+                                    if fragment_top is length of fragments then
+                                        append head_at into fragments
+                                    otherwise
+                                        set item at index fragment_top in fragments to head_at
+                                    set fragment_top to fragment_top plus 1
+                            create resumed of type GAExprFrame set to ga_expr_frame taking site from frame and dep and remaining from frame and original_counter from frame and 1 and a and empty_children and fragment_start from frame
+                            set item at index frame_at in frames to resumed
+                            set idx to next_id from a
+                            if short_op then
+                                set idx to idx plus 1
+                                if dep less than 96 then
+                                    set dep to dep plus 1
+                            set cursor to s1g031_schema_unique taking nodes and site from frame and "right"
+                            set remaining to remaining from frame minus 1
+                            set descending to true
+        give back ga_bad taking 0
+    routine ga_expr_step of type calculation taking nodes of type list of JNode and rs of type integer and bs of type integer and env of type list of GABinding and pos of type integer and counter of type integer and depth of type integer and fuel of type integer and supplied of type list of GAExpr giving back GAStep implements
+        create mutable consumed of type integer set to 0
+        if pos less than 0 or pos at least length of nodes or fuel less than 1 then
+            create step_value3 of type GAExpr set to ga_bad taking 0
+            give back ga_step_done taking step_value3
+        create tag of type string set to field_text taking nodes and pos and "node"
+        if tag is "Name" then
+            create ident_at of type string set to field_text taking nodes and pos and "ident"
+            create entry of type GABinding set to ga_lookup taking env and ident_at
+            create step_value9 of type GAExpr set to ga_result taking ct from entry and sym from entry and "" and counter and false
+            give back ga_step_done taking step_value9
+        if tag is "Move" then
+            -- Semantic flow checking has already established an owned, live source.
+            create child of type integer set to s1g031_schema_unique taking nodes and pos and "value"
+            create child_tag of type string set to field_text taking nodes and child and "node"
+            if child_tag is "Field" then
+                create root_id of type integer set to e6_place_root taking nodes and child
+                create nm of type string set to field_text taking nodes and root_id and "ident"
+                create entry of type GABinding set to ga_lookup taking env and nm
+                if not ga_storage_ok taking nodes and pos and entry then
+                    give back ga_step_done taking ga_bad taking 0
+                if consumed at least length of supplied then
+                    give back ga_step_need taking child and counter and depth and fuel minus 1
+                create a of type GAExpr set to item at index consumed in supplied
+                create trace_name of type string set to gl_trace taking ct from a
+                if not ok from a or trace_name is "" or ct from a is "idiom_text_buffer" then
+                    give back ga_step_done taking ga_bad taking 0
+                create idx of type integer set to next_id from a plus 1
+                create tmp of type string set to guard_temp taking idx
+                create ctype of type string set to ct from a
+                create place_value of type string set to val from a
+                create first_line of type string set to ga_line taking depth and interpolate "{ctype} {tmp} = {place_value};"
+                create second_line of type string set to ga_line taking depth and gl_join taking interpolate "{place_value} = ({ctype})" and "{0};"
+                create prior of type string set to gl_join taking first_line and second_line
+                give back ga_step_done taking ga_result taking ct from a and tmp and prior and idx and true
+            if child_tag is not "Name" then
+                create step_value16 of type GAExpr set to ga_bad taking 0
+                give back ga_step_done taking step_value16
+            create nm of type string set to field_text taking nodes and child and "ident"
+            create entry of type GABinding set to ga_lookup taking env and nm
+            if not ga_storage_ok taking nodes and pos and entry then
+                give back ga_step_done taking ga_bad taking 0
+            create tr of type string set to gl_trace taking ct from entry
+            if tr is "" or ct from entry is "idiom_text_buffer" then
+                create step_value22 of type GAExpr set to ga_bad taking 0
+                give back ga_step_done taking step_value22
+            create idx of type integer set to counter plus 1
+            create tmp of type string set to guard_temp taking idx
+            create mutable buf of type text buffer set to empty text buffer
+            append text ct from entry into buf
+            append text " " into buf
+            append text tmp into buf
+            append text " = " into buf
+            append text sym from entry into buf
+            append text ";" into buf
+            create first_line of type string set to ga_line taking depth and contents of buf
+            clear text buffer buf
+            append text sym from entry into buf
+            append text " = (" into buf
+            append text ct from entry into buf
+            append text "){0};" into buf
+            create second_line of type string set to ga_line taking depth and contents of buf
+            create prior of type string set to gl_join taking first_line and second_line
+            create step_value41 of type GAExpr set to ga_result taking ct from entry and tmp and prior and idx and true
+            give back ga_step_done taking step_value41
+        if tag is "Literal" then
+            create kind_at of type string set to field_text taking nodes and pos and "kind"
+            create raw of type string set to field_text taking nodes and pos and "value"
+            create poll_marker of type string set to field_text taking nodes and pos and "e5d_task_poll"
+            if poll_marker is not "" then
+                give back ga_step_done taking ga_result taking "bool" and "idiom_lang_task_cancelled()" and "" and counter and true
+            create recovery_take of type string set to field_text taking nodes and pos and "e4b_take"
+            if recovery_take is not "" and kind_at is not "string" then
+                create mutable ct of type string set to "int64_t"
+                create mutable method of type string set to "idiom_issue_take_int("
+                if kind_at is "boolean" then
+                    set ct to "bool"
+                    set method to "idiom_issue_take_bool("
+                create quoted_issue of type string set to ga_quote taking recovery_take
+                create take_prefix of type string set to gl_join taking method and quoted_issue
+                create take_call of type string set to gl_join taking take_prefix and ")"
+                create take_value of type GAExpr set to ga_result taking ct and take_call and "" and counter and true
+                give back ga_step_done taking take_value
+            create matches of type string set to field_text taking nodes and pos and "e4c_matches"
+            if matches is not "" then
+                create quoted_issue of type string set to ga_quote taking matches
+                create match_prefix of type string set to gl_join taking "idiom_issue_matches(" and quoted_issue
+                create match_call of type string set to gl_join taking match_prefix and ")"
+                create match_value of type GAExpr set to ga_result taking "bool" and match_call and "" and counter and true
+                give back ga_step_done taking match_value
+            if kind_at is "real" then
+                create quoted_number of type string set to ga_quote taking raw
+                create real_literal of type string set to interpolate "idiom_fp_literal({quoted_number})"
+                give back ga_step_done taking ga_result taking "double" and real_literal and "" and counter and true
+            if kind_at is "integer" then
+                create mutable i of type integer set to 0
+                if length of raw is 0 or length of raw greater than 19 then
+                    create step_value49 of type GAExpr set to ga_bad taking 0
+                    give back ga_step_done taking step_value49
+                while i less than length of raw loop
+                    create b of type integer set to byte at index i in raw
+                    if b less than 48 or b greater than 57 then
+                        create step_value54 of type GAExpr set to ga_bad taking 0
+                        give back ga_step_done taking step_value54
+                    set i to i plus 1
+                create gahoist35 of type string set to gl_join taking "INT64_C(" and raw
+                create gahoist36 of type string set to gl_join taking gahoist35 and ")"
+                create step_value59 of type GAExpr set to ga_result taking "int64_t" and gahoist36 and "" and counter and true
+                give back ga_step_done taking step_value59
+            create bool_literal of type boolean set to raw is "true" or raw is "false"
+            if kind_at is "boolean" and bool_literal then
+                create step_value63 of type GAExpr set to ga_result taking "bool" and raw and "" and counter and true
+                give back ga_step_done taking step_value63
+            if kind_at is "string" then
+                create issue_take of type string set to field_text taking nodes and pos and "e4b_take"
+                if issue_take is not "" then
+                    create quoted_issue of type string set to ga_quote taking issue_take
+                    create take_prefix of type string set to gl_join taking "idiom_issue_take(" and quoted_issue
+                    create take_call of type string set to gl_join taking take_prefix and ")"
+                    create take_value of type GAExpr set to ga_result taking "const char *" and take_call and "" and counter and true
+                    give back ga_step_done taking take_value
+                create quoted of type string set to ga_quote taking raw
+                create step_value67 of type GAExpr set to ga_result taking "const char *" and quoted and "" and counter and true
+                give back ga_step_done taking step_value67
+            create step_value69 of type GAExpr set to ga_bad taking 0
+            give back ga_step_done taking step_value69
+        if tag is "Unary" then
+            create mutable chain of type list of integer set to empty list of integer
+            create mutable cursor of type integer set to pos
+            create mutable remaining of type integer set to fuel
+            create mutable minimum_literal of type boolean set to false
+            create mutable scanning of type boolean set to true
+            while scanning loop
+                if remaining less than 1 then
+                    create step_value79 of type GAExpr set to ga_bad taking 0
+                    give back ga_step_done taking step_value79
+                create op of type string set to field_text taking nodes and cursor and "op"
+                create child_at of type integer set to s1g031_schema_unique taking nodes and cursor and "value"
+                create child_tag of type string set to field_text taking nodes and child_at and "node"
+                create raw_at of type string set to field_text taking nodes and child_at and "value"
+                if op is "negative" and child_tag is "Literal" and raw_at is "9223372036854775808" then
+                    set minimum_literal to true
+                    set scanning to false
+                otherwise
+                    append cursor into chain
+                    set remaining to remaining minus 1
+                    set cursor to child_at
+                    if child_tag is not "Unary" then
+                        set scanning to false
+            create mutable result of type GAExpr set to ga_result taking "int64_t" and "INT64_MIN" and "" and counter and true
+            if not minimum_literal then
+                if consumed at least length of supplied then
+                    give back ga_step_need taking cursor and counter and depth and remaining
+                set result to item at index consumed in supplied
+                set consumed to consumed plus 1
+            create mutable index_at of type integer set to length of chain
+            while index_at greater than 0 loop
+                set index_at to index_at minus 1
+                create site of type integer set to item at index index_at in chain
+                create op of type string set to field_text taking nodes and site and "op"
+                create a of type GAExpr set to ga_hold taking result and depth and false
+                if not ok from a then
+                    create step_value107 of type GAExpr set to ga_bad taking 0
+                    give back ga_step_done taking step_value107
+                if op is "interp_scalar" then
+                    create mutable text_value of type string set to val from a
+                    if ct from a is "int64_t" then
+                        create prefix_text of type string set to gl_join taking "idiom_text_from_integer(" and text_value
+                        set text_value to gl_join taking prefix_text and ")"
+                    otherwise
+                        if ct from a is "bool" then
+                            create prefix_text of type string set to gl_join taking "(" and text_value
+                            set text_value to gl_join taking prefix_text and " ? \"true\" : \"false\")"
+                        otherwise
+                            if ct from a is "double" then
+                                set text_value to interpolate "idiom_text_from_real({text_value})"
+                            if ct from a is not "const char *" and ct from a is not "double" then
+                                give back ga_step_done taking ga_bad taking 0
+                    set result to ga_result taking "const char *" and text_value and pre from a and next_id from a and true
+                otherwise
+                    if op is "negative" and ct from a is "int64_t" then
+                        create prefix_text of type string set to gl_join taking "idiom_neg(" and val from a
+                        create wrapped of type string set to gl_join taking prefix_text and ")"
+                        set result to ga_result taking "int64_t" and wrapped and pre from a and next_id from a and true
+                    otherwise
+                        if "not" is op and ct from a is "bool" then
+                            create prefix_text of type string set to gl_join taking "(!(" and val from a
+                            create wrapped of type string set to gl_join taking prefix_text and "))"
+                            set result to ga_result taking "bool" and wrapped and pre from a and next_id from a and true
+                        otherwise
+                            create mutable fn of type string set to op
+                            create mutable output_type of type string set to "double"
+                            if op is "negative" and ct from a is "double" then
+                                set fn to "fp_neg"
+                            if op is "stride" or op is "fp_asInteger" then
+                                set output_type to "int64_t"
+                            if op is "fp_asInteger" and ct from a is "int64_t" then
+                                set fn to "fp_identity"
+                            create supported of type boolean set to ga_prefix taking fn and "fp_"
+                            if not supported and op is not "stride" then
+                                give back ga_step_done taking ga_bad taking 0
+                            create operand_text of type string set to val from a
+                            create math_call of type string set to interpolate "idiom_{fn}({operand_text})"
+                            set result to ga_result taking output_type and math_call and pre from a and next_id from a and true
+
+            create step_value121 of type GAExpr set to result
+            give back ga_step_done taking step_value121
+        if tag is "Field" then
+            create gahoist93 of type integer set to s1g031_schema_unique taking nodes and pos and "owner"
+            create gahoist94 of type integer set to fuel minus 1
+            if consumed at least length of supplied then
+                give back ga_step_need taking gahoist93 and counter and depth and gahoist94
+            create gahoist95 of type GAExpr set to item at index consumed in supplied
+            set consumed to consumed plus 1
+            create a of type GAExpr set to gahoist95
+            create record_type of type boolean set to ga_prefix taking ct from a and "idiom_record_"
+            if not ok from a or not record_type then
+                create step_value133 of type GAExpr set to ga_bad taking 0
+                give back ga_step_done taking step_value133
+            create nm of type string set to slice of ct from a from index 13 taking length of ct from a minus 13
+            create bp of type integer set to abi_find_unique taking nodes and bs and nm
+            create props of type integer set to s1g031_schema_unique taking nodes and bp and "properties"
+            create fn of type string set to field_text taking nodes and pos and "field"
+            create prop of type integer set to abi_find_unique taking nodes and props and fn
+            if prop less than 0 then
+                create step_value141 of type GAExpr set to ga_bad taking 0
+                give back ga_step_done taking step_value141
+            create gahoist1 of type integer set to s1g031_schema_unique taking nodes and prop and "typ"
+            create ct of type string set to gl_type taking nodes and gahoist1
+            create gahoist96 of type string set to gl_join taking "(" and val from a
+            create gahoist97 of type string set to gl_join taking gahoist96 and ").f_"
+            create gahoist98 of type string set to gl_join taking gahoist97 and fn
+            create step_value148 of type GAExpr set to ga_result taking ct and gahoist98 and pre from a and next_id from a and false
+            give back ga_step_done taking step_value148
+        if tag is "Index" then
+            create gahoist99 of type integer set to s1g031_schema_unique taking nodes and pos and "collection"
+            create gahoist100 of type integer set to fuel minus 1
+            if consumed at least length of supplied then
+                give back ga_step_need taking gahoist99 and counter and depth and gahoist100
+            create gahoist101 of type GAExpr set to item at index consumed in supplied
+            set consumed to consumed plus 1
+            create mutable a of type GAExpr set to gahoist101
+            if length of supplied is 1 then
+                set a to ga_hold taking gahoist101 and depth and false
+            create ct of type string set to ga_element taking ct from a
+            if not ok from a or ct is "" then
+                create step_value160 of type GAExpr set to ga_bad taking 0
+                give back ga_step_done taking step_value160
+            create gahoist102 of type integer set to s1g031_schema_unique taking nodes and pos and "position"
+            create gahoist103 of type integer set to fuel minus 1
+            if consumed at least length of supplied then
+                give back ga_step_need_held taking gahoist102 and next_id from a and depth and gahoist103 and a
+            create gahoist104 of type GAExpr set to item at index consumed in supplied
+            set consumed to consumed plus 1
+            create b of type GAExpr set to ga_hold taking gahoist104 and depth and false
+            if not ok from b or ct from b is not "int64_t" then
+                create step_value170 of type GAExpr set to ga_bad taking 0
+                give back ga_step_done taking step_value170
+            create gahoist105 of type string set to gl_join taking ct from a and "_get("
+            create gahoist106 of type string set to gl_join taking gahoist105 and val from a
+            create gahoist107 of type string set to gl_join taking gahoist106 and ", "
+            create gahoist108 of type string set to gl_join taking gahoist107 and val from b
+            create gahoist109 of type string set to gl_join taking gahoist108 and ")"
+            create step_value178 of type GAExpr set to ga_result taking ct and gahoist109 and pre from b and next_id from b and false
+            give back ga_step_done taking step_value178
+        if tag is "Length" then
+            create gahoist117 of type integer set to s1g031_schema_unique taking nodes and pos and "value"
+            create gahoist118 of type integer set to fuel minus 1
+            if consumed at least length of supplied then
+                give back ga_step_need taking gahoist117 and counter and depth and gahoist118
+            create gahoist119 of type GAExpr set to item at index consumed in supplied
+            set consumed to consumed plus 1
+            create a of type GAExpr set to ga_hold taking gahoist119 and depth and false
+            if not ok from a then
+                create step_value243 of type GAExpr set to ga_bad taking 0
+                give back ga_step_done taking step_value243
+            create task_op of type string set to field_text taking nodes and pos and "e5d_task_op"
+            if task_op is not "" then
+                if ct from a is not "int64_t" then
+                    give back ga_step_done taking ga_bad taking 0
+                create mutable prefix_task of type string set to "idiom_lang_task_join("
+                if task_op is "cancel" then
+                    set prefix_task to "idiom_lang_task_cancel("
+                create task_start of type string set to gl_join taking prefix_task and val from a
+                create task_call of type string set to gl_join taking task_start and ")"
+                give back ga_step_done taking ga_result taking "int64_t" and task_call and pre from a and next_id from a and true
+            create process_marker of type string set to field_text taking nodes and pos and "e4d_process"
+            if process_marker is not "" then
+                if ct from a is not "idiom_list_str" then
+                    give back ga_step_done taking ga_bad taking 0
+                create cstart of type string set to gl_join taking "idiom_process_checked(" and val from a
+                create ccall of type string set to gl_join taking cstart and ")"
+                give back ga_step_done taking ga_result taking "int64_t" and ccall and pre from a and next_id from a and true
+            if ct from a is "const char *" then
+                create gahoist120 of type string set to gl_join taking "idiom_strlen(" and val from a
+                create gahoist121 of type string set to gl_join taking gahoist120 and ")"
+                create step_value248 of type GAExpr set to ga_result taking "int64_t" and gahoist121 and pre from a and next_id from a and true
+                give back ga_step_done taking step_value248
+            create el of type string set to ga_element taking ct from a
+            if el is not "" or ct from a is "idiom_text_buffer" then
+                create gahoist122 of type string set to gl_join taking "idiom_checked_size((" and val from a
+                create gahoist123 of type string set to gl_join taking gahoist122 and ").len)"
+                create step_value254 of type GAExpr set to ga_result taking "int64_t" and gahoist123 and pre from a and next_id from a and true
+                give back ga_step_done taking step_value254
+        if tag is "EmptyList" or tag is "SingleList" then
+            create el_at of type integer set to s1g031_schema_unique taking nodes and pos and "element"
+            create el of type string set to gl_type taking nodes and el_at
+            create mutable ct of type string set to ""
+            if el is "int64_t" then
+                set ct to "idiom_list_int"
+            if el is "bool" then
+                set ct to "idiom_list_bool"
+            if el is "const char *" then
+                set ct to "idiom_list_str"
+            if ga_prefix taking el and "idiom_list_" then
+                create inner of type string set to slice of el from index 6 taking length of el minus 6
+                set ct to gl_join taking "idiom_list_" and inner
+            create rec of type boolean set to ga_prefix taking el and "idiom_record_"
+            if rec then
+                create suffix of type string set to slice of el from index 13 taking length of el minus 13
+                create gahoist124 of type string set to gl_join taking "idiom_list_rec_" and suffix
+                set ct to gahoist124
+            create record_take of type string set to field_text taking nodes and pos and "e5e_record_take"
+            if record_take is not "" then
+                if not rec or tag is not "EmptyList" then
+                    give back ga_step_done taking ga_bad taking 0
+                set ct to el
+            if ct is "" then
+                create step_value270 of type GAExpr set to ga_bad taking 0
+                give back ga_step_done taking step_value270
+            if tag is "SingleList" then
+                create child of type integer set to s1g031_schema_unique taking nodes and pos and "value"
+                if consumed at least length of supplied then
+                    give back ga_step_need taking child and counter and depth and fuel minus 1
+                create expr of type GAExpr set to item at index consumed in supplied
+                set consumed to consumed plus 1
+                create a of type GAExpr set to ga_hold taking expr and depth and false
+                if not ok from a or ct from a is not el then
+                    create step_value280 of type GAExpr set to ga_bad taking 0
+                    give back ga_step_done taking step_value280
+                create cstart of type string set to gl_join taking ct and "_single("
+                create ccall of type string set to gl_join taking cstart and val from a
+                create cend of type string set to gl_join taking ccall and ")"
+                create step_value285 of type GAExpr set to ga_result taking ct and cend and pre from a and next_id from a and true
+                give back ga_step_done taking step_value285
+            create take_name of type string set to field_text taking nodes and pos and "e4b_take"
+            if take_name is not "" then
+                create mutable code of type text buffer set to empty text buffer
+                append text "(*((" into code
+                append text ct into code
+                append text " *)idiom_issue_take_box(" into code
+                append text ga_quote taking take_name into code
+                append text ", sizeof(" into code
+                append text ct into code
+                append text "))))" into code
+                create recovered of type GAExpr set to ga_result taking ct and contents of code and "" and counter and true
+                give back ga_step_done taking recovered
+            create gahoist125 of type string set to gl_join taking ct and "_empty()"
+            create step_value288 of type GAExpr set to ga_result taking ct and gahoist125 and "" and counter and true
+            give back ga_step_done taking step_value288
+        if tag is "EmptyBuffer" then
+            create step_value291 of type GAExpr set to ga_result taking "idiom_text_buffer" and "idiom_buffer_empty()" and "" and counter and true
+            give back ga_step_done taking step_value291
+        if tag is "BufferContents" then
+            create gahoist126 of type integer set to s1g031_schema_unique taking nodes and pos and "buffer"
+            create gahoist127 of type integer set to fuel minus 1
+            if consumed at least length of supplied then
+                give back ga_step_need taking gahoist126 and counter and depth and gahoist127
+            create gahoist128 of type GAExpr set to item at index consumed in supplied
+            set consumed to consumed plus 1
+            create a of type GAExpr set to gahoist128
+            if not ok from a or ct from a is not "idiom_text_buffer" then
+                create step_value302 of type GAExpr set to ga_bad taking 0
+                give back ga_step_done taking step_value302
+            create gahoist129 of type string set to gl_join taking "idiom_buffer_contents(&" and val from a
+            create gahoist130 of type string set to gl_join taking gahoist129 and ")"
+            create step_value306 of type GAExpr set to ga_result taking "const char *" and gahoist130 and pre from a and next_id from a and true
+            give back ga_step_done taking step_value306
+        if tag is "ByteAt" then
+            create gahoist143 of type integer set to s1g031_schema_unique taking nodes and pos and "value"
+            create gahoist144 of type integer set to fuel minus 1
+            if consumed at least length of supplied then
+                give back ga_step_need taking gahoist143 and counter and depth and gahoist144
+            create gahoist145 of type GAExpr set to item at index consumed in supplied
+            set consumed to consumed plus 1
+            create mutable a of type GAExpr set to gahoist145
+            if length of supplied is 1 then
+                set a to ga_hold taking gahoist145 and depth and false
+            create gahoist146 of type integer set to s1g031_schema_unique taking nodes and pos and "position"
+            create gahoist147 of type integer set to fuel minus 1
+            if consumed at least length of supplied then
+                give back ga_step_need_held taking gahoist146 and next_id from a and depth and gahoist147 and a
+            create gahoist148 of type GAExpr set to item at index consumed in supplied
+            set consumed to consumed plus 1
+            create b of type GAExpr set to ga_hold taking gahoist148 and depth and false
+            if not ok from a or not ok from b or ct from a is not "const char *" or ct from b is not "int64_t" then
+                create step_value389 of type GAExpr set to ga_bad taking 0
+                give back ga_step_done taking step_value389
+            create gahoist149 of type string set to gl_join taking "idiom_byte(" and val from a
+            create gahoist150 of type string set to gl_join taking gahoist149 and ", "
+            create gahoist151 of type string set to gl_join taking gahoist150 and val from b
+            create gahoist152 of type string set to gl_join taking gahoist151 and ")"
+            create step_value396 of type GAExpr set to ga_result taking "int64_t" and gahoist152 and pre from b and next_id from b and true
+            give back ga_step_done taking step_value396
+        if tag is "Slice" then
+            create gahoist154 of type integer set to s1g031_schema_unique taking nodes and pos and "value"
+            create gahoist155 of type integer set to fuel minus 1
+            if consumed at least length of supplied then
+                give back ga_step_need taking gahoist154 and counter and depth and gahoist155
+            create gahoist156 of type GAExpr set to item at index consumed in supplied
+            set consumed to consumed plus 1
+            create mutable a of type GAExpr set to gahoist156
+            if length of supplied is 1 then
+                set a to ga_hold taking gahoist156 and depth and false
+            create gahoist157 of type integer set to s1g031_schema_unique taking nodes and pos and "start"
+            create gahoist158 of type integer set to fuel minus 1
+            if consumed at least length of supplied then
+                give back ga_step_need_held taking gahoist157 and next_id from a and depth and gahoist158 and a
+            create gahoist159 of type GAExpr set to item at index consumed in supplied
+            set consumed to consumed plus 1
+            create mutable b of type GAExpr set to gahoist159
+            if length of supplied is 2 then
+                set b to ga_hold taking gahoist159 and depth and false
+            create gahoist160 of type integer set to s1g031_schema_unique taking nodes and pos and "count"
+            create gahoist161 of type integer set to fuel minus 1
+            if consumed at least length of supplied then
+                give back ga_step_need_held taking gahoist160 and next_id from b and depth and gahoist161 and b
+            create gahoist162 of type GAExpr set to item at index consumed in supplied
+            set consumed to consumed plus 1
+            create c of type GAExpr set to ga_hold taking gahoist162 and depth and false
+            if not ok from a or not ok from b or not ok from c or ct from a is not "const char *" or ct from b is not "int64_t" or ct from c is not "int64_t" then
+                create step_value421 of type GAExpr set to ga_bad taking 0
+                give back ga_step_done taking step_value421
+            create gahoist163 of type string set to gl_join taking "idiom_slice(" and val from a
+            create gahoist164 of type string set to gl_join taking gahoist163 and ", "
+            create gahoist165 of type string set to gl_join taking gahoist164 and val from b
+            create gahoist166 of type string set to gl_join taking gahoist165 and ", "
+            create gahoist167 of type string set to gl_join taking gahoist166 and val from c
+            create gahoist168 of type string set to gl_join taking gahoist167 and ")"
+            create step_value431 of type GAExpr set to ga_result taking "const char *" and gahoist168 and pre from c and next_id from c and true
+            give back ga_step_done taking step_value431
+        if tag is "ArgumentCount" then
+            create step_value434 of type GAExpr set to ga_result taking "int64_t" and "idiom_argument_count()" and "" and counter and true
+            give back ga_step_done taking step_value434
+        if tag is "FileExists" then
+            create cpath of type integer set to s1g031_schema_unique taking nodes and pos and "path"
+            if consumed at least length of supplied then
+                give back ga_step_need taking cpath and counter and depth and fuel minus 1
+            create expr of type GAExpr set to item at index consumed in supplied
+            set consumed to consumed plus 1
+            create a of type GAExpr set to ga_hold taking expr and depth and false
+            if not ok from a or ct from a is not "const char *" then
+                create step_value444 of type GAExpr set to ga_bad taking 0
+                give back ga_step_done taking step_value444
+            create cstart of type string set to gl_join taking "idiom_file_exists(" and val from a
+            create ccall of type string set to gl_join taking cstart and ")"
+            create step_value448 of type GAExpr set to ga_result taking "bool" and ccall and pre from a and next_id from a and true
+            give back ga_step_done taking step_value448
+        if tag is "ReadFile" then
+            create gahoist171 of type integer set to s1g031_schema_unique taking nodes and pos and "path"
+            create gahoist172 of type integer set to fuel minus 1
+            if consumed at least length of supplied then
+                give back ga_step_need taking gahoist171 and counter and depth and gahoist172
+            create gahoist173 of type GAExpr set to item at index consumed in supplied
+            set consumed to consumed plus 1
+            create a of type GAExpr set to ga_hold taking gahoist173 and depth and false
+            create resource_op of type string set to field_text taking nodes and pos and "e6r_op"
+            if resource_op is not "" then
+                create promotion_check_0 of type string set to field_text taking nodes and pos and "e6r_receive"
+                if promotion_check_0 is not "" then
+                    create origin of type integer set to e6r_receive_origin taking nodes and pos
+                    if origin less than 0 then
+                        give back ga_step_done taking ga_bad taking 0
+                    create receive_value of type string set to interpolate "idiom_promoted_{pos}"
+                    give back ga_step_done taking ga_result taking "idiom_custom_token" and receive_value and "" and next_id from a and true
+                create promotion_check_1 of type string set to field_text taking nodes and pos and "e6r_promote"
+                if promotion_check_1 is not "" then
+                    create receipt of type integer set to e6r_promote_target taking nodes and pos
+                    create source_site of type integer set to e6r_promotion_source taking nodes and receipt
+                    if receipt less than 0 or source_site less than 0 or ct from a is not "idiom_custom_token" then
+                        give back ga_step_done taking ga_bad taking 0
+                    create token_value of type string set to val from a
+                    create mutable promotion_call of type string set to interpolate "(idiom_promoted_{receipt} = idiom_custom_promote_planned({token_value}, {source_site}, {receipt}), INT64_C(0))"
+                    create cell_source of type integer set to e6r_cell_source taking nodes and pos
+                    if cell_source at least 0 then
+                        set promotion_call to interpolate "(idiom_promoted_{receipt} = idiom_custom_owner_promote_planned({token_value}, {cell_source}, {source_site}, {receipt}), INT64_C(0))"
+                    give back ga_step_done taking ga_result taking "int64_t" and promotion_call and pre from a and next_id from a and true
+                create resource_expr_node of type JNode set to item at index pos in nodes
+                create resource_stmt of type integer set to parent from resource_expr_node
+                if resource_op is "open" then
+                    create reset_binding of type integer set to e6r_reset_binding taking nodes and pos
+                    create token_input of type string set to val from a
+                    if reset_binding at least 0 then
+                        create target_name of type string set to field_text taking nodes and reset_binding and "ident"
+                        create target_entry of type GABinding set to ga_lookup taking env and target_name
+                        if site from target_entry is not reset_binding or not ok from a or ct from a is not "int64_t" then
+                            give back ga_step_done taking ga_bad taking 0
+                        create handle_text of type string set to sym from target_entry
+                        create reset_call of type string set to interpolate "idiom_custom_owner_replace_token({handle_text}, {reset_binding}, {pos}, {token_input})"
+                        give back ga_step_done taking ga_result taking "idiom_custom_token" and reset_call and pre from a and next_id from a and true
+                    if e6r_cell_decl taking nodes and resource_stmt then
+                        if not ok from a or ct from a is not "int64_t" then
+                            give back ga_step_done taking ga_bad taking 0
+                        create open_call of type string set to interpolate "idiom_custom_owner_open_token({token_input}, {resource_stmt}, {pos})"
+                        give back ga_step_done taking ga_result taking "idiom_custom_token" and open_call and pre from a and next_id from a and true
+                otherwise
+                    if ct from a is "idiom_custom_token" then
+                        create operand_id of type integer set to member taking nodes and pos and "path"
+                        create owner_name of type string set to field_text taking nodes and operand_id and "ident"
+                        create entry of type GABinding set to ga_lookup taking env and owner_name
+                        create binding_id of type integer set to site from entry
+                        if e6r_cell_decl taking nodes and binding_id then
+                            create token_value of type string set to val from a
+                            if resource_op is "close" then
+                                create close_call of type string set to interpolate "idiom_custom_owner_close_token({token_value}, {binding_id})"
+                                give back ga_step_done taking ga_result taking "int64_t" and close_call and pre from a and next_id from a and true
+                            if resource_op is "move" then
+                                create cell_transfer of type string set to e6r_transfer_kind taking nodes and pos
+                                create cell_site of type integer set to e6r_transfer_site taking nodes and pos
+                                if cell_site less than 0 then
+                                    give back ga_step_done taking ga_bad taking 0
+                                create mutable handoff of type string set to interpolate "idiom_custom_owner_transfer_planned_exact({token_value}, {binding_id}, {cell_site}, {pos})"
+                                if cell_transfer is "same" then
+                                    set handoff to interpolate "idiom_custom_owner_move_planned({token_value}, {binding_id}, {cell_site}, {pos})"
+                                give back ga_step_done taking ga_result taking "idiom_custom_token" and handoff and pre from a and next_id from a and true
+                            if resource_op is not "byte" then
+                                give back ga_step_done taking ga_bad taking 0
+                            create decl_id of type integer set to member taking nodes and binding_id and "declared"
+                            create nominal of type string set to type_name taking nodes and decl_id
+                            create payload of type string set to e6r_contract_field taking nodes and nominal and "payload"
+                            if payload is "integer" then
+                                create read_call of type string set to interpolate "idiom_custom_owner_payload_token({token_value}, {binding_id})"
+                                give back ga_step_done taking ga_result taking "int64_t" and read_call and pre from a and next_id from a and true
+                            create record_ct of type string set to gl_join taking "idiom_record_" and payload
+                            create access of type string set to interpolate "(*((const {record_ct} *)idiom_custom_owner_box_payload_token({token_value}, {binding_id}, idiom_gc_trace_record_{payload})))"
+                            create copied of type string set to gl_copy taking record_ct and access
+                            give back ga_step_done taking ga_result taking record_ct and copied and pre from a and next_id from a and true
+                create mutable required of type string set to "idiom_file_token"
+                create mutable result_ct of type string set to "int64_t"
+                create mutable method of type string set to "idiom_file_read_byte_scoped("
+                if resource_op is "open" then
+                    set required to "const char *"
+                    set result_ct to "idiom_file_token"
+                    set method to "idiom_file_open_planned("
+                if resource_op is "move" then
+                    set result_ct to "idiom_file_token"
+                    set method to "idiom_file_move_scoped("
+                if resource_op is "close" then
+                    set method to "idiom_file_close_result_scoped("
+                if resource_op is "open" then
+                    create resource_output of type string set to e6r_open_type taking nodes and pos
+                    if resource_output is "BufferResource" then
+                        set required to "int64_t"
+                        set result_ct to "idiom_buffer_token"
+                        set method to "idiom_buffer_allocate_planned("
+                    if e6r_custom_type taking nodes and resource_output then
+                        set required to "int64_t"
+                        set result_ct to "idiom_custom_token"
+                        set method to "idiom_custom_acquire_planned("
+                        create open_payload of type string set to e6r_contract_field taking nodes and resource_output and "payload"
+                        if open_payload is not "integer" then
+                            set method to "idiom_custom_box_acquire_planned("
+                if resource_op is not "open" and ct from a is "idiom_buffer_token" then
+                    set required to "idiom_buffer_token"
+                    set method to "idiom_buffer_read_byte_scoped("
+                    if resource_op is "move" then
+                        set result_ct to "idiom_buffer_token"
+                        set method to "idiom_buffer_move_scoped("
+                    if resource_op is "close" then
+                        set method to "idiom_buffer_close_result_scoped("
+                if resource_op is not "open" and ct from a is "idiom_custom_token" then
+                    set required to "idiom_custom_token"
+                    set method to "idiom_custom_payload_scoped("
+                    if resource_op is "byte" then
+                        create operand_id of type integer set to member taking nodes and pos and "path"
+                        create owner_name of type string set to field_text taking nodes and operand_id and "ident"
+                        create binding of type GABinding set to ga_lookup taking env and owner_name
+                        create decl_id of type integer set to member taking nodes and site from binding and "declared"
+                        create nominal of type string set to type_name taking nodes and decl_id
+                        create payload of type string set to e6r_contract_field taking nodes and nominal and "payload"
+                        if payload is "" then
+                            give back ga_step_done taking ga_bad taking 0
+                        if payload is not "integer" then
+                            create record_ct of type string set to gl_join taking "idiom_record_" and payload
+                            create token_value of type string set to val from a
+                            create access of type string set to interpolate "(*((const {record_ct} *)idiom_custom_box_payload_scoped({token_value}, idiom_gc_trace_record_{payload})))"
+                            create copied of type string set to gl_copy taking record_ct and access
+                            give back ga_step_done taking ga_result taking record_ct and copied and pre from a and next_id from a and true
+                    if resource_op is "move" then
+                        set result_ct to "idiom_custom_token"
+                        set method to "idiom_custom_move_scoped("
+                        create transfer_marker of type string set to field_text taking nodes and pos and "e6r_transfer"
+                        if transfer_marker is not "" then
+                            create source_site of type integer set to e6r_transfer_site taking nodes and pos
+                            if source_site less than 0 then
+                                give back ga_step_done taking ga_bad taking 0
+                            create token_value of type string set to val from a
+                            create src_text of type string set to text of integer source_site
+                            create dst_text of type string set to text of integer pos
+                            create transfer_call of type string set to interpolate "idiom_custom_transfer_planned_exact({token_value}, {src_text}, {dst_text})"
+                            give back ga_step_done taking ga_result taking result_ct and transfer_call and pre from a and next_id from a and true
+                    if resource_op is "close" then
+                        set method to "idiom_custom_close_result_scoped("
+                if not ok from a or ct from a is not required then
+                    give back ga_step_done taking ga_bad taking 0
+                create mutable call_text of type string set to gl_join taking method and gl_join taking val from a and ")"
+                if resource_op is "open" then
+                    create prefix_call of type string set to gl_join taking method and val from a
+                    create suffix_call of type string set to gl_join taking ", " and text of integer pos
+                    set call_text to gl_join taking prefix_call and gl_join taking suffix_call and ")"
+                give back ga_step_done taking ga_result taking result_ct and call_text and pre from a and next_id from a and true
+            if ok from a and ct from a is "const char *" then
+                create checked_read of type string set to field_text taking nodes and pos and "e4c_checked"
+                create mutable method of type string set to "idiom_read_file("
+                if checked_read is not "" then
+                    set method to "idiom_read_file_checked("
+                create os_marker of type string set to field_text taking nodes and pos and "e4d_os"
+                if os_marker is "environment" then
+                    set method to "idiom_environment_checked("
+                if os_marker is "clock" then
+                    set method to "idiom_clock_checked("
+                create gahoist174 of type string set to gl_join taking method and val from a
+                create gahoist175 of type string set to gl_join taking gahoist174 and ")"
+                create step_value461 of type GAExpr set to ga_result taking "const char *" and gahoist175 and pre from a and next_id from a and true
+                give back ga_step_done taking step_value461
+        if tag is "Argument" then
+            create gahoist176 of type integer set to s1g031_schema_unique taking nodes and pos and "index"
+            create gahoist177 of type integer set to fuel minus 1
+            if consumed at least length of supplied then
+                give back ga_step_need taking gahoist176 and counter and depth and gahoist177
+            create gahoist178 of type GAExpr set to item at index consumed in supplied
+            set consumed to consumed plus 1
+            create a of type GAExpr set to ga_hold taking gahoist178 and depth and false
+            if ok from a and ct from a is "int64_t" then
+                create gahoist179 of type string set to gl_join taking "idiom_argument(" and val from a
+                create gahoist180 of type string set to gl_join taking gahoist179 and ")"
+                create step_value474 of type GAExpr set to ga_result taking "const char *" and gahoist180 and pre from a and next_id from a and true
+                give back ga_step_done taking step_value474
+        if tag is "TextFromByte" then
+            create gahoist181 of type integer set to s1g031_schema_unique taking nodes and pos and "code"
+            create gahoist182 of type integer set to fuel minus 1
+            if consumed at least length of supplied then
+                give back ga_step_need taking gahoist181 and counter and depth and gahoist182
+            create gahoist183 of type GAExpr set to item at index consumed in supplied
+            set consumed to consumed plus 1
+            create a of type GAExpr set to ga_hold taking gahoist183 and depth and false
+            if ok from a and ct from a is "int64_t" then
+                create gahoist184 of type string set to gl_join taking "idiom_text_from_byte(" and val from a
+                create gahoist185 of type string set to gl_join taking gahoist184 and ")"
+                create step_value487 of type GAExpr set to ga_result taking "const char *" and gahoist185 and pre from a and next_id from a and true
+                give back ga_step_done taking step_value487
+        if tag is "TextFromInteger" then
+            create gahoist186 of type integer set to s1g031_schema_unique taking nodes and pos and "value"
+            create gahoist187 of type integer set to fuel minus 1
+            if consumed at least length of supplied then
+                give back ga_step_need taking gahoist186 and counter and depth and gahoist187
+            create gahoist188 of type GAExpr set to item at index consumed in supplied
+            set consumed to consumed plus 1
+            create a of type GAExpr set to ga_hold taking gahoist188 and depth and false
+            if ok from a and ct from a is "int64_t" then
+                create gahoist189 of type string set to gl_join taking "idiom_text_from_integer(" and val from a
+                create gahoist190 of type string set to gl_join taking gahoist189 and ")"
+                create step_value500 of type GAExpr set to ga_result taking "const char *" and gahoist190 and pre from a and next_id from a and true
+                give back ga_step_done taking step_value500
+        create step_value502 of type GAExpr set to ga_bad taking 0
+        give back ga_step_done taking step_value502
+
+    routine compact_root_line of type calculation taking depth of type integer and ct of type string and nm of type string giving back string implements
+        create tr of type string set to gl_trace taking ct
+        if tr is "" then
+            give back ""
+        create mutable buf of type text buffer set to empty text buffer
+        append text "idiom_gc_root(&" into buf
+        append text nm into buf
+        append text ", " into buf
+        append text tr into buf
+        append text ");" into buf
+        give back ga_line taking depth and contents of buf
+    blueprint GAContinuation defines
+        property bindings of type list of GABinding
+        property resume_at of type integer
+        property limit_at of type integer
+        property scope_depth of type integer
+        property tail_code of type string
+        property alternative_at of type integer
+        property temp_mark of type string
+        property if_branch of type boolean
+        property flat_branch of type boolean
+    routine ga_continuation of type calculation taking bindings of type list of GABinding and resume_at of type integer and limit_at of type integer and scope_depth of type integer and tail_code of type string and alternative_at of type integer and temp_mark of type string and if_branch of type boolean and flat_branch of type boolean giving back GAContinuation implements
+        give back build GAContinuation providing
+            bindings as bindings
+            resume_at as resume_at
+            limit_at as limit_at
+            scope_depth as scope_depth
+            tail_code as tail_code
+            alternative_at as alternative_at
+            temp_mark as temp_mark
+            if_branch as if_branch
+            flat_branch as flat_branch
+    routine e1b_loop_transfer of type calculation taking roots of type string and temps of type string and target of type string giving back string implements
+        create mutable buf of type text buffer set to empty text buffer
+        append text "idiom_gc_root_restore(" into buf
+        append text roots into buf
+        append text "); idiom_gc_temp_restore(" into buf
+        append text temps into buf
+        append text "); idiom_gc_maybe_collect(); " into buf
+        append text target into buf
+        give back contents of buf
+    -- Storage decisions use the checked AST's canonical lexical identities.
+    routine ga_protected_ancestor of type calculation taking nodes of type list of JNode and site of type integer giving back integer implements
+        create mutable cursor of type integer set to site
+        while cursor greater than 0 loop
+            create n of type JNode set to item at index cursor in nodes
+            if key from n is "then_body" then
+                create owner of type integer set to parent from n
+                create marker of type string set to field_text taking nodes and owner and "e4b_attempt"
+                if marker is not "" then
+                    give back owner
+            set cursor to parent from n
+        give back negative 1
+    routine ga_storage_target_name of type calculation taking nodes of type list of JNode and site of type integer and shape of type string giving back string implements
+        if shape is "SetVar" or shape is "Append" or shape is "AppendText" or shape is "SetIndex" or shape is "ClearBuffer" then
+            give back field_text taking nodes and site and "ident"
+        if shape is "SetField" then
+            give back field_text taking nodes and site and "owner"
+        if shape is "Move" then
+            create mutable child of type integer set to member taking nodes and site and "value"
+            create child_shape of type string set to field_text taking nodes and child and "node"
+            if child_shape is "Field" then
+                set child to e6_place_root taking nodes and child
+            give back field_text taking nodes and child and "ident"
+        give back ""
+    routine ga_storage_ok of type calculation taking nodes of type list of JNode and site of type integer and entry of type GABinding giving back boolean implements
+        create boundary of type integer set to ga_protected_ancestor taking nodes and site
+        if boundary less than 0 or site from entry at least boundary then
+            give back true
+        give back ga_prefix taking sym from entry and "(*"
+    routine ga_cell_targets of type calculation taking nodes of type list of JNode and rid of type integer and body of type integer giving back list of integer implements
+        create mutable targets of type list of integer set to empty list of integer
+        create b of type JNode set to item at index body in nodes
+        create mutable k of type integer set to body plus 1
+        while k less than last from b loop
+            create n of type JNode set to item at index k in nodes
+            create mutable shape of type string set to ""
+            if kind from n is "object" then
+                set shape to field_text taking nodes and k and "node"
+            create nm of type string set to ga_storage_target_name taking nodes and k and shape
+            if nm is not "" then
+                create boundary of type integer set to ga_protected_ancestor taking nodes and k
+                if boundary at least 0 then
+                    create target of type integer set to e6b_resolve_binding taking nodes and rid and k and nm
+                    if target at least 0 then
+                        create decl_shape of type string set to field_text taking nodes and target and "node"
+                        if target less than boundary or decl_shape is "Param" then
+                            append target into targets
+            set k to k plus 1
+        give back targets
+    routine ga_cell_selected of type calculation taking targets of type list of integer and site of type integer giving back boolean implements
+        for every target of type integer in targets loop
+            if target is site then
+                give back true
+        give back false
+    routine e6r_loop_exit_code of type calculation taking transfer of type string and site of type integer giving back string implements
+        create prefix of type string set to "idiom_issue_restore("
+        if not ga_prefix taking transfer and prefix then
+            give back transfer
+        create mutable k of type integer set to length of prefix
+        while k less than length of transfer and byte at index k in transfer is not 41 loop
+            set k to k plus 1
+        if k at least length of transfer then
+            give back ""
+        create prefix_length of type integer set to length of prefix
+        create mark_length of type integer set to k minus prefix_length
+        create mark_name of type string set to slice of transfer from index mathematical (prefix_length) taking mark_length
+        create tail_length of type integer set to length of transfer minus k
+        create tail of type string set to slice of transfer from index mathematical (k) taking tail_length
+        give back interpolate "idiom_issue_restore_edge({mark_name}, {site}{tail}"
+    routine ga_statements of type calculation taking nodes of type list of JNode and rs of type integer and bs of type integer and initial of type list of GABinding and rid of type integer and body of type integer and counter of type integer and symbols of type integer and initial_depth of type integer and result_type of type string and cleanup_owners of type list of string giving back GABlock implements
+        if body less than 0 then
+            give back ga_block taking false and "" and 0 and 0
+        create mutable env of type list of GABinding set to initial
+        create bn of type JNode set to item at index body in nodes
+        create mutable i of type integer set to body plus 1
+        create mutable idx of type integer set to counter
+        create mutable sym_id of type integer set to symbols
+        create mutable output_buf of type text buffer set to empty text buffer
+        create mutable depth of type integer set to initial_depth
+        create mutable limit_at of type integer set to last from bn
+        create mutable frames of type list of GAContinuation set to empty list of GAContinuation
+        create mutable loop_breaks of type list of string set to empty list of string
+        create mutable loop_continues of type list of string set to empty list of string
+        create mutable top of type integer set to 0
+        create mutable has_handlers of type boolean set to false
+        create mutable scan_at of type integer set to i
+        while scan_at less than limit_at and not has_handlers loop
+            create scanned of type JNode set to item at index scan_at in nodes
+            if key from scanned is "e4b_attempt" then
+                set has_handlers to true
+            set scan_at to scan_at plus 1
+        create mutable cell_targets of type list of integer set to empty list of integer
+        if has_handlers then
+            set cell_targets to ga_cell_targets taking nodes and rid and body
+            append text ga_line taking depth and "void *_idiom_issue_frame_mark = idiom_issue_mark(); (void)_idiom_issue_frame_mark;" into output_buf
+        while i less than limit_at or top greater than 0 loop
+            if i at least limit_at then
+                set top to top minus 1
+                create frame of type GAContinuation set to item at index top in frames
+                set env to bindings from frame
+                set i to resume_at from frame
+                set limit_at to limit_at from frame
+                set depth to scope_depth from frame
+                append text tail_code from frame into output_buf
+                if alternative_at from frame at least 0 then
+                    set idx to idx plus 1
+                    create temp_id of type string set to guard_temp taking idx
+                    create rm of type string set to gl_join taking temp_id and "_roots"
+                    create mutable dep of type integer set to depth plus 1
+                    if flat_branch from frame then
+                        set dep to depth
+                        create end_jump of type string set to gl_join taking "goto " and temp_mark from frame
+                        create end_line of type string set to gl_join taking end_jump and "_end;"
+                        append text ga_line taking depth and end_line into output_buf
+                        create skip_label of type string set to gl_join taking temp_mark from frame and "_skip: ;"
+                        append text ga_line taking depth and skip_label into output_buf
+                    otherwise
+                        append text ga_line taking depth and "} else {" into output_buf
+                    create head of type string set to gl_join taking "idiom_gc_root_node *" and rm
+                    create root_line of type string set to gl_join taking head and " = idiom_gc_root_mark();"
+                    append text ga_line taking dep and root_line into output_buf
+                    create mutable tail of type text buffer set to empty text buffer
+                    create restore of type string set to gl_join taking "idiom_gc_root_restore(" and rm
+                    create restore_line of type string set to gl_join taking restore and ");"
+                    append text ga_line taking dep and restore_line into tail
+                    append text ga_line taking dep and "idiom_gc_maybe_collect();" into tail
+                    create mutable closing_branch of type boolean set to true
+                    if flat_branch from frame then
+                        create end_label of type string set to gl_join taking temp_mark from frame and "_end: ;"
+                        append text ga_line taking depth and end_label into tail
+                        set closing_branch to false
+                    create next_frame of type GAContinuation set to ga_continuation taking env and i and limit_at and depth and contents of tail and negative 1 and temp_mark from frame and closing_branch and flat_branch from frame
+                    set item at index top in frames to next_frame
+                    set top to top plus 1
+                    set i to alternative_at from frame plus 1
+                    create alt_node of type JNode set to item at index alternative_at from frame in nodes
+                    set limit_at to last from alt_node
+                    set depth to dep
+                otherwise
+                    if if_branch from frame then
+                        if flat_branch from frame then
+                            create skip_label of type string set to gl_join taking temp_mark from frame and "_skip: ;"
+                            append text ga_line taking depth and skip_label into output_buf
+                        otherwise
+                            append text ga_line taking depth and "}" into output_buf
+                    create restore of type string set to gl_join taking "idiom_gc_temp_restore(" and temp_mark from frame
+                    create restore_line of type string set to gl_join taking restore and ");"
+                    append text ga_line taking depth and restore_line into output_buf
+                    append text ga_line taking depth and "idiom_gc_maybe_collect();" into output_buf
+            otherwise
+                create mutable child_at of type integer set to negative 1
+                create mutable child_depth of type integer set to depth
+                create mutable child_env of type list of GABinding set to env
+                create mutable alternative_at of type integer set to negative 1
+                create mutable if_branch of type boolean set to false
+                create mutable flat_branch of type boolean set to false
+                create mutable tail of type text buffer set to empty text buffer
+                create mutable loop_break of type string set to ""
+                create mutable loop_continue of type string set to ""
+                create stmt of type JNode set to item at index i in nodes
+                create tag of type string set to field_text taking nodes and i and "node"
+                if has_handlers then
+                    create target_name of type string set to ga_storage_target_name taking nodes and i and tag
+                    if target_name is not "" then
+                        create target_entry of type GABinding set to ga_lookup taking env and target_name
+                        if not ga_storage_ok taking nodes and i and target_entry then
+                            give back ga_block taking false and "" and 0 and 0
+                create ln of type string set to field_text taking nodes and i and "line"
+                set idx to idx plus 1
+                create gahoist191 of type string set to guard_temp taking idx
+                create gahoist192 of type string set to gl_join taking gahoist191 and "_temps"
+                create mark of type string set to gahoist192
+                create gahoist193 of type string set to gl_join taking "/* source line " and ln
+                create gahoist194 of type string set to gl_join taking gahoist193 and " */"
+                create gahoist195 of type string set to ga_line taking depth and gahoist194
+                create gahoist196 of type string set to gl_join taking "idiom_gc_root_node *" and mark
+                create gahoist197 of type string set to gl_join taking gahoist196 and " = idiom_gc_temp_mark();"
+                create gahoist198 of type string set to ga_line taking depth and gahoist197
+                append text gahoist195 into output_buf
+                append text gahoist198 into output_buf
+                if tag is "Create" or tag is "SetVar" or tag is "Return" or tag is "Show" or tag is "Assert" or tag is "SetField" then
+                    create gahoist5 of type integer set to s1g031_schema_unique taking nodes and i and "expr"
+                    create e of type GAExpr set to ga_expr taking nodes and rs and bs and env and gahoist5 and idx and depth and length of nodes
+                    if not ok from e or ct from e is "void" then
+                        give back ga_block taking false and "" and 0 and 0
+                    set idx to next_id from e
+                    append text pre from e into output_buf
+                    if tag is "Create" then
+                        create nm of type string set to field_text taking nodes and i and "ident"
+                        create gahoist6 of type integer set to s1g031_schema_unique taking nodes and i and "declared"
+                        create ct of type string set to gl_type taking nodes and gahoist6
+                        create ident_ok of type boolean set to gl_ident taking nm
+                        if not ident_ok or ct is not ct from e then
+                            give back ga_block taking false and "" and 0 and 0
+                        set sym_id to sym_id plus 1
+                        create sym of type string set to guard_symbol taking sym_id and nm
+                        create raw_mut of type string set to field_text taking nodes and i and "mutable"
+                        create writable of type boolean set to raw_mut is "true"
+                        create selected_cell of type boolean set to ga_cell_selected taking cell_targets and i
+                        if writable and selected_cell then
+                            create cell of type string set to gl_join taking sym and "_storage"
+                            create mutable buf of type text buffer set to empty text buffer
+                            append text ct into buf
+                            append text " *const " into buf
+                            append text cell into buf
+                            append text " = idiom_alloc(sizeof *" into buf
+                            append text cell into buf
+                            append text ");" into buf
+                            append text ga_line taking depth and contents of buf into output_buf
+                            clear text buffer buf
+                            append text "*" into buf
+                            append text cell into buf
+                            append text " = " into buf
+                            append text ga_assigned taking e into buf
+                            append text ";" into buf
+                            append text ga_line taking depth and contents of buf into output_buf
+                            clear text buffer buf
+                            append text "idiom_gc_root(" into buf
+                            append text cell into buf
+                            append text ", idiom_gc_trace_storage_cell);" into buf
+                            append text ga_line taking depth and contents of buf into output_buf
+                            create trace of type string set to gl_trace taking ct
+                            if trace is not "" then
+                                clear text buffer buf
+                                append text "idiom_gc_root(" into buf
+                                append text cell into buf
+                                append text ", " into buf
+                                append text trace into buf
+                                append text ");" into buf
+                                append text ga_line taking depth and contents of buf into output_buf
+                            create lvalue of type string set to gl_join taking "(*" and gl_join taking cell and ")"
+                            append ga_bind taking nm and ct and lvalue and writable and i into env
+                        otherwise
+                            create gahoist7 of type GABinding set to ga_bind taking nm and ct and sym and writable and i
+                            append gahoist7 into env
+                            create gahoist199 of type string set to ga_assigned taking e
+                            create gahoist200 of type string set to gl_join taking ct and " "
+                            create gahoist201 of type string set to gl_join taking gahoist200 and sym
+                            create gahoist202 of type string set to gl_join taking gahoist201 and " = "
+                            create gahoist203 of type string set to gl_join taking gahoist202 and gahoist199
+                            create gahoist204 of type string set to gl_join taking gahoist203 and ";"
+                            create gahoist205 of type string set to ga_line taking depth and gahoist204
+                            create gahoist206 of type string set to gl_join taking "(void)" and sym
+                            create gahoist207 of type string set to gl_join taking gahoist206 and ";"
+                            create gahoist208 of type string set to ga_line taking depth and gahoist207
+                            append text gahoist205 into output_buf
+                            append text gahoist208 into output_buf
+                            create trace of type string set to gl_trace taking ct
+                            if trace is not "" then
+                                create gahoist209 of type string set to gl_join taking "idiom_gc_root(&" and sym
+                                create gahoist210 of type string set to gl_join taking gahoist209 and ", "
+                                create gahoist211 of type string set to gl_join taking gahoist210 and trace
+                                create gahoist212 of type string set to gl_join taking gahoist211 and ");"
+                                create gahoist213 of type string set to ga_line taking depth and gahoist212
+                                append text gahoist213 into output_buf
+                    if tag is "SetVar" then
+                        create ident_at of type string set to field_text taking nodes and i and "ident"
+                        create entry of type GABinding set to ga_lookup taking env and ident_at
+                        if not writable from entry or ct from entry is not ct from e then
+                            give back ga_block taking false and "" and 0 and 0
+                        create gahoist214 of type string set to ga_assigned taking e
+                        create gahoist215 of type string set to gl_join taking sym from entry and " = "
+                        create gahoist216 of type string set to gl_join taking gahoist215 and gahoist214
+                        create gahoist217 of type string set to gl_join taking gahoist216 and ";"
+                        create gahoist218 of type string set to ga_line taking depth and gahoist217
+                        append text gahoist218 into output_buf
+                    if tag is "SetField" then
+                        create nm of type string set to field_text taking nodes and i and "owner"
+                        create entry of type GABinding set to ga_lookup taking env and nm
+                        create is_record of type boolean set to ga_prefix taking ct from entry and "idiom_record_"
+                        if not writable from entry or not is_record then
+                            give back ga_block taking false and "" and 0 and 0
+                        create rn of type string set to slice of ct from entry from index 13 taking length of ct from entry minus 13
+                        create bp of type integer set to abi_find_unique taking nodes and bs and rn
+                        create props of type integer set to s1g031_schema_unique taking nodes and bp and "properties"
+                        create fn of type string set to field_text taking nodes and i and "field"
+                        create prop of type integer set to abi_find_unique taking nodes and props and fn
+                        if prop less than 0 then
+                            give back ga_block taking false and "" and 0 and 0
+                        create tpos of type integer set to s1g031_schema_unique taking nodes and prop and "typ"
+                        create ct of type string set to gl_type taking nodes and tpos
+                        if ct is not ct from e then
+                            give back ga_block taking false and "" and 0 and 0
+                        create mutable buf of type text buffer set to empty text buffer
+                        append text sym from entry into buf
+                        append text ".f_" into buf
+                        append text fn into buf
+                        append text " = " into buf
+                        append text ga_assigned taking e into buf
+                        append text ";" into buf
+                        append text ga_line taking depth and contents of buf into output_buf
+                    if tag is "Return" then
+                        if ct from e is not result_type then
+                            give back ga_block taking false and "" and 0 and 0
+                        set idx to idx plus 1
+                        create tmp of type string set to guard_temp taking idx
+                        create gahoist219 of type string set to ga_assigned taking e
+                        create gahoist220 of type string set to gl_join taking ct from e and " "
+                        create gahoist221 of type string set to gl_join taking gahoist220 and tmp
+                        create gahoist222 of type string set to gl_join taking gahoist221 and " = "
+                        create gahoist223 of type string set to gl_join taking gahoist222 and gahoist219
+                        create gahoist224 of type string set to gl_join taking gahoist223 and ";"
+                        create gahoist225 of type string set to ga_line taking depth and gahoist224
+                        create gahoist226 of type string set to ga_line taking depth and "idiom_gc_root_restore(_idiom_gc_frame_roots);"
+                        create gahoist227 of type string set to ga_line taking depth and "idiom_gc_temp_restore(_idiom_gc_frame_temps);"
+                        create gahoist228 of type string set to gl_join taking "return " and tmp
+                        create gahoist229 of type string set to gl_join taking gahoist228 and ";"
+                        create gahoist230 of type string set to ga_line taking depth and gahoist229
+                        append text gahoist225 into output_buf
+                        if has_handlers then
+                            create mutable restore_code of type string set to "idiom_issue_restore(_idiom_issue_frame_mark);"
+                            if length of cleanup_owners greater than 0 then
+                                set restore_code to interpolate "idiom_issue_restore_edge(_idiom_issue_frame_mark, {i});"
+                            append text ga_line taking depth and restore_code into output_buf
+                        append text gahoist226 into output_buf
+                        append text gahoist227 into output_buf
+                        append text gahoist230 into output_buf
+                    if tag is "Assert" then
+                        if ct from e is not "bool" then
+                            give back ga_block taking false and "" and 0 and 0
+                        create assertion_start of type string set to gl_join taking "if (!(" and val from e
+                        create assertion_code of type string set to gl_join taking assertion_start and ")) idiom_panic(\"assertion failed\");"
+                        append text ga_line taking depth and assertion_code into output_buf
+                    create cancel_stmt of type string set to field_text taking nodes and i and "task_statement"
+                    if cancel_stmt is "yes" then
+                        append text ga_line taking depth and gl_join taking val from e and ";" into output_buf
+                    if tag is "Show" and cancel_stmt is "" then
+                        create issue_raise of type string set to field_text taking nodes and i and "e4b_raise"
+                        if issue_raise is not "" then
+                            create payload_type of type string set to field_text taking nodes and i and "e4c_payload"
+                            create rethrow of type string set to field_text taking nodes and i and "e4c_rethrow"
+                            create mutable method of type string set to "idiom_issue_raise("
+                            create mutable expected_ct of type string set to "const char *"
+                            if payload_type is "integer" then
+                                set method to "idiom_issue_raise_int("
+                                set expected_ct to "int64_t"
+                            if payload_type is "boolean" then
+                                set method to "idiom_issue_raise_bool("
+                                set expected_ct to "bool"
+                            create box_ct of type string set to e4d_payload_c taking payload_type
+                            if box_ct is not "" then
+                                set method to "idiom_issue_raise_box("
+                                set expected_ct to box_ct
+                            if rethrow is not "" then
+                                set expected_ct to gl_join taking "idiom_record_" and issue_raise
+                            if ct from e is not expected_ct then
+                                give back ga_block taking false and "" and 0 and 0
+                            create mutable raised_expr of type string set to val from e
+                            if e4_exact_inside taking nodes and i then
+                                create mutable payload_expr of type GAExpr set to e
+                                set pre from payload_expr to ""
+                                create held_payload of type GAExpr set to ga_hold taking payload_expr and depth and false
+                                if not ok from held_payload then
+                                    give back ga_block taking false and "" and 0 and 0
+                                set idx to next_id from held_payload
+                                append text pre from held_payload into output_buf
+                                set raised_expr to val from held_payload
+                                append text ga_line taking depth and interpolate "idiom_issue_note_origin(_idiom_issue_frame_mark, {i});" into output_buf
+                            create mutable raised of type text buffer set to empty text buffer
+                            append text method into raised
+                            append text ga_quote taking issue_raise into raised
+                            append text ", " into raised
+                            if box_ct is not "" then
+                                append text "(" into raised
+                                append text box_ct into raised
+                                append text "[1]){" into raised
+                            if rethrow is not "" and payload_type is not issue_raise then
+                                append text "(" into raised
+                            append text raised_expr into raised
+                            if rethrow is not "" and payload_type is not issue_raise then
+                                append text ").f_message" into raised
+                            if box_ct is not "" then
+                                append text "}, sizeof(" into raised
+                                append text box_ct into raised
+                                append text "), " into raised
+                                append text gl_trace taking box_ct into raised
+                            append text ");" into raised
+                            append text ga_line taking depth and contents of raised into output_buf
+                            append text ga_line taking depth and "abort();" into output_buf
+                        otherwise
+                            create mutable method of type string set to ""
+                            if ct from e is "double" then
+                                set method to "real"
+                            if ct from e is "int64_t" then
+                                set method to "int"
+                            if ct from e is "bool" then
+                                set method to "bool"
+                            if ct from e is "const char *" then
+                                set method to "string"
+                            if method is "" then
+                                give back ga_block taking false and "" and 0 and 0
+                            create gahoist231 of type string set to gl_join taking "idiom_show_" and method
+                            create gahoist232 of type string set to gl_join taking gahoist231 and "("
+                            create gahoist233 of type string set to gl_join taking gahoist232 and val from e
+                            create gahoist234 of type string set to gl_join taking gahoist233 and ");"
+                            create gahoist235 of type string set to ga_line taking depth and gahoist234
+                            append text gahoist235 into output_buf
+                otherwise
+                    create known of type boolean set to tag is "If" or tag is "While" or tag is "Append" or tag is "AppendText" or tag is "SetIndex" or tag is "WriteFile" or tag is "ClearBuffer" or tag is "Invoke" or tag is "Borrow" or tag is "For" or tag is "Break" or tag is "Continue"
+                    if not known then
+                        give back ga_block taking false and "" and 0 and 0
+                    if tag is "Break" or tag is "Continue" then
+                        create mutable cursor of type integer set to top
+                        create mutable transfer of type string set to ""
+                        while cursor greater than 0 and transfer is "" loop
+                            set cursor to cursor minus 1
+                            if tag is "Break" then
+                                set transfer to item at index cursor in loop_breaks
+                            otherwise
+                                set transfer to item at index cursor in loop_continues
+                        if length of cleanup_owners greater than 0 then
+                            set transfer to e6r_loop_exit_code taking transfer and i
+                        if transfer is "" then
+                            give back ga_block taking false and "" and 0 and 0
+                        append text ga_line taking depth and transfer into output_buf
+                    if tag is "ClearBuffer" then
+                        create nm of type string set to field_text taking nodes and i and "ident"
+                        create entry of type GABinding set to ga_lookup taking env and nm
+                        if not writable from entry or ct from entry is not "idiom_text_buffer" then
+                            give back ga_block taking false and "" and 0 and 0
+                        create cstart of type string set to gl_join taking "idiom_buffer_clear(&" and sym from entry
+                        create ccall of type string set to gl_join taking cstart and ");"
+                        append text ga_line taking depth and ccall into output_buf
+                    if tag is "Invoke" then
+                        create child of type integer set to s1g031_schema_unique taking nodes and i and "call"
+                        create e of type GAExpr set to ga_expr taking nodes and rs and bs and env and child and idx and depth and length of nodes
+                        if not ok from e or ct from e is not "void" then
+                            give back ga_block taking false and "" and 0 and 0
+                        set idx to next_id from e
+                        create test_name of type string set to field_text taking nodes and i and "e4d_test"
+                        if test_name is not "" then
+                            create test_head of type string set to gl_join taking "if (idiom_test_selected(" and ga_quote taking test_name
+                            append text ga_line taking depth and gl_join taking test_head and ")) {" into output_buf
+                        append text pre from e into output_buf
+                        create ccall of type string set to gl_join taking val from e and ";"
+                        append text ga_line taking depth and ccall into output_buf
+                        if test_name is not "" then
+                            append text ga_line taking depth and "}" into output_buf
+                    if tag is "Borrow" then
+                        -- The preceding semantic checker owns lexical loan checking.
+                        -- Retain conservative copy semantics and lexical root cleanup.
+                        create nm of type string set to field_text taking nodes and i and "ident"
+                        create entry of type GABinding set to ga_lookup taking env and nm
+                        if ct from entry is "" then
+                            give back ga_block taking false and "" and 0 and 0
+                        create mutable opener of type string set to "{ /* shared loan */"
+                        create exclusive_mode of type string set to field_text taking nodes and i and "exclusive"
+                        if exclusive_mode is "true" then
+                            if not writable from entry then
+                                give back ga_block taking false and "" and 0 and 0
+                            set opener to "{ /* exclusive loan */"
+                        if depth at least 96 then
+                            set opener to slice of opener from index 2 taking length of opener minus 2
+                        append text ga_line taking depth and opener into output_buf
+                        set idx to idx plus 1
+                        create tmp of type string set to guard_temp taking idx
+                        create rm of type string set to gl_join taking tmp and "_roots"
+                        create mutable dep of type integer set to depth plus 1
+                        if depth at least 96 then
+                            set dep to depth
+                        create head of type string set to gl_join taking "idiom_gc_root_node *" and rm
+                        create line_code of type string set to gl_join taking head and " = idiom_gc_root_mark();"
+                        append text ga_line taking dep and line_code into output_buf
+                        create child of type integer set to s1g031_schema_unique taking nodes and i and "body"
+                        set child_at to child
+                        set child_depth to dep
+                        set child_env to env
+                        create restore of type string set to gl_join taking "idiom_gc_root_restore(" and rm
+                        create restore_line of type string set to gl_join taking restore and ");"
+                        append text ga_line taking dep and restore_line into tail
+                        append text ga_line taking dep and "idiom_gc_maybe_collect();" into tail
+                        if depth less than 96 then
+                            append text ga_line taking depth and "}" into tail
+                    if tag is "For" then
+                        create cn of type string set to field_text taking nodes and i and "collection"
+                        create entry of type GABinding set to ga_lookup taking env and cn
+                        create el of type string set to ga_element taking ct from entry
+                        create tpos of type integer set to s1g031_schema_unique taking nodes and i and "element"
+                        create et of type string set to gl_type taking nodes and tpos
+                        if el is "" or el is not et then
+                            give back ga_block taking false and "" and 0 and 0
+                        create nm of type string set to field_text taking nodes and i and "ident"
+                        create good_name of type boolean set to gl_ident taking nm
+                        if not good_name then
+                            give back ga_block taking false and "" and 0 and 0
+                        set idx to idx plus 1
+                        create snapshot of type string set to guard_temp taking idx
+                        set idx to idx plus 1
+                        create ix of type string set to guard_temp taking idx
+                        set idx to idx plus 1
+                        create tmark of type string set to guard_temp taking idx
+                        create rm of type string set to gl_join taking tmark and "_roots"
+                        create mutable dep of type integer set to depth plus 1
+                        create mutable idep of type integer set to depth plus 2
+                        create flat_loop of type boolean set to depth at least 95
+                        create mutable buf of type text buffer set to empty text buffer
+                        if flat_loop then
+                            set dep to depth
+                            set idep to depth
+                        otherwise
+                            append text ga_line taking depth and "{" into output_buf
+                        append text "idiom_gc_root_node *" into buf
+                        append text rm into buf
+                        append text " = idiom_gc_root_mark();" into buf
+                        append text ga_line taking dep and contents of buf into output_buf
+                        clear text buffer buf
+                        append text ct from entry into buf
+                        append text " " into buf
+                        append text snapshot into buf
+                        append text " = " into buf
+                        append text ct from entry into buf
+                        append text "_copy(" into buf
+                        append text sym from entry into buf
+                        append text ");" into buf
+                        append text ga_line taking dep and contents of buf into output_buf
+                        append text compact_root_line taking dep and ct from entry and snapshot into output_buf
+                        clear text buffer buf
+                        if flat_loop then
+                            append text "size_t " into buf
+                            append text ix into buf
+                            append text " = 0;" into buf
+                            append text ga_line taking dep and contents of buf into output_buf
+                            clear text buffer buf
+                            append text mark into buf
+                            append text "_loop: ;" into buf
+                            append text ga_line taking dep and contents of buf into output_buf
+                            clear text buffer buf
+                            append text "if (" into buf
+                            append text ix into buf
+                            append text " >= " into buf
+                            append text snapshot into buf
+                            append text ".len) goto " into buf
+                            append text mark into buf
+                            append text "_end;" into buf
+                            append text ga_line taking dep and contents of buf into output_buf
+                        otherwise
+                            append text "for (size_t " into buf
+                            append text ix into buf
+                            append text " = 0; " into buf
+                            append text ix into buf
+                            append text " < " into buf
+                            append text snapshot into buf
+                            append text ".len; ++" into buf
+                            append text ix into buf
+                            append text ") {" into buf
+                            append text ga_line taking dep and contents of buf into output_buf
+                        set idx to idx plus 1
+                        create tmark2 of type string set to guard_temp taking idx
+                        create im of type string set to gl_join taking tmark2 and "_roots"
+                        create mutable break_target of type string set to "break;"
+                        create mutable continue_target of type string set to "continue;"
+                        if flat_loop then
+                            create jump of type string set to gl_join taking "goto " and mark
+                            set break_target to gl_join taking jump and "_end;"
+                            create increment of type string set to gl_join taking "++" and ix
+                            create jump_prefix of type string set to gl_join taking increment and "; goto "
+                            create loop_jump of type string set to gl_join taking jump_prefix and mark
+                            set continue_target to gl_join taking loop_jump and "_loop;"
+                        set loop_break to e1b_loop_transfer taking im and mark and break_target
+                        set loop_continue to e1b_loop_transfer taking im and mark and continue_target
+                        if has_handlers then
+                            create issue_mark of type string set to gl_join taking im and "_issues"
+                            create decl of type string set to gl_join taking "void *" and issue_mark
+                            create code of type string set to gl_join taking decl and " = idiom_issue_mark();"
+                            append text ga_line taking idep and code into output_buf
+                            create unused of type string set to gl_join taking "(void)" and issue_mark
+                            append text ga_line taking idep and gl_join taking unused and ";" into output_buf
+                            create restore of type string set to gl_join taking "idiom_issue_restore(" and issue_mark
+                            create prefix of type string set to gl_join taking restore and "); "
+                            set loop_break to gl_join taking prefix and loop_break
+                            set loop_continue to gl_join taking prefix and loop_continue
+                        clear text buffer buf
+                        append text "idiom_gc_root_node *" into buf
+                        append text im into buf
+                        append text " = idiom_gc_root_mark();" into buf
+                        append text ga_line taking idep and contents of buf into output_buf
+                        set sym_id to sym_id plus 1
+                        create sym of type string set to guard_symbol taking sym_id and nm
+                        clear text buffer buf
+                        append text el into buf
+                        append text " " into buf
+                        append text sym into buf
+                        append text " = " into buf
+                        append text snapshot into buf
+                        append text ".data[" into buf
+                        append text ix into buf
+                        append text "];" into buf
+                        append text ga_line taking idep and contents of buf into output_buf
+                        clear text buffer buf
+                        append text "(void)" into buf
+                        append text sym into buf
+                        append text ";" into buf
+                        append text ga_line taking idep and contents of buf into output_buf
+                        append text compact_root_line taking idep and el and sym into output_buf
+                        create mutable nested of type list of GABinding set to env
+                        append ga_bind taking nm and el and sym and false and i into nested
+                        create child of type integer set to s1g031_schema_unique taking nodes and i and "body"
+                        set child_at to child
+                        set child_depth to idep
+                        set child_env to nested
+                        clear text buffer buf
+                        append text "idiom_gc_root_restore(" into buf
+                        append text im into buf
+                        append text ");" into buf
+                        append text ga_line taking idep and contents of buf into tail
+                        append text ga_line taking idep and "idiom_gc_maybe_collect();" into tail
+                        if flat_loop then
+                            clear text buffer buf
+                            append text "++" into buf
+                            append text ix into buf
+                            append text "; goto " into buf
+                            append text mark into buf
+                            append text "_loop;" into buf
+                            append text ga_line taking dep and contents of buf into tail
+                            create end_label of type string set to gl_join taking mark and "_end: ;"
+                            append text ga_line taking dep and end_label into tail
+                        otherwise
+                            append text ga_line taking dep and "}" into tail
+                        clear text buffer buf
+                        append text "idiom_gc_root_restore(" into buf
+                        append text rm into buf
+                        append text ");" into buf
+                        append text ga_line taking dep and contents of buf into tail
+                        append text ga_line taking dep and "idiom_gc_maybe_collect();" into tail
+                        if not flat_loop then
+                            append text ga_line taking depth and "}" into tail
+                    if tag is "While" then
+                        create flat_loop of type boolean set to depth at least 96
+                        create mutable opener of type string set to "while (true) {"
+                        if flat_loop then
+                            set opener to gl_join taking mark and "_loop: ;"
+                        create gahoist236 of type string set to ga_line taking depth and opener
+                        append text gahoist236 into output_buf
+                        set idx to idx plus 1
+                        create gahoist237 of type string set to guard_temp taking idx
+                        create gahoist238 of type string set to gl_join taking gahoist237 and "_roots"
+                        create mutable rm of type string set to gahoist238
+                        set idx to idx plus 1
+                        create gahoist239 of type string set to guard_temp taking idx
+                        create gahoist240 of type string set to gl_join taking gahoist239 and "_temps"
+                        create tm of type string set to gahoist240
+                        create mutable break_target of type string set to "break;"
+                        create mutable continue_target of type string set to "continue;"
+                        if flat_loop then
+                            create jump of type string set to gl_join taking "goto " and mark
+                            set break_target to gl_join taking jump and "_end;"
+                            set continue_target to gl_join taking jump and "_loop;"
+                        set loop_break to e1b_loop_transfer taking rm and tm and break_target
+                        set loop_continue to e1b_loop_transfer taking rm and tm and continue_target
+                        create mutable dep of type integer set to depth plus 1
+                        if flat_loop then
+                            set dep to depth
+                        if has_handlers then
+                            create issue_mark of type string set to gl_join taking rm and "_issues"
+                            create decl of type string set to gl_join taking "void *" and issue_mark
+                            create code of type string set to gl_join taking decl and " = idiom_issue_mark();"
+                            append text ga_line taking dep and code into output_buf
+                            create unused of type string set to gl_join taking "(void)" and issue_mark
+                            append text ga_line taking dep and gl_join taking unused and ";" into output_buf
+                            create restore of type string set to gl_join taking "idiom_issue_restore(" and issue_mark
+                            create prefix of type string set to gl_join taking restore and "); "
+                            set loop_break to gl_join taking prefix and loop_break
+                            set loop_continue to gl_join taking prefix and loop_continue
+                        create gahoist241 of type string set to gl_join taking "idiom_gc_root_node *" and rm
+                        create gahoist242 of type string set to gl_join taking gahoist241 and " = idiom_gc_root_mark();"
+                        create gahoist243 of type string set to ga_line taking dep and gahoist242
+                        create gahoist244 of type string set to gl_join taking "idiom_gc_root_node *" and tm
+                        create gahoist245 of type string set to gl_join taking gahoist244 and " = idiom_gc_temp_mark();"
+                        create gahoist246 of type string set to ga_line taking dep and gahoist245
+                        append text gahoist243 into output_buf
+                        append text gahoist246 into output_buf
+                        create child of type integer set to s1g031_schema_unique taking nodes and i and "condition"
+                        create e of type GAExpr set to ga_expr taking nodes and rs and bs and env and child and idx and dep and length of nodes
+                        create a of type GAExpr set to ga_hold taking e and dep and false
+                        if not ok from a or ct from a is not "bool" then
+                            give back ga_block taking false and "" and 0 and 0
+                        create gahoist247 of type string set to gl_join taking "if (!" and val from a
+                        create gahoist248 of type string set to gl_join taking gahoist247 and ") { idiom_gc_root_restore("
+                        create gahoist249 of type string set to gl_join taking gahoist248 and rm
+                        create gahoist250 of type string set to gl_join taking gahoist249 and "); idiom_gc_temp_restore("
+                        create gahoist251 of type string set to gl_join taking gahoist250 and tm
+                        create mutable exit_code of type string set to "); break; }"
+                        if flat_loop then
+                            create jump of type string set to gl_join taking "); goto " and mark
+                            set exit_code to gl_join taking jump and "_end; }"
+                        create gahoist252 of type string set to gl_join taking gahoist251 and exit_code
+                        create gahoist253 of type string set to ga_line taking dep and gahoist252
+                        create gahoist254 of type string set to gl_join taking "idiom_gc_temp_restore(" and tm
+                        create gahoist255 of type string set to gl_join taking gahoist254 and ");"
+                        create gahoist256 of type string set to ga_line taking dep and gahoist255
+                        append text pre from a into output_buf
+                        append text gahoist253 into output_buf
+                        append text gahoist256 into output_buf
+                        create child_body of type integer set to s1g031_schema_unique taking nodes and i and "body"
+                        set child_at to child_body
+                        set child_depth to dep
+                        set child_env to env
+                        set idx to next_id from a
+                        create gahoist257 of type string set to gl_join taking "idiom_gc_root_restore(" and rm
+                        create gahoist258 of type string set to gl_join taking gahoist257 and ");"
+                        create gahoist259 of type string set to ga_line taking dep and gahoist258
+                        create gahoist260 of type string set to gl_join taking "idiom_gc_temp_restore(" and tm
+                        create gahoist261 of type string set to gl_join taking gahoist260 and ");"
+                        create gahoist262 of type string set to ga_line taking dep and gahoist261
+                        create gahoist263 of type string set to ga_line taking dep and "idiom_gc_maybe_collect();"
+                        create gahoist264 of type string set to ga_line taking depth and "}"
+                        append text gahoist259 into tail
+                        append text gahoist262 into tail
+                        append text gahoist263 into tail
+                        if flat_loop then
+                            create jump of type string set to gl_join taking "goto " and mark
+                            create jump_line of type string set to gl_join taking jump and "_loop;"
+                            append text ga_line taking depth and jump_line into tail
+                            create end_label of type string set to gl_join taking mark and "_end: ;"
+                            append text ga_line taking depth and end_label into tail
+                        otherwise
+                            append text gahoist264 into tail
+                    if tag is "Append" or tag is "AppendText" or tag is "SetIndex" then
+                        create nm of type string set to field_text taking nodes and i and "ident"
+                        create entry of type GABinding set to ga_lookup taking env and nm
+                        if not writable from entry then
+                            give back ga_block taking false and "" and 0 and 0
+                        create mutable el of type string set to ga_element taking ct from entry
+                        create gahoist265 of type string set to gl_join taking ct from entry and "_append"
+                        create mutable fn of type string set to gahoist265
+                        if tag is "AppendText" then
+                            if ct from entry is not "idiom_text_buffer" then
+                                give back ga_block taking false and "" and 0 and 0
+                            set el to "const char *"
+                            set fn to "idiom_buffer_append"
+                        create gahoist266 of type string set to gl_join taking "&" and sym from entry
+                        create mutable args of type string set to gahoist266
+                        if tag is "SetIndex" then
+                            create gahoist267 of type string set to gl_join taking ct from entry and "_set"
+                            set fn to gahoist267
+                            create ix of type integer set to s1g031_schema_unique taking nodes and i and "index"
+                            create ex of type GAExpr set to ga_expr taking nodes and rs and bs and env and ix and idx and depth and length of nodes
+                            create a of type GAExpr set to ga_hold taking ex and depth and false
+                            if not ok from a or ct from a is not "int64_t" then
+                                give back ga_block taking false and "" and 0 and 0
+                            set idx to next_id from a
+                            append text pre from a into output_buf
+                            create gahoist268 of type string set to gl_join taking args and ", "
+                            create gahoist269 of type string set to gl_join taking gahoist268 and val from a
+                            set args to gahoist269
+                        create child of type integer set to s1g031_schema_unique taking nodes and i and "expr"
+                        create ex of type GAExpr set to ga_expr taking nodes and rs and bs and env and child and idx and depth and length of nodes
+                        create a of type GAExpr set to ga_hold taking ex and depth and false
+                        if not ok from a or ct from a is not el then
+                            give back ga_block taking false and "" and 0 and 0
+                        set idx to next_id from a
+                        create gahoist270 of type string set to gl_join taking fn and "("
+                        create gahoist271 of type string set to gl_join taking gahoist270 and args
+                        create gahoist272 of type string set to gl_join taking gahoist271 and ", "
+                        create gahoist273 of type string set to gl_join taking gahoist272 and val from a
+                        create gahoist274 of type string set to gl_join taking gahoist273 and ");"
+                        create gahoist275 of type string set to ga_line taking depth and gahoist274
+                        append text pre from a into output_buf
+                        append text gahoist275 into output_buf
+                    if tag is "WriteFile" then
+                        create path_at of type integer set to s1g031_schema_unique taking nodes and i and "path"
+                        create pe of type GAExpr set to ga_expr taking nodes and rs and bs and env and path_at and idx and depth and length of nodes
+                        create a of type GAExpr set to ga_hold taking pe and depth and false
+                        create content_at of type integer set to s1g031_schema_unique taking nodes and i and "content"
+                        create ce of type GAExpr set to ga_expr taking nodes and rs and bs and env and content_at and next_id from a and depth and length of nodes
+                        create b of type GAExpr set to ga_hold taking ce and depth and false
+                        create checked_write of type string set to field_text taking nodes and i and "e4c_checked"
+                        create binary_write of type boolean set to checked_write is not "" and ct from b is "idiom_list_int"
+                        if not ok from a or not ok from b or ct from a is not "const char *" or ct from b is not "const char *" and not binary_write then
+                            give back ga_block taking false and "" and 0 and 0
+                        set idx to next_id from b
+                        create mutable method of type string set to "idiom_write_file("
+                        if checked_write is not "" then
+                            set method to "idiom_write_file_checked("
+                        if binary_write then
+                            set method to "idiom_write_bytes_checked("
+                        create gahoist276 of type string set to gl_join taking method and val from a
+                        create gahoist277 of type string set to gl_join taking gahoist276 and ", "
+                        create gahoist278 of type string set to gl_join taking gahoist277 and val from b
+                        create gahoist279 of type string set to gl_join taking gahoist278 and ");"
+                        create gahoist280 of type string set to ga_line taking depth and gahoist279
+                        append text pre from a into output_buf
+                        append text pre from b into output_buf
+                        if checked_write is not "" and e4_exact_inside taking nodes and i then
+                            append text ga_line taking depth and interpolate "idiom_issue_note_origin(_idiom_issue_frame_mark, {i});" into output_buf
+                        append text gahoist280 into output_buf
+                    if tag is "If" then
+                        create gahoist8 of type integer set to s1g031_schema_unique taking nodes and i and "condition"
+                        create gahoist9 of type GAExpr set to ga_expr taking nodes and rs and bs and env and gahoist8 and idx and depth and length of nodes
+                        create e of type GAExpr set to ga_hold taking gahoist9 and depth and false
+                        if not ok from e or ct from e is not "bool" then
+                            give back ga_block taking false and "" and 0 and 0
+                        create gahoist281 of type string set to gl_join taking "idiom_gc_temp_restore(" and mark
+                        create gahoist282 of type string set to gl_join taking gahoist281 and ");"
+                        create gahoist283 of type string set to ga_line taking depth and gahoist282
+                        create gahoist284 of type string set to gl_join taking "if (" and val from e
+                        create gahoist285 of type string set to gl_join taking gahoist284 and ") {"
+                        create gahoist286 of type string set to ga_line taking depth and gahoist285
+                        append text pre from e into output_buf
+                        append text gahoist283 into output_buf
+                        create issue_attempt of type string set to field_text taking nodes and i and "e4b_attempt"
+                        if issue_attempt is not "" then
+                            create next_stmt of type integer set to e6r_receipt_after taking nodes and i
+                            if next_stmt at least 0 and next_stmt less than length of nodes then
+                                create receipt of type integer set to member taking nodes and next_stmt and "expr"
+                                create promotion_check_2 of type string set to field_text taking nodes and receipt and "e6r_receive"
+                                if promotion_check_2 is not "" then
+                                    create origin of type integer set to e6r_receive_origin taking nodes and receipt
+                                    if origin at least 0 then
+                                        create storage of type string set to gl_join taking interpolate "volatile idiom_custom_token idiom_promoted_{receipt} = " and "{0};"
+                                        append text ga_line taking depth and storage into output_buf
+                            if depth at least 96 then
+                                give back ga_block taking false and "" and 0 and 0
+                            append text ga_line taking depth and "idiom_issue_push();" into output_buf
+                            if i less than length of cleanup_owners then
+                                create planned of type string set to item at index i in cleanup_owners
+                                if planned is not "" then
+                                    append text ga_line taking depth and planned into output_buf
+                            append text ga_line taking depth and "if (setjmp(*idiom_issue_env()) == 0) {" into output_buf
+                        otherwise
+                            if depth at least 96 then
+                                set flat_branch to true
+                                create mutable jump_code of type text buffer set to empty text buffer
+                                append text "if (!(" into jump_code
+                                append text val from e into jump_code
+                                append text ")) goto " into jump_code
+                                append text mark into jump_code
+                                append text "_skip;" into jump_code
+                                append text ga_line taking depth and contents of jump_code into output_buf
+                            otherwise
+                                append text gahoist286 into output_buf
+                        set idx to next_id from e plus 1
+                        create gahoist287 of type string set to guard_temp taking idx
+                        create gahoist288 of type string set to gl_join taking gahoist287 and "_roots"
+                        create mutable rm of type string set to gahoist288
+                        create gahoist289 of type string set to gl_join taking "idiom_gc_root_node *" and rm
+                        create gahoist290 of type string set to gl_join taking gahoist289 and " = idiom_gc_root_mark();"
+                        create mutable gahoist291 of type integer set to depth plus 1
+                        if flat_branch then
+                            set gahoist291 to depth
+                        create gahoist292 of type string set to ga_line taking gahoist291 and gahoist290
+                        append text gahoist292 into output_buf
+                        create gahoist10 of type integer set to s1g031_schema_unique taking nodes and i and "then_body"
+                        set child_at to gahoist10
+                        set child_depth to gahoist291
+                        set child_env to env
+                        set if_branch to true
+                        create else_at of type integer set to s1g031_schema_unique taking nodes and i and "else_body"
+                        create en of type JNode set to item at index else_at in nodes
+                        if last from en greater than else_at plus 1 then
+                            set alternative_at to else_at
+                        create gahoist293 of type string set to gl_join taking "idiom_gc_root_restore(" and rm
+                        create gahoist294 of type string set to gl_join taking gahoist293 and ");"
+                        create gahoist295 of type integer set to gahoist291
+                        create gahoist296 of type string set to ga_line taking gahoist295 and gahoist294
+                        create gahoist297 of type integer set to gahoist291
+                        create gahoist298 of type string set to ga_line taking gahoist297 and "idiom_gc_maybe_collect();"
+                        if issue_attempt is not "" then
+                            append text ga_line taking gahoist291 and "idiom_issue_pop();" into tail
+                        append text gahoist296 into tail
+                        append text gahoist298 into tail
+                        create lexical_scope of type string set to field_text taking nodes and i and "e6r_lexical"
+                        if lexical_scope is not "" then
+                            if i at least length of cleanup_owners then
+                                give back ga_block taking false and "" and 0 and 0
+                            if item at index i in cleanup_owners is "" then
+                                give back ga_block taking false and "" and 0 and 0
+                            append text ga_line taking depth and "} else {" into tail
+                            append text ga_line taking gahoist291 and "idiom_issue_pop();" into tail
+                            append text ga_line taking gahoist291 and "idiom_issue_transfer();" into tail
+                if child_at at least 0 then
+                    create frame of type GAContinuation set to ga_continuation taking env and last from stmt and limit_at and depth and contents of tail and alternative_at and mark and if_branch and flat_branch
+                    if top is length of frames then
+                        append frame into frames
+                        append loop_break into loop_breaks
+                        append loop_continue into loop_continues
+                    otherwise
+                        set item at index top in frames to frame
+                        set item at index top in loop_breaks to loop_break
+                        set item at index top in loop_continues to loop_continue
+                    set top to top plus 1
+                    set env to child_env
+                    set depth to child_depth
+                    create child_node of type JNode set to item at index child_at in nodes
+                    set i to child_at plus 1
+                    set limit_at to last from child_node
+                otherwise
+                    create gahoist313 of type string set to gl_join taking "idiom_gc_temp_restore(" and mark
+                    create gahoist314 of type string set to gl_join taking gahoist313 and ");"
+                    create gahoist315 of type string set to ga_line taking depth and gahoist314
+                    create gahoist316 of type string set to ga_line taking depth and "idiom_gc_maybe_collect();"
+                    append text gahoist315 into output_buf
+                    append text gahoist316 into output_buf
+                    set i to last from stmt
+        create final_code of type string set to contents of output_buf
+        give back ga_block taking true and final_code and idx and sym_id
+    routine ga_module of type calculation taking nodes of type list of JNode and context_profile of type boolean and cleanup_owners of type list of string giving back string implements
+        create prefix of type string set to gl_prefix taking nodes and context_profile
+        if prefix is "" then
+            give back ""
+        create root of type integer set to s1g031_schema_unique taking nodes and 0 and "root"
+        create rs of type integer set to s1g031_schema_unique taking nodes and root and "routines"
+        create bs of type integer set to s1g031_schema_unique taking nodes and root and "blueprints"
+        create rn of type JNode set to item at index rs in nodes
+        create mutable i of type integer set to rs plus 1
+        create mutable sym_id of type integer set to 0
+        create mutable idx of type integer set to 0
+        create mutable output_buf of type text buffer set to empty text buffer
+        create mutable has_attempt of type boolean set to false
+        create mutable scan_at of type integer set to 0
+        while scan_at less than length of nodes and not has_attempt loop
+            create scanned of type JNode set to item at index scan_at in nodes
+            if key from scanned is "e4b_attempt" then
+                set has_attempt to true
+            set scan_at to scan_at plus 1
+        if has_attempt then
+            append text "#if defined(__GNUC__) && !defined(__clang__)\n#pragma GCC diagnostic ignored \"-Wclobbered\"\n#endif\n" into output_buf
+        append text prefix into output_buf
+        append text "\n" into output_buf
+        create descriptors of type string set to field_text taking nodes and root and "e6r_contracts"
+        if descriptors is not "" then
+            create registry of type NodeTree set to scan_tree taking descriptors
+            create entries of type list of JNode set to items from registry
+            create mutable d of type integer set to 1
+            while d less than length of entries loop
+                create entry of type JNode set to item at index d in entries
+                create payload of type string set to field_text taking entries and d and "payload"
+                create nominal of type string set to field_text taking entries and d and "nominal"
+                create acq of type string set to field_text taking entries and d and "acquire"
+                create drop of type string set to field_text taking entries and d and "dispose"
+                if payload is not "integer" then
+                    append text interpolate "static void *idiom_box_acquire_{nominal}(int64_t input) " into output_buf
+                    append text "{ " into output_buf
+                    append text interpolate "idiom_record_{payload} *box = malloc(sizeof *box); if (!box) return NULL; *box = idiom_r_{acq}(input); return box; " into output_buf
+                    append text "}\n" into output_buf
+                    append text interpolate "static void idiom_box_dispose_{nominal}(void *box) " into output_buf
+                    append text "{ " into output_buf
+                    append text interpolate "idiom_r_{drop}(*(idiom_record_{payload} *)box); " into output_buf
+                    append text "}\n" into output_buf
+                set d to last from entry
+        while i less than last from rn loop
+            create rr of type JNode set to item at index i in nodes
+            create nm of type string set to field_text taking nodes and i and "name"
+            create gahoist11 of type integer set to s1g031_schema_unique taking nodes and i and "result"
+            create rt of type string set to gl_type taking nodes and gahoist11
+            create ps of type integer set to s1g031_schema_unique taking nodes and i and "params"
+            create pn of type JNode set to item at index ps in nodes
+            create mutable env of type list of GABinding set to empty list of GABinding
+            create gahoist317 of type string set to gl_join taking rt and " idiom_r_"
+            create gahoist318 of type string set to gl_join taking gahoist317 and nm
+            create gahoist319 of type string set to gl_join taking gahoist318 and "("
+            create mutable hdr of type string set to gahoist319
+            create gahoist320 of type string set to ga_line taking 1 and "idiom_gc_root_node *_idiom_gc_frame_roots = idiom_gc_root_mark();"
+            create gahoist321 of type string set to ga_line taking 1 and "idiom_gc_root_node *_idiom_gc_frame_temps = idiom_gc_temp_mark();"
+            create gahoist322 of type string set to gl_join taking gahoist320 and gahoist321
+            create mutable pro of type string set to gahoist322
+            create gahoist14 of type integer set to s1g031_schema_unique taking nodes and i and "body"
+            create mutable parameter_cells of type list of integer set to empty list of integer
+            if has_attempt then
+                set parameter_cells to ga_cell_targets taking nodes and i and gahoist14
+            create mutable p of type integer set to ps plus 1
+            if p is last from pn then
+                create gahoist323 of type string set to gl_join taking hdr and "void"
+                set hdr to gahoist323
+            while p less than last from pn loop
+                create param of type JNode set to item at index p in nodes
+                create gahoist12 of type integer set to s1g031_schema_unique taking nodes and p and "typ"
+                create pt of type string set to gl_type taking nodes and gahoist12
+                create ident of type string set to field_text taking nodes and p and "ident"
+                set sym_id to sym_id plus 1
+                create sym of type string set to guard_symbol taking sym_id and ident
+                create parameter_cell of type boolean set to ga_cell_selected taking parameter_cells and p
+                if parameter_cell then
+                    create cell of type string set to gl_join taking sym and "_storage"
+                    create lvalue of type string set to gl_join taking "(*" and gl_join taking cell and ")"
+                    append ga_bind taking ident and pt and lvalue and false and negative 1 into env
+                otherwise
+                    create gahoist13 of type GABinding set to ga_bind taking ident and pt and sym and false and negative 1
+                    append gahoist13 into env
+                if p is not ps plus 1 then
+                    create gahoist324 of type string set to gl_join taking hdr and ", "
+                    set hdr to gahoist324
+                create gahoist325 of type string set to gl_join taking hdr and pt
+                create gahoist326 of type string set to gl_join taking gahoist325 and " "
+                create gahoist327 of type string set to gl_join taking gahoist326 and sym
+                set hdr to gahoist327
+                create gahoist328 of type string set to gl_join taking "(void)" and sym
+                create gahoist329 of type string set to gl_join taking gahoist328 and ";"
+                create gahoist330 of type string set to ga_line taking 1 and gahoist329
+                create gahoist331 of type string set to gl_join taking pro and gahoist330
+                set pro to gahoist331
+                create trace of type string set to gl_trace taking pt
+                if parameter_cell then
+                    -- The parameter's incoming value is copied into its own stable cell.
+                    -- Allocation does not collect; all roots are installed before executing the body.
+                    create cell of type string set to gl_join taking sym and "_storage"
+                    create mutable buf of type text buffer set to empty text buffer
+                    append text pt into buf
+                    append text " *const " into buf
+                    append text cell into buf
+                    append text " = idiom_alloc(sizeof *" into buf
+                    append text cell into buf
+                    append text ");" into buf
+                    set pro to gl_join taking pro and ga_line taking 1 and contents of buf
+                    clear text buffer buf
+                    append text "*" into buf
+                    append text cell into buf
+                    append text " = " into buf
+                    append text sym into buf
+                    append text ";" into buf
+                    set pro to gl_join taking pro and ga_line taking 1 and contents of buf
+                    clear text buffer buf
+                    append text "idiom_gc_root(" into buf
+                    append text cell into buf
+                    append text ", idiom_gc_trace_storage_cell);" into buf
+                    set pro to gl_join taking pro and ga_line taking 1 and contents of buf
+                    if trace is not "" then
+                        clear text buffer buf
+                        append text "idiom_gc_root(" into buf
+                        append text cell into buf
+                        append text ", " into buf
+                        append text trace into buf
+                        append text ");" into buf
+                        set pro to gl_join taking pro and ga_line taking 1 and contents of buf
+                otherwise
+                    if trace is not "" then
+                        create gahoist332 of type string set to gl_join taking "idiom_gc_root(&" and sym
+                        create gahoist333 of type string set to gl_join taking gahoist332 and ", "
+                        create gahoist334 of type string set to gl_join taking gahoist333 and trace
+                        create gahoist335 of type string set to gl_join taking gahoist334 and ");"
+                        create gahoist336 of type string set to ga_line taking 1 and gahoist335
+                        create gahoist337 of type string set to gl_join taking pro and gahoist336
+                        set pro to gahoist337
+                set p to last from param
+            create body of type GABlock set to ga_statements taking nodes and rs and bs and env and i and gahoist14 and idx and sym_id and 1 and rt and cleanup_owners
+            if not ok from body then
+                give back ""
+            set idx to next_id from body
+            set sym_id to next_sym from body
+            create gahoist338 of type string set to ga_line taking 1 and "idiom_gc_root_restore(_idiom_gc_frame_roots);"
+            create gahoist339 of type string set to ga_line taking 1 and "idiom_gc_temp_restore(_idiom_gc_frame_temps);"
+            append text hdr into output_buf
+            append text ") {\n" into output_buf
+            append text pro into output_buf
+            append text code from body into output_buf
+            append text gahoist338 into output_buf
+            append text gahoist339 into output_buf
+            if rt is not "void" then
+                append text "    idiom_panic(\"unreachable calculation fallthrough\");\n    return (" into output_buf
+                append text rt into output_buf
+                append text "){0};\n" into output_buf
+            append text "}\n\n" into output_buf
+            set i to last from rr
+        append text "int main(int argc, char **argv) {\n    idiom_set_arguments(argc, argv);\n    idiom_r_main();\n    idiom_cleanup();\n    return 0;\n}\n" into output_buf
+        give back contents of output_buf
+    -- The inherited scanner is ASCII-oriented. Reject escaped Unicode and
+    -- JSON escapes it cannot decode rather than emitting a changed literal.
+    -- Valid canonical exchange wire remains an upstream requirement.
+    blueprint Symbol defines
+        property name of type string
+        property typ of type string
+        property writable of type boolean
+        property depth of type integer
+        property moved of type boolean
+    blueprint Loan defines
+        property name of type string
+        property exclusive_mode of type boolean
+        property owner_depth of type integer
+    blueprint Verdict defines
+        property code of type string
+        property line of type integer
+        property column of type integer
+        property typ of type string
+        property checked of type integer
+        property returns of type boolean
+        property flow_symbols of type list of Symbol
+        property move_events of type list of string
+        property discoveries of type list of CGRequest
+    routine success of type calculation taking typ of type string giving back Verdict implements
+        give back build Verdict providing
+            code as ""
+            line as 0
+            column as 0
+            typ as typ
+            checked as 0
+            returns as false
+            flow_symbols as empty list of Symbol
+            move_events as empty list of string
+            discoveries as empty list of CGRequest
+    routine error_at of type calculation taking code of type string and items of type list of JNode and node of type integer giving back Verdict implements
+        create line_node of type integer set to member taking items and node and "line"
+        create col_node of type integer set to member taking items and node and "col"
+        create mutable lin of type integer set to 0
+        create mutable col of type integer set to 0
+        if line_node at least 0 then
+            set lin to integer_of taking text_of taking items and line_node
+        if col_node at least 0 then
+            set col to integer_of taking text_of taking items and col_node
+        give back build Verdict providing
+            code as code
+            line as lin
+            column as col
+            typ as ""
+            checked as 0
+            returns as false
+            flow_symbols as empty list of Symbol
+            move_events as empty list of string
+            discoveries as empty list of CGRequest
+    routine integer_of of type calculation taking source of type string giving back integer implements
+        create mutable n of type integer set to 0
+        create mutable i of type integer set to 0
+        while i less than length of source loop
+            create b of type integer set to byte at index i in source
+            if b at least 48 and b at most 57 then
+                set n to n times 10 plus b minus 48
+            set i to i plus 1
+        give back n
+    routine type_name of type calculation taking items of type list of JNode and node of type integer giving back string implements
+        create mutable builder of type text buffer set to empty text buffer
+        create mutable pos of type integer set to node
+        while pos at least 0 loop
+            append text field_text taking items and pos and "name" into builder
+            create elem of type integer set to member taking items and pos and "element"
+            set pos to negative 1
+            if elem at least 0 then
+                create value of type string set to text_of taking items and elem
+                if value is not "null" then
+                    append text " of " into builder
+                    set pos to elem
+        give back contents of builder
+    routine found of type calculation taking symbols of type list of Symbol and name of type string giving back integer implements
+        create mutable i of type integer set to length of symbols minus 1
+        while i at least 0 loop
+            create s of type Symbol set to item at index i in symbols
+            if name from s is name then
+                give back i
+            set i to i minus 1
+        give back negative 1
+    routine lookup_routine of type calculation taking items of type list of JNode and routines of type integer and name of type string giving back integer implements
+        if routines less than 0 then
+            give back negative 1
+        create parent_node of type JNode set to item at index routines in items
+        create mutable i of type integer set to routines plus 1
+        while i less than last from parent_node loop
+            create candidate of type string set to field_text taking items and i and "name"
+            if candidate is name then
+                give back i
+            create r of type JNode set to item at index i in items
+            set i to last from r
+        give back negative 1
+    routine lookup_blueprint of type calculation taking items of type list of JNode and blueprints of type integer and name of type string giving back integer implements
+        if blueprints less than 0 then
+            give back negative 1
+        create parent_node of type JNode set to item at index blueprints in items
+        create mutable i of type integer set to blueprints plus 1
+        while i less than last from parent_node loop
+            create candidate of type string set to field_text taking items and i and "name"
+            if candidate is name then
+                give back i
+            create current of type JNode set to item at index i in items
+            set i to last from current
+        give back negative 1
+    routine declared_supported of type calculation taking items of type list of JNode and blueprints of type integer and typ of type string giving back boolean implements
+        create mutable rest of type string set to typ
+        create mutable levels of type integer set to 0
+        while true loop
+            create el of type string set to list_element taking rest
+            if el is "" then
+                if levels greater than 0 and rest is "action" or levels greater than 0 and rest is "text buffer" then
+                    give back false
+                if type_supported taking rest then
+                    give back true
+                create bp of type integer set to lookup_blueprint taking items and blueprints and rest
+                give back bp at least 0
+            set levels to levels plus 1
+            if levels greater than 32 then
+                give back false
+            set rest to el
+        give back false
+    routine blueprint_field of type calculation taking items of type list of JNode and blueprints of type integer and concrete of type string and field_name of type string giving back integer implements
+        create bp of type integer set to lookup_blueprint taking items and blueprints and concrete
+        if bp less than 0 then
+            give back negative 1
+        give back blueprint_field_at taking items and bp and field_name
+    routine blueprint_field_at of type calculation taking items of type list of JNode and bp of type integer and field_name of type string giving back integer implements
+        create props of type integer set to member taking items and bp and "properties"
+        create parent_node of type JNode set to item at index props in items
+        create mutable i of type integer set to props plus 1
+        while i less than last from parent_node loop
+            create name of type string set to field_text taking items and i and "name"
+            if name is field_name then
+                give back i
+            create current of type JNode set to item at index i in items
+            set i to last from current
+        give back negative 1

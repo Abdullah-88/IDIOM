@@ -1,0 +1,7 @@
+module Logic contains
+    routine main of type action implements
+        create flag of type boolean set to true
+        if flag then
+            show "yes"
+        if false is false then
+            show "not false"

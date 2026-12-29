@@ -1,0 +1,7 @@
+module InvalidGeneric contains
+    issue Failure carries
+        property message of type string
+    routine failGeneric of type action generic over T taking x of type T implements
+        raise Failure taking 12
+    routine main of type action implements
+        show "hello"

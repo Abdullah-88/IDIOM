@@ -1,0 +1,47 @@
+module StdTzifFiles contains
+    import readCompleteBytes from StdResourceFiles
+    import TzifWindow from StdTzif
+    import UtcCalendar from StdSystem
+    import tzifLeapToUtc from StdTzif
+    import tzifParseWindow from StdTzif
+    import tzifHistoricalOffsetSeconds from StdTzif
+    import tzifLeapCorrectionAt from StdTzif
+    export tzifLoadLeapCorrectionAt
+    export tzifLoadLeapToUtc
+    export tzifLoadHistoricalOffsetSeconds
+    export tzifLoadWindow
+    -- Complete file bounded by the parser limit, with explicit EOF proof.
+    -- readCompleteBytes owns and closes the file before the pure parser runs.
+    routine tzifLoadWindow of type calculation taking filePath of type string and lowerEpoch of type integer and upperEpoch of type integer giving back optional TzifWindow implements
+        if lowerEpoch less than negative 62135596800 or upperEpoch greater than 253402300800 or lowerEpoch at least upperEpoch then
+            give back absent of TzifWindow
+        create raw of type optional list of integer set to readCompleteBytes taking filePath and 65536
+        match raw with
+            when absent of list of integer then
+                give back absent of TzifWindow
+            when present of list of integer as bytes of type list of integer then
+                give back tzifParseWindow taking bytes and lowerEpoch and upperEpoch
+    -- Complete-file read before exact historical offset lookup.
+    routine tzifLoadHistoricalOffsetSeconds of type calculation taking filePath of type string and epoch of type integer giving back optional integer implements
+        create raw of type optional list of integer set to readCompleteBytes taking filePath and 65536
+        match raw with
+            when absent of list of integer then
+                give back absent of integer
+            when present of list of integer as bytes of type list of integer then
+                give back tzifHistoricalOffsetSeconds taking bytes and epoch
+    -- Read and close the complete file before interpreting the leap table.
+    routine tzifLoadLeapCorrectionAt of type calculation taking filePath of type string and leapTime of type integer giving back optional integer implements
+        create raw of type optional list of integer set to readCompleteBytes taking filePath and 65536
+        match raw with
+            when absent of list of integer then
+                give back absent of integer
+            when present of list of integer as bytes of type list of integer then
+                give back tzifLeapCorrectionAt taking bytes and leapTime
+    -- Complete resource-safe file read before leap-aware UTC conversion.
+    routine tzifLoadLeapToUtc of type calculation taking filePath of type string and leapTime of type integer giving back optional UtcCalendar implements
+        create raw of type optional list of integer set to readCompleteBytes taking filePath and 65536
+        match raw with
+            when absent of list of integer then
+                give back absent of UtcCalendar
+            when present of list of integer as bytes of type list of integer then
+                give back tzifLeapToUtc taking bytes and leapTime

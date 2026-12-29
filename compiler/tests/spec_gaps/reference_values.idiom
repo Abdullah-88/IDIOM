@@ -1,0 +1,4 @@
+module Probe contains
+    routine main of type action implements
+        create x of type integer set to 1
+        create ref of type reference to integer set to x

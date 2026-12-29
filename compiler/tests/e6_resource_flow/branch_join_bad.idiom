@@ -1,0 +1,9 @@
+module BranchJoinBad contains
+    routine main of type action implements
+        attempt
+            create file_token of type FileResource set to read resource open at "/dev/zero"
+            if true then
+                show read resource close at file_token
+            show read resource byte at file_token
+        recover taking err of type FileResourceFailure then
+            verify false

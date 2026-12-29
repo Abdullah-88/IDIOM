@@ -1,0 +1,904 @@
+module StdTzif contains
+    import ZoneTransition from StdTimeZones
+    import ZoneRules from StdTimeZones
+    import zoneOffsetAt from StdTimeZones
+    import zoneValidate from StdTimeZones
+    import ZonedCivil from StdTimeZones
+    import LocalTimeResult from StdTimeZones
+    import zoneToLocal from StdTimeZones
+    import zoneResolveLocal from StdTimeZones
+    import UtcCalendar from StdSystem
+    import utcToEpoch from StdSystem
+    import epochToUtc from StdSystem
+    import utcMonthDays from StdSystem
+    import utcLeapYear from StdSystem
+    export TzifWindow
+    export tzifParseWindow
+    export tzifOffsetAt
+    export tzifHistoricalOffsetSeconds
+    export tzifLeapCorrectionAt
+    export tzifLeapToUtc
+    export tzifToLocal
+    export tzifResolveLocal
+    -- A finite UTC interval, including validated recurring POSIX rules.
+    blueprint TzifWindow defines
+        property lowerEpoch of type integer
+        property upperEpoch of type integer
+        property rules of type ZoneRules
+    blueprint TzifHeader defines
+        property validHeader of type boolean
+        property versionByte of type integer
+        property leapCount of type integer
+        property timeCount of type integer
+        property typeCount of type integer
+        property charCount of type integer
+        property stdCount of type integer
+        property utCount of type integer
+        property dataEnd of type integer
+    routine tzifUnsigned of type calculation taking bytes of type list of integer and atIndex of type integer giving back integer implements
+        create mutable value of type integer set to 0
+        create mutable i of type integer set to atIndex
+        while i less than atIndex plus 4 loop
+            set value to value times 256 plus item at index i in bytes
+            set i to i plus 1
+        give back value
+    routine tzifSigned of type calculation taking bytes of type list of integer and atIndex of type integer and width of type integer giving back integer implements
+        create mutable value of type integer set to item at index atIndex in bytes
+        if value at least 128 then
+            set value to value minus 256
+        create mutable i of type integer set to atIndex plus 1
+        while i less than atIndex plus width loop
+            set value to value times 256 plus item at index i in bytes
+            set i to i plus 1
+        give back value
+    routine tzifInvalidHeader of type calculation taking ignored of type integer giving back TzifHeader implements
+        give back build TzifHeader providing
+            validHeader as false
+            versionByte as 0
+            leapCount as 0
+            timeCount as 0
+            typeCount as 0
+            charCount as 0
+            stdCount as 0
+            utCount as 0
+            dataEnd as 0
+    routine tzifHeaderWithLeaps of type calculation taking bytes of type list of integer and startAt of type integer and width of type integer giving back TzifHeader implements
+        if startAt less than 0 or startAt plus 44 greater than length of bytes then
+            give back tzifInvalidHeader taking 0
+        if item at index startAt in bytes is not 84 or item at index startAt plus 1 in bytes is not 90 or item at index startAt plus 2 in bytes is not 105 or item at index startAt plus 3 in bytes is not 102 then
+            give back tzifInvalidHeader taking 0
+        create versionByte of type integer set to item at index startAt plus 4 in bytes
+        if versionByte is not 0 and versionByte is not 50 and versionByte is not 51 and versionByte is not 52 then
+            give back tzifInvalidHeader taking 0
+        create mutable i of type integer set to startAt plus 5
+        while i less than startAt plus 20 loop
+            if item at index i in bytes is not 0 then
+                give back tzifInvalidHeader taking 0
+            set i to i plus 1
+        create utCount of type integer set to tzifUnsigned taking bytes and startAt plus 20
+        create stdCount of type integer set to tzifUnsigned taking bytes and startAt plus 24
+        create leapCount of type integer set to tzifUnsigned taking bytes and startAt plus 28
+        create timeCount of type integer set to tzifUnsigned taking bytes and startAt plus 32
+        create typeCount of type integer set to tzifUnsigned taking bytes and startAt plus 36
+        create charCount of type integer set to tzifUnsigned taking bytes and startAt plus 40
+        if leapCount greater than 8192 or timeCount greater than 8192 or typeCount less than 1 or typeCount greater than 256 or charCount less than 1 or charCount greater than 65536 then
+            give back tzifInvalidHeader taking 0
+        if utCount is not 0 and utCount is not typeCount or stdCount is not 0 and stdCount is not typeCount then
+            give back tzifInvalidHeader taking 0
+        create finishAt of type integer set to startAt plus 44 plus timeCount times width plus timeCount plus typeCount times 6 plus charCount plus leapCount times width plus leapCount times 4 plus stdCount plus utCount
+        if finishAt greater than length of bytes then
+            give back tzifInvalidHeader taking 0
+        give back build TzifHeader providing
+            validHeader as true
+            versionByte as versionByte
+            leapCount as leapCount
+            timeCount as timeCount
+            typeCount as typeCount
+            charCount as charCount
+            stdCount as stdCount
+            utCount as utCount
+            dataEnd as finishAt
+    -- The POSIX-time offset APIs intentionally continue to reject leap tables.
+    routine tzifHeader of type calculation taking bytes of type list of integer and startAt of type integer and width of type integer giving back TzifHeader implements
+        create parsed of type TzifHeader set to tzifHeaderWithLeaps taking bytes and startAt and width
+        if leapCount from parsed is not 0 then
+            give back tzifInvalidHeader taking 0
+        give back parsed
+    -- Recognize a bounded fixed-offset POSIX tail only. A DST name, rule,
+    -- fractional-minute offset, or any other suffix is not extrapolated.
+    routine tzifLetter of type calculation taking b of type integer giving back boolean implements
+        give back b at least 65 and b at most 90 or b at least 97 and b at most 122
+    routine tzifDigit of type calculation taking b of type integer giving back boolean implements
+        give back b at least 48 and b at most 57
+    routine tzifFixedTail of type calculation taking bytes of type list of integer and endAt of type integer giving back optional integer implements
+        create limit of type integer set to length of bytes minus 1
+        create mutable i of type integer set to endAt plus 1
+        if i at least limit then
+            give back absent of integer
+        create mutable names of type integer set to 0
+        if item at index i in bytes is 60 then
+            set i to i plus 1
+            while i less than limit loop
+                create b of type integer set to item at index i in bytes
+                if b is 62 then
+                    break
+                create letter of type boolean set to tzifLetter taking b
+                create digit of type boolean set to tzifDigit taking b
+                if not letter and not digit and b is not 43 and b is not 45 then
+                    give back absent of integer
+                set names to names plus 1
+                set i to i plus 1
+            if i at least limit then
+                give back absent of integer
+            set i to i plus 1
+        otherwise
+            while i less than limit loop
+                create letter of type boolean set to tzifLetter taking item at index i in bytes
+                if not letter then
+                    break
+                set names to names plus 1
+                set i to i plus 1
+        if names less than 3 or i at least limit then
+            give back absent of integer
+        create mutable signValue of type integer set to negative 1
+        if item at index i in bytes is 45 then
+            set signValue to 1
+            set i to i plus 1
+        otherwise
+            if item at index i in bytes is 43 then
+                set i to i plus 1
+        create mutable hours of type integer set to 0
+        create mutable digits of type integer set to 0
+        while i less than limit loop
+            create b of type integer set to item at index i in bytes
+            if not tzifDigit taking b then
+                break
+            if digits at least 2 then
+                give back absent of integer
+            set hours to hours times 10 plus b minus 48
+            set digits to digits plus 1
+            set i to i plus 1
+        if digits is 0 or hours greater than 23 then
+            give back absent of integer
+        create mutable minutes of type integer set to 0
+        if i less than limit then
+            if item at index i in bytes is not 58 or i plus 2 at least limit then
+                give back absent of integer
+            create h of type integer set to item at index i plus 1 in bytes
+            create l of type integer set to item at index i plus 2 in bytes
+            create highDigit of type boolean set to tzifDigit taking h
+            create lowDigit of type boolean set to tzifDigit taking l
+            if not highDigit or not lowDigit then
+                give back absent of integer
+            set minutes to mathematical ((h - 48) * 10 + l - 48)
+            if minutes greater than 59 then
+                give back absent of integer
+            set i to i plus 3
+        if i less than limit then
+            if i plus 3 is not limit or item at index i in bytes is not 58 or item at index i plus 1 in bytes is not 48 or item at index i plus 2 in bytes is not 48 then
+                give back absent of integer
+            set i to i plus 3
+        if i is not limit then
+            give back absent of integer
+        give back present of integer taking mathematical (signValue * (hours * 60 + minutes) * 60)
+    -- Explicit recurring POSIX tails. All offsets are minutes east of UTC;
+    -- rule clocks are signed seconds relative to local midnight, in wall time.
+    blueprint TzifPart defines
+        property nextAt of type integer
+        property numberValue of type integer
+    blueprint TzifRule defines
+        property nextAt of type integer
+        property ruleKind of type integer
+        property ruleMonth of type integer
+        property ruleWeek of type integer
+        property ruleDay of type integer
+        property ruleSeconds of type integer
+    blueprint TzifRecurring defines
+        property validTail of type boolean
+        property standardMinutes of type integer
+        property daylightMinutes of type integer
+        property startRule of type TzifRule
+        property endRule of type TzifRule
+    blueprint TzifExpansion defines
+        property validExpansion of type boolean
+        property expansionInitial of type integer
+        property expansionEntries of type list of ZoneTransition
+    routine tzifPart of type calculation taking nextValue of type integer and number of type integer giving back TzifPart implements
+        give back build TzifPart providing
+            nextAt as nextValue
+            numberValue as number
+    routine tzifReadDigits of type calculation taking bytes of type list of integer and startAt of type integer and limit of type integer and maximumDigits of type integer giving back TzifPart implements
+        create mutable i of type integer set to startAt
+        create mutable number of type integer set to 0
+        while i less than limit loop
+            create b of type integer set to item at index i in bytes
+            if not tzifDigit taking b then
+                break
+            if i minus startAt at least maximumDigits then
+                give back tzifPart taking negative 1 and 0
+            set number to number times 10 plus b minus 48
+            set i to i plus 1
+        if i is startAt then
+            give back tzifPart taking negative 1 and 0
+        give back tzifPart taking i and number
+    routine tzifNameEnd of type calculation taking bytes of type list of integer and startAt of type integer and limit of type integer giving back integer implements
+        if startAt less than 0 or startAt at least limit then
+            give back negative 1
+        create mutable i of type integer set to startAt
+        create mutable count of type integer set to 0
+        if item at index i in bytes is 60 then
+            set i to i plus 1
+            while i less than limit loop
+                create b of type integer set to item at index i in bytes
+                if b is 62 then
+                    break
+                create letter of type boolean set to tzifLetter taking b
+                create digit of type boolean set to tzifDigit taking b
+                if not letter and not digit and b is not 43 and b is not 45 then
+                    give back negative 1
+                set count to count plus 1
+                set i to i plus 1
+            if i at least limit then
+                give back negative 1
+            set i to i plus 1
+        otherwise
+            while i less than limit loop
+                if not tzifLetter taking item at index i in bytes then
+                    break
+                set count to count plus 1
+                set i to i plus 1
+        if count less than 3 then
+            give back negative 1
+        give back i
+    routine tzifClockPart of type calculation taking bytes of type list of integer and startAt of type integer and limit of type integer and maxHours of type integer giving back TzifPart implements
+        if startAt less than 0 or startAt at least limit then
+            give back tzifPart taking negative 1 and 0
+        create mutable i of type integer set to startAt
+        create mutable signValue of type integer set to 1
+        if item at index i in bytes is 45 then
+            set signValue to negative 1
+            set i to i plus 1
+        otherwise
+            if item at index i in bytes is 43 then
+                set i to i plus 1
+        create hours of type TzifPart set to tzifReadDigits taking bytes and i and limit and 3
+        if nextAt from hours less than 0 or numberValue from hours greater than maxHours then
+            give back tzifPart taking negative 1 and 0
+        set i to nextAt from hours
+        create mutable secondsValue of type integer set to numberValue from hours times 3600
+        create mutable unit of type integer set to 60
+        while i less than limit and unit greater than 0 loop
+            if item at index i in bytes is not 58 then
+                break
+            set i to i plus 1
+            create part of type TzifPart set to tzifReadDigits taking bytes and i and limit and 2
+            if nextAt from part is not i plus 2 or numberValue from part greater than 59 then
+                give back tzifPart taking negative 1 and 0
+            set i to nextAt from part
+            set secondsValue to secondsValue plus numberValue from part times unit
+            set unit to unit divided by 60
+        give back tzifPart taking i and secondsValue times signValue
+    routine tzifBadRule of type calculation taking ignored of type integer giving back TzifRule implements
+        give back build TzifRule providing
+            nextAt as negative 1
+            ruleKind as 0
+            ruleMonth as 0
+            ruleWeek as 0
+            ruleDay as 0
+            ruleSeconds as 0
+    routine tzifReadRule of type calculation taking bytes of type list of integer and startAt of type integer and limit of type integer giving back TzifRule implements
+        if startAt less than 0 or startAt at least limit then
+            give back tzifBadRule taking 0
+        create mutable i of type integer set to startAt
+        create mutable kindValue of type integer set to 0
+        create mutable monthValue of type integer set to 0
+        create mutable weekValue of type integer set to 0
+        create mutable dayValue of type integer set to 0
+        if item at index i in bytes is 77 then
+            set kindValue to 2
+            create m of type TzifPart set to tzifReadDigits taking bytes and i plus 1 and limit and 2
+            set i to nextAt from m
+            set monthValue to numberValue from m
+            if i less than 0 or i at least limit or monthValue less than 1 or monthValue greater than 12 then
+                give back tzifBadRule taking 0
+            if item at index i in bytes is not 46 then
+                give back tzifBadRule taking 0
+            create w of type TzifPart set to tzifReadDigits taking bytes and i plus 1 and limit and 1
+            set i to nextAt from w
+            set weekValue to numberValue from w
+            if i less than 0 or i at least limit or weekValue less than 1 or weekValue greater than 5 then
+                give back tzifBadRule taking 0
+            if item at index i in bytes is not 46 then
+                give back tzifBadRule taking 0
+            create d of type TzifPart set to tzifReadDigits taking bytes and i plus 1 and limit and 1
+            set i to nextAt from d
+            set dayValue to numberValue from d
+            if i less than 0 or dayValue greater than 6 then
+                give back tzifBadRule taking 0
+        otherwise
+            if item at index i in bytes is 74 then
+                set kindValue to 1
+                set i to i plus 1
+            create d of type TzifPart set to tzifReadDigits taking bytes and i and limit and 3
+            set i to nextAt from d
+            set dayValue to numberValue from d
+            if i less than 0 or dayValue greater than 365 or kindValue is 1 and dayValue is 0 then
+                give back tzifBadRule taking 0
+        create mutable secondsValue of type integer set to 7200
+        if i less than limit and item at index i in bytes is 47 then
+            create clockValue of type TzifPart set to tzifClockPart taking bytes and i plus 1 and limit and 167
+            set i to nextAt from clockValue
+            set secondsValue to numberValue from clockValue
+            if i less than 0 then
+                give back tzifBadRule taking 0
+        give back build TzifRule providing
+            nextAt as i
+            ruleKind as kindValue
+            ruleMonth as monthValue
+            ruleWeek as weekValue
+            ruleDay as dayValue
+            ruleSeconds as secondsValue
+    routine tzifBadRecurring of type calculation taking ignored of type integer giving back TzifRecurring implements
+        give back build TzifRecurring providing
+            validTail as false
+            standardMinutes as 0
+            daylightMinutes as 0
+            startRule as tzifBadRule taking 0
+            endRule as tzifBadRule taking 0
+    routine tzifRecurringTail of type calculation taking bytes of type list of integer and endAt of type integer giving back TzifRecurring implements
+        create limit of type integer set to length of bytes minus 1
+        create mutable i of type integer set to tzifNameEnd taking bytes and endAt plus 1 and limit
+        create standard of type TzifPart set to tzifClockPart taking bytes and i and limit and 23
+        set i to nextAt from standard
+        if i less than 0 or numberValue from standard remainder 60 is not 0 then
+            give back tzifBadRecurring taking 0
+        create standardValue of type integer set to negative numberValue from standard divided by 60
+        set i to tzifNameEnd taking bytes and i and limit
+        if i less than 0 or i at least limit then
+            give back tzifBadRecurring taking 0
+        create mutable daylightValue of type integer set to standardValue plus 60
+        if item at index i in bytes is not 44 then
+            create daylight of type TzifPart set to tzifClockPart taking bytes and i and limit and 23
+            set i to nextAt from daylight
+            if i less than 0 or i at least limit or numberValue from daylight remainder 60 is not 0 then
+                give back tzifBadRecurring taking 0
+            set daylightValue to negative numberValue from daylight divided by 60
+        if daylightValue less than negative 1439 or daylightValue greater than 1439 or daylightValue is standardValue or item at index i in bytes is not 44 then
+            give back tzifBadRecurring taking 0
+        create firstRule of type TzifRule set to tzifReadRule taking bytes and i plus 1 and limit
+        set i to nextAt from firstRule
+        if i less than 0 or i at least limit or item at index i in bytes is not 44 then
+            give back tzifBadRecurring taking 0
+        create secondRule of type TzifRule set to tzifReadRule taking bytes and i plus 1 and limit
+        if nextAt from secondRule is not limit then
+            give back tzifBadRecurring taking 0
+        give back build TzifRecurring providing
+            validTail as true
+            standardMinutes as standardValue
+            daylightMinutes as daylightValue
+            startRule as firstRule
+            endRule as secondRule
+    routine tzifMidnight of type calculation taking yearValue of type integer and monthValue of type integer giving back integer implements
+        create civil of type UtcCalendar set to build UtcCalendar providing
+            year as yearValue
+            month as monthValue
+            day as 1
+            hour as 0
+            minute as 0
+            second as 0
+        create result of type optional integer set to utcToEpoch taking civil
+        match result with
+            when present of integer as epoch of type integer then
+                give back epoch
+            when absent of integer then
+                give back negative 9223372036854775807
+    routine tzifRuleEpoch of type calculation taking rule of type TzifRule and yearValue of type integer and beforeMinutes of type integer giving back integer implements
+        create mutable epoch of type integer set to tzifMidnight taking yearValue and 1
+        create mutable dayValue of type integer set to ruleDay from rule
+        if ruleKind from rule is 2 then
+            set epoch to tzifMidnight taking yearValue and ruleMonth from rule
+            create mutable weekday of type integer set to mathematical ((epoch / 86400 + 4) % 7)
+            if weekday less than 0 then
+                set weekday to weekday plus 7
+            create wantedDay of type integer set to ruleDay from rule
+            create wantedWeek of type integer set to ruleWeek from rule
+            set dayValue to mathematical ((wantedDay - weekday + 7) % 7 + (wantedWeek - 1) * 7)
+            create maxDay of type integer set to utcMonthDays taking yearValue and ruleMonth from rule
+            if dayValue at least maxDay then
+                set dayValue to dayValue minus 7
+        otherwise
+            if ruleKind from rule is 1 then
+                set dayValue to dayValue minus 1
+                create leap of type boolean set to utcLeapYear taking yearValue
+                if leap and dayValue at least 59 then
+                    set dayValue to dayValue plus 1
+        give back epoch plus dayValue times 86400 plus ruleSeconds from rule minus beforeMinutes times 60
+    routine tzifYear of type calculation taking epoch of type integer giving back integer implements
+        create result of type optional UtcCalendar set to epochToUtc taking epoch
+        match result with
+            when present of UtcCalendar as civil of type UtcCalendar then
+                give back year from civil
+            when absent of UtcCalendar then
+                give back 0
+    routine tzifBadExpansion of type calculation taking ignored of type integer giving back TzifExpansion implements
+        give back build TzifExpansion providing
+            validExpansion as false
+            expansionInitial as 0
+            expansionEntries as empty list of ZoneTransition
+    -- Generate a bounded interval including a full preceding rule year.
+    -- Reject overlapping/nonalternating rules rather than guessing semantics.
+    routine tzifExpand of type calculation taking tail of type TzifRecurring and lowerEpoch of type integer and upperEpoch of type integer giving back TzifExpansion implements
+        create firstYear of type integer set to tzifYear taking lowerEpoch
+        create lastYear of type integer set to tzifYear taking upperEpoch minus 1
+        if not validTail from tail or firstYear less than 2 or lastYear greater than 9998 or lastYear less than firstYear or lastYear minus firstYear greater than 512 then
+            give back tzifBadExpansion taking 0
+        create mutable y of type integer set to firstYear minus 1
+        create mutable initialValue of type integer set to 2000
+        create mutable previous of type integer set to negative 9223372036854775807
+        create mutable previousOffset of type integer set to 2000
+        create mutable entries of type list of ZoneTransition set to empty list of ZoneTransition
+        while y at most lastYear plus 1 loop
+            create startEpoch of type integer set to tzifRuleEpoch taking startRule from tail and y and standardMinutes from tail
+            create endEpoch of type integer set to tzifRuleEpoch taking endRule from tail and y and daylightMinutes from tail
+            if startEpoch is endEpoch then
+                give back tzifBadExpansion taking 0
+            create mutable firstEpoch of type integer set to startEpoch
+            create mutable secondEpoch of type integer set to endEpoch
+            create mutable firstOffset of type integer set to daylightMinutes from tail
+            create mutable secondOffset of type integer set to standardMinutes from tail
+            if endEpoch less than startEpoch then
+                set firstEpoch to endEpoch
+                set secondEpoch to startEpoch
+                set firstOffset to standardMinutes from tail
+                set secondOffset to daylightMinutes from tail
+            if firstEpoch at most previous or firstOffset is previousOffset then
+                give back tzifBadExpansion taking 0
+            if firstEpoch at most lowerEpoch then
+                set initialValue to firstOffset
+            otherwise
+                if firstEpoch less than upperEpoch then
+                    create firstEntry of type ZoneTransition set to build ZoneTransition providing
+                        transitionEpoch as firstEpoch
+                        newOffsetMinutes as firstOffset
+                    append firstEntry into entries
+            if secondEpoch at most lowerEpoch then
+                set initialValue to secondOffset
+            otherwise
+                if secondEpoch less than upperEpoch then
+                    create secondEntry of type ZoneTransition set to build ZoneTransition providing
+                        transitionEpoch as secondEpoch
+                        newOffsetMinutes as secondOffset
+                    append secondEntry into entries
+            set previous to secondEpoch
+            set previousOffset to secondOffset
+            set y to y plus 1
+        if initialValue is 2000 then
+            give back tzifBadExpansion taking 0
+        give back build TzifExpansion providing
+            validExpansion as true
+            expansionInitial as initialValue
+            expansionEntries as entries
+    routine tzifParseWindow of type calculation taking bytes of type list of integer and lowerEpoch of type integer and upperEpoch of type integer giving back optional TzifWindow implements
+        if length of bytes greater than 65536 or lowerEpoch less than negative 62135596800 or upperEpoch greater than 253402300800 or lowerEpoch at least upperEpoch then
+            give back absent of TzifWindow
+        create mutable byteIndex of type integer set to 0
+        while byteIndex less than length of bytes loop
+            create b of type integer set to item at index byteIndex in bytes
+            if b less than 0 or b greater than 255 then
+                give back absent of TzifWindow
+            set byteIndex to byteIndex plus 1
+        create first of type TzifHeader set to tzifHeader taking bytes and 0 and 4
+        if not validHeader from first or versionByte from first is 0 then
+            give back absent of TzifWindow
+        create secondAt of type integer set to dataEnd from first
+        create second of type TzifHeader set to tzifHeader taking bytes and secondAt and 8
+        if not validHeader from second or versionByte from first is not versionByte from second then
+            give back absent of TzifWindow
+        create count of type integer set to timeCount from second
+        create timesAt of type integer set to secondAt plus 44
+        create indexesAt of type integer set to timesAt plus count times 8
+        create typesAt of type integer set to indexesAt plus count
+        create namesAt of type integer set to typesAt plus typeCount from second times 6
+        create namesEnd of type integer set to namesAt plus charCount from second
+        create endAt of type integer set to dataEnd from second
+        if endAt plus 2 greater than length of bytes then
+            give back absent of TzifWindow
+        if item at index endAt in bytes is not 10 or item at index length of bytes minus 1 in bytes is not 10 then
+            give back absent of TzifWindow
+        create mutable offsets of type list of integer set to empty list of integer
+        create mutable i of type integer set to 0
+        while i less than typeCount from second loop
+            create rowAt of type integer set to typesAt plus i times 6
+            create offsetSeconds of type integer set to tzifSigned taking bytes and rowAt and 4
+            create isDst of type integer set to item at index rowAt plus 4 in bytes
+            create nameIndex of type integer set to item at index rowAt plus 5 in bytes
+            if isDst greater than 1 or nameIndex at least charCount from second or offsetSeconds less than negative 89999 or offsetSeconds greater than 93599 then
+                give back absent of TzifWindow
+            create mutable j of type integer set to namesAt plus nameIndex
+            while j less than namesEnd and item at index j in bytes is not 0 loop
+                set j to j plus 1
+            if j is namesEnd then
+                give back absent of TzifWindow
+            append offsetSeconds into offsets
+            set i to i plus 1
+        set i to namesEnd
+        while i less than endAt loop
+            if item at index i in bytes greater than 1 then
+                give back absent of TzifWindow
+            set i to i plus 1
+        -- No prehistory inference. Beyond the last transition, only an
+        -- exactly parsed fixed tail matching the final table offset is safe.
+        create mutable needsFixedTail of type boolean set to count is 0
+        create mutable finalTypeIndex of type integer set to 0
+        create mutable finalEpoch of type integer set to 0
+        create mutable recurring of type TzifRecurring set to tzifBadRecurring taking 0
+        if count greater than 0 then
+            create firstEpoch of type integer set to tzifSigned taking bytes and timesAt and 8
+            create lastEpoch of type integer set to tzifSigned taking bytes and mathematical (timesAt + (count - 1) * 8) and 8
+            if lowerEpoch less than firstEpoch then
+                give back absent of TzifWindow
+            set finalEpoch to lastEpoch
+            set needsFixedTail to upperEpoch greater than lastEpoch
+            set finalTypeIndex to item at index indexesAt plus count minus 1 in bytes
+        otherwise
+            if length of offsets is not 1 then
+                give back absent of TzifWindow
+        if finalTypeIndex at least length of offsets then
+            give back absent of TzifWindow
+        if needsFixedTail then
+            create tail of type optional integer set to tzifFixedTail taking bytes and endAt
+            match tail with
+                when absent of integer then
+                    if count is 0 then
+                        give back absent of TzifWindow
+                    set recurring to tzifRecurringTail taking bytes and endAt
+                    if not validTail from recurring then
+                        give back absent of TzifWindow
+                    create finalCheck of type TzifExpansion set to tzifExpand taking recurring and finalEpoch and finalEpoch plus 1
+                    if not validExpansion from finalCheck or expansionInitial from finalCheck times 60 is not item at index finalTypeIndex in offsets then
+                        give back absent of TzifWindow
+                    create finalDstFlag of type integer set to item at index typesAt plus finalTypeIndex times 6 plus 4 in bytes
+                    create tailIsDst of type boolean set to expansionInitial from finalCheck is daylightMinutes from recurring
+                    if finalDstFlag is 1 and not tailIsDst or finalDstFlag is 0 and tailIsDst then
+                        give back absent of TzifWindow
+                when present of integer as secondsValue of type integer then
+                    if secondsValue is not item at index finalTypeIndex in offsets then
+                        give back absent of TzifWindow
+        create mutable initialSeconds of type integer set to item at index 0 in offsets
+        create mutable entries of type list of ZoneTransition set to empty list of ZoneTransition
+        create mutable previous of type integer set to 0
+        set i to 0
+        while i less than count loop
+            create epoch of type integer set to tzifSigned taking bytes and timesAt plus i times 8 and 8
+            create typeIndex of type integer set to item at index indexesAt plus i in bytes
+            if typeIndex at least length of offsets or i greater than 0 and epoch at most previous then
+                give back absent of TzifWindow
+            set previous to epoch
+            create secondsValue of type integer set to item at index typeIndex in offsets
+            if epoch at most lowerEpoch then
+                set initialSeconds to secondsValue
+            otherwise
+                if epoch less than upperEpoch then
+                    if secondsValue remainder 60 is not 0 or secondsValue less than negative 86340 or secondsValue greater than 86340 then
+                        give back absent of TzifWindow
+                    create entry of type ZoneTransition set to build ZoneTransition providing
+                        transitionEpoch as epoch
+                        newOffsetMinutes as secondsValue divided by 60
+                    append entry into entries
+            set i to i plus 1
+        if validTail from recurring then
+            create mutable startEpoch of type integer set to finalEpoch
+            if lowerEpoch greater than finalEpoch then
+                set startEpoch to lowerEpoch
+            create expanded of type TzifExpansion set to tzifExpand taking recurring and startEpoch and upperEpoch
+            if not validExpansion from expanded then
+                give back absent of TzifWindow
+            if lowerEpoch greater than finalEpoch then
+                set initialSeconds to expansionInitial from expanded times 60
+            create extraEntries of type list of ZoneTransition set to expansionEntries from expanded
+            create mutable extraIndex of type integer set to 0
+            while extraIndex less than length of extraEntries loop
+                create extraEntry of type ZoneTransition set to item at index extraIndex in extraEntries
+                append extraEntry into entries
+                set extraIndex to extraIndex plus 1
+        if initialSeconds remainder 60 is not 0 or initialSeconds less than negative 86340 or initialSeconds greater than 86340 then
+            give back absent of TzifWindow
+        create zone of type ZoneRules set to build ZoneRules providing
+            initialOffsetMinutes as initialSeconds divided by 60
+            transitions as entries
+        if not zoneValidate taking zone then
+            give back absent of TzifWindow
+        create result of type TzifWindow set to build TzifWindow providing
+            lowerEpoch as lowerEpoch
+            upperEpoch as upperEpoch
+            rules as zone
+        give back present of TzifWindow taking result
+    routine tzifOffsetAt of type calculation taking window of type TzifWindow and epoch of type integer giving back optional integer implements
+        if epoch less than lowerEpoch from window or epoch at least upperEpoch from window then
+            give back absent of integer
+        give back zoneOffsetAt taking rules from window and epoch
+    routine tzifToLocal of type calculation taking window of type TzifWindow and epoch of type integer giving back optional ZonedCivil implements
+        if epoch less than lowerEpoch from window or epoch at least upperEpoch from window then
+            give back absent of ZonedCivil
+        give back zoneToLocal taking rules from window and epoch
+    -- Resolve only where every possible +/-1439-minute candidate is within
+    -- the finite UTC window; otherwise fail closed instead of guessing at
+    -- an ambiguity or gap involving unknown rules outside the window.
+    routine tzifResolveLocal of type calculation taking window of type TzifWindow and civil of type UtcCalendar giving back LocalTimeResult implements
+        create naive of type optional integer set to utcToEpoch taking civil
+        match naive with
+            when absent of integer then
+                give back choice LocalInvalid
+            when present of integer as epoch of type integer then
+                if epoch minus 86340 less than lowerEpoch from window or epoch plus 86340 at least upperEpoch from window then
+                    give back choice LocalInvalid
+                give back zoneResolveLocal taking rules from window and civil
+    -- Exact second-level offset for explicit historical transitions. No
+    -- prehistory or post-table inference; fixed single-type tables may be
+    -- used without transitions. The minute-based window API is unchanged.
+    routine tzifHistoricalOffsetSeconds of type calculation taking bytes of type list of integer and epoch of type integer giving back optional integer implements
+        if length of bytes greater than 65536 or epoch less than negative 62135596800 or epoch greater than 253402300799 then
+            give back absent of integer
+        create mutable i of type integer set to 0
+        while i less than length of bytes loop
+            create b of type integer set to item at index i in bytes
+            if b less than 0 or b greater than 255 then
+                give back absent of integer
+            set i to i plus 1
+        create first of type TzifHeader set to tzifHeader taking bytes and 0 and 4
+        if not validHeader from first then
+            give back absent of integer
+        create mutable selected of type TzifHeader set to first
+        create mutable startAt of type integer set to 0
+        create mutable width of type integer set to 4
+        if versionByte from first is 0 then
+            if dataEnd from first is not length of bytes then
+                give back absent of integer
+        otherwise
+            set startAt to dataEnd from first
+            set width to 8
+            set selected to tzifHeader taking bytes and startAt and width
+            if not validHeader from selected or versionByte from selected is not versionByte from first then
+                give back absent of integer
+            if dataEnd from selected plus 2 greater than length of bytes then
+                give back absent of integer
+            if item at index dataEnd from selected in bytes is not 10 or item at index length of bytes minus 1 in bytes is not 10 then
+                give back absent of integer
+            set i to dataEnd from selected plus 1
+            while i less than length of bytes minus 1 loop
+                create footerByte of type integer set to item at index i in bytes
+                if footerByte less than 32 or footerByte greater than 126 then
+                    give back absent of integer
+                set i to i plus 1
+        create count of type integer set to timeCount from selected
+        create timesAt of type integer set to startAt plus 44
+        create indexesAt of type integer set to timesAt plus count times width
+        create typesAt of type integer set to indexesAt plus count
+        create namesAt of type integer set to typesAt plus typeCount from selected times 6
+        create namesEnd of type integer set to namesAt plus charCount from selected
+        create mutable offsets of type list of integer set to empty list of integer
+        set i to 0
+        while i less than typeCount from selected loop
+            create rowAt of type integer set to typesAt plus i times 6
+            create offsetSeconds of type integer set to tzifSigned taking bytes and rowAt and 4
+            create isDst of type integer set to item at index rowAt plus 4 in bytes
+            create nameIndex of type integer set to item at index rowAt plus 5 in bytes
+            if isDst greater than 1 or nameIndex at least charCount from selected or offsetSeconds less than negative 89999 or offsetSeconds greater than 93599 then
+                give back absent of integer
+            create mutable j of type integer set to namesAt plus nameIndex
+            while j less than namesEnd and item at index j in bytes is not 0 loop
+                set j to j plus 1
+            if j is namesEnd then
+                give back absent of integer
+            append offsetSeconds into offsets
+            set i to i plus 1
+        set i to namesEnd
+        while i less than dataEnd from selected loop
+            if item at index i in bytes greater than 1 then
+                give back absent of integer
+            set i to i plus 1
+        if count is 0 then
+            if length of offsets is not 1 or item at index typesAt plus 4 in bytes is not 0 then
+                give back absent of integer
+            create fixedSeconds of type integer set to item at index 0 in offsets
+            if width is 8 then
+                create tail of type optional integer set to tzifFixedTail taking bytes and dataEnd from selected
+                match tail with
+                    when absent of integer then
+                        give back absent of integer
+                    when present of integer as tailSeconds of type integer then
+                        if tailSeconds is not fixedSeconds then
+                            give back absent of integer
+            give back present of integer taking fixedSeconds
+        create mutable previous of type integer set to 0
+        create mutable found of type boolean set to false
+        create mutable result of type integer set to 0
+        set i to 0
+        while i less than count loop
+            create transition of type integer set to tzifSigned taking bytes and timesAt plus i times width and width
+            create typeIndex of type integer set to item at index indexesAt plus i in bytes
+            if typeIndex at least length of offsets or i greater than 0 and transition at most previous then
+                give back absent of integer
+            if transition at most epoch then
+                set found to true
+                set result to item at index typeIndex in offsets
+            set previous to transition
+            set i to i plus 1
+        if not found or epoch greater than previous then
+            give back absent of integer
+        give back present of integer taking result
+    -- Validate the non-leap sections of a selected, bounded TZif block.
+    -- Header and byte range have already been checked by the caller.
+    routine tzifLeapBlockValid of type calculation taking bytes of type list of integer and startAt of type integer and width of type integer and header of type TzifHeader giving back boolean implements
+        create timesAt of type integer set to startAt plus 44
+        create indexesAt of type integer set to timesAt plus timeCount from header times width
+        create typesAt of type integer set to indexesAt plus timeCount from header
+        create namesAt of type integer set to typesAt plus typeCount from header times 6
+        create namesEnd of type integer set to namesAt plus charCount from header
+        create flagsAt of type integer set to namesEnd plus leapCount from header times width plus leapCount from header times 4
+        create mutable previous of type integer set to 0
+        create mutable i of type integer set to 0
+        while i less than timeCount from header loop
+            create transition of type integer set to tzifSigned taking bytes and timesAt plus i times width and width
+            create indexValue of type integer set to item at index indexesAt plus i in bytes
+            if indexValue at least typeCount from header or i greater than 0 and transition at most previous then
+                give back false
+            set previous to transition
+            set i to i plus 1
+        set i to 0
+        while i less than typeCount from header loop
+            create rowAt of type integer set to typesAt plus i times 6
+            create offsetSeconds of type integer set to tzifSigned taking bytes and rowAt and 4
+            create dstFlag of type integer set to item at index rowAt plus 4 in bytes
+            create nameIndex of type integer set to item at index rowAt plus 5 in bytes
+            if dstFlag greater than 1 or nameIndex at least charCount from header or offsetSeconds less than negative 89999 or offsetSeconds greater than 93599 then
+                give back false
+            create mutable j of type integer set to namesAt plus nameIndex
+            while j less than namesEnd and item at index j in bytes is not 0 loop
+                set j to j plus 1
+            if j is namesEnd then
+                give back false
+            set i to i plus 1
+        set i to 0
+        while i less than stdCount from header loop
+            if item at index flagsAt plus i in bytes greater than 1 then
+                give back false
+            set i to i plus 1
+        set i to 0
+        while i less than utCount from header loop
+            create flag of type integer set to item at index flagsAt plus stdCount from header plus i in bytes
+            if flag greater than 1 then
+                give back false
+            if flag is 1 then
+                if stdCount from header is 0 then
+                    give back false
+                if item at index flagsAt plus i in bytes is not 1 then
+                    give back false
+            set i to i plus 1
+        give back true
+    -- Correction lookup in the TZif UNIX-leap time scale, NOT POSIX time.
+    -- Bounded structural profile: validate the selected block's leap sequence,
+    -- reject unknown prehistory and expired v4 tables. No civil-time conversion.
+    routine tzifLeapCorrectionAt of type calculation taking bytes of type list of integer and leapTime of type integer giving back optional integer implements
+        if length of bytes greater than 65536 then
+            give back absent of integer
+        create mutable i of type integer set to 0
+        while i less than length of bytes loop
+            create b of type integer set to item at index i in bytes
+            if b less than 0 or b greater than 255 then
+                give back absent of integer
+            set i to i plus 1
+        create first of type TzifHeader set to tzifHeaderWithLeaps taking bytes and 0 and 4
+        if not validHeader from first then
+            give back absent of integer
+        create mutable selected of type TzifHeader set to first
+        create mutable startAt of type integer set to 0
+        create mutable width of type integer set to 4
+        if versionByte from first is 0 then
+            if dataEnd from first is not length of bytes then
+                give back absent of integer
+        otherwise
+            set startAt to dataEnd from first
+            set width to 8
+            set selected to tzifHeaderWithLeaps taking bytes and startAt and width
+            if not validHeader from selected or versionByte from selected is not versionByte from first then
+                give back absent of integer
+            if dataEnd from selected plus 2 greater than length of bytes then
+                give back absent of integer
+            if item at index dataEnd from selected in bytes is not 10 or item at index length of bytes minus 1 in bytes is not 10 then
+                give back absent of integer
+            set i to dataEnd from selected plus 1
+            while i less than length of bytes minus 1 loop
+                create b of type integer set to item at index i in bytes
+                if b less than 32 or b greater than 126 then
+                    give back absent of integer
+                set i to i plus 1
+        create blockValid of type boolean set to tzifLeapBlockValid taking bytes and startAt and width and selected
+        if not blockValid then
+            give back absent of integer
+        create count of type integer set to leapCount from selected
+        create leapAt of type integer set to startAt plus 44 plus timeCount from selected times width plus timeCount from selected plus typeCount from selected times 6 plus charCount from selected
+        create mutable previousTime of type integer set to 0
+        create mutable previousCorrection of type integer set to 0
+        create mutable answer of type integer set to 0
+        create mutable known of type boolean set to true
+        set i to 0
+        while i less than count loop
+            create atIndex of type integer set to leapAt plus i times width plus i times 4
+            create occurrence of type integer set to tzifSigned taking bytes and atIndex and width
+            create correction of type integer set to tzifSigned taking bytes and atIndex plus width and 4
+            if occurrence less than 0 then
+                give back absent of integer
+            if i is 0 then
+                if correction is not 1 and correction is not negative 1 then
+                    if versionByte from selected is not 52 then
+                        give back absent of integer
+                    if leapTime less than occurrence then
+                        set known to false
+            otherwise
+                if occurrence at most previousTime then
+                    give back absent of integer
+                if correction is previousCorrection then
+                    if versionByte from selected is not 52 or i is not count minus 1 then
+                        give back absent of integer
+                    if leapTime at least occurrence then
+                        set known to false
+                otherwise
+                    if correction is not previousCorrection plus 1 and correction is not previousCorrection minus 1 then
+                        give back absent of integer
+            -- Actual leap events must map to a UTC month boundary. Expiration
+            -- is a validity boundary, not a leap event.
+            if i is 0 or correction is not previousCorrection then
+                if occurrence greater than 255549784447 then
+                    give back absent of integer
+                create mutable boundary of type integer set to occurrence minus correction
+                if i is 0 and correction greater than 0 or i greater than 0 and correction greater than previousCorrection then
+                    set boundary to boundary plus 1
+                create civil of type optional UtcCalendar set to epochToUtc taking boundary
+                match civil with
+                    when absent of UtcCalendar then
+                        give back absent of integer
+                    when present of UtcCalendar as monthStart of type UtcCalendar then
+                        if day from monthStart is not 1 or hour from monthStart is not 0 or minute from monthStart is not 0 or second from monthStart is not 0 then
+                            give back absent of integer
+            if leapTime at least occurrence then
+                set answer to correction
+            set previousTime to occurrence
+            set previousCorrection to correction
+            set i to i plus 1
+        if not known then
+            give back absent of integer
+        give back present of integer taking answer
+    -- Convert a known UNIX-leap instant to UTC civil time. At a positive
+    -- leap the POSIX projection denotes second 59; return second 60 instead.
+    -- Unknown truncated-start boundary and expired history remain absent.
+    routine tzifLeapToUtc of type calculation taking bytes of type list of integer and leapTime of type integer giving back optional UtcCalendar implements
+        if leapTime less than negative 64283080448 or leapTime greater than 255549784447 then
+            give back absent of UtcCalendar
+        create current of type optional integer set to tzifLeapCorrectionAt taking bytes and leapTime
+        match current with
+            when absent of integer then
+                give back absent of UtcCalendar
+            when present of integer as correction of type integer then
+                create prior of type optional integer set to tzifLeapCorrectionAt taking bytes and leapTime minus 1
+                match prior with
+                    when absent of integer then
+                        give back absent of UtcCalendar
+                    when present of integer as previousCorrection of type integer then
+                        create civil of type optional UtcCalendar set to epochToUtc taking leapTime minus correction
+                        match civil with
+                            when absent of UtcCalendar then
+                                give back absent of UtcCalendar
+                            when present of UtcCalendar as result of type UtcCalendar then
+                                if correction is previousCorrection plus 1 then
+                                    if hour from result is not 23 or minute from result is not 59 or second from result is not 59 then
+                                        give back absent of UtcCalendar
+                                    create leapCivil of type UtcCalendar set to build UtcCalendar providing
+                                        year as year from result
+                                        month as month from result
+                                        day as day from result
+                                        hour as 23
+                                        minute as 59
+                                        second as 60
+                                    give back present of UtcCalendar taking leapCivil
+                                give back present of UtcCalendar taking result

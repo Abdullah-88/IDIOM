@@ -1,0 +1,7 @@
+module Escaping contains
+    issue Failure carries
+        property message of type string
+    routine relay of type action taking n of type integer implements
+        raise Failure taking "escaped"
+    routine main of type action implements
+        perform relay taking 0

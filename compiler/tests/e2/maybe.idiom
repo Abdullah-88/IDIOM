@@ -1,0 +1,17 @@
+module MaybeExample contains
+    choices MaybeText enumerate
+        choice NoneText
+        choice SomeText taking string
+    routine describe of type action taking value of type MaybeText implements
+        match value with
+            when NoneText then
+                show "absent"
+            when SomeText as text_value of type string then
+                show text_value
+    routine main of type action implements
+        create mutable values of type list of MaybeText set to list of MaybeText containing choice NoneText
+        create mutable present_value of type MaybeText set to choice SomeText taking "hello"
+        append present_value into values
+        set present_value to choice NoneText
+        for every entry of type MaybeText in values loop
+            perform describe taking entry

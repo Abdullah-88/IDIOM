@@ -1,0 +1,18 @@
+module Matches contains
+    choices Inner enumerate
+        choice SomeNumber taking integer
+        choice Missing
+    choices Outer enumerate
+        choice Wrapped taking Inner
+        choice EmptyCase
+    routine main of type action implements
+        create inner of type Inner set to choice SomeNumber taking 42
+        create outer of type Outer set to choice Wrapped taking inner
+        match outer with
+            when Wrapped matching with
+                when SomeNumber as amount of type integer then
+                    show amount
+                when Missing then
+                    show 0
+            when EmptyCase then
+                show 1

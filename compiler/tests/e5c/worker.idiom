@@ -1,0 +1,26 @@
+module Worker contains
+    issue ScalarFault carries
+        property message of type integer
+    issue Words carries
+        property message of type list of string
+    routine compute of type calculation taking n of type integer giving back integer implements
+        create mutable count of type integer set to 0
+        create mutable total of type integer set to n
+        while count less than 300 loop
+            attempt
+                create mutable buf of type text buffer set to empty text buffer
+                append text "thread-local" into buf
+                create textValue of type string set to contents of buf
+                raise Words taking list of string containing textValue
+            recover taking err of type Words then
+                create payload of type list of string set to message from err
+                verify item at index 0 in payload is "thread-local"
+            set count to count plus 1
+            set total to total plus 1
+        give back total
+    routine fail of type action taking n of type integer implements
+        raise ScalarFault taking n
+    routine failAggregate of type action taking n of type integer implements
+        raise Words taking list of string containing "aggregate"
+    routine main of type action implements
+        show compute taking 1

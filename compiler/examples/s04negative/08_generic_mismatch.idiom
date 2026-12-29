@@ -1,0 +1,6 @@
+module Bad contains
+    routine pick of type calculation generic over T taking a of type T and b of type T giving back T implements
+        give back a
+    routine main of type action implements
+        create result of type integer set to pick of type integer taking 1 and "str"
+        show result

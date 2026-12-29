@@ -1,0 +1,8 @@
+module RepeatedClose contains
+    routine main of type action implements
+        resources
+            create local_file of type FileResource set to read resource open at "/dev/zero"
+            create mutable counter of type integer set to 0
+            while counter less than 2 loop
+                show read resource close at local_file
+                set counter to counter plus 1

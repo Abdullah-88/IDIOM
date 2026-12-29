@@ -1,0 +1,6 @@
+module NestedSelf contains
+    blueprint Tree defines
+        property children of type list of Tree
+        property invalid of type list of list of Tree
+    routine main of type action implements
+        show "not admitted"

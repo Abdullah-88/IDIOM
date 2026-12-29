@@ -1,0 +1,23 @@
+module StdStreams contains
+    export readWindow
+    -- Forward-only reads. A short stream returns a shorter list, including empty.
+    routine readWindow of type calculation taking filePath of type string and offset of type integer and limit of type integer giving back optional list of integer implements
+        if offset less than 0 or offset greater than 1048576 or limit less than 0 or limit greater than 65536 then
+            give back absent of list of integer
+        attempt
+            create streamFile of type FileResource set to read resource open at filePath
+            create mutable data of type list of integer set to empty list of integer
+            create mutable position of type integer set to 0
+            create mutable finished of type boolean set to false
+            while position less than offset plus limit and not finished loop
+                create octet of type integer set to read resource byte at streamFile
+                if octet is negative 1 then
+                    set finished to true
+                otherwise
+                    if position at least offset then
+                        append octet into data
+                    set position to position plus 1
+            create status of type integer set to read resource close at streamFile
+            give back present of list of integer taking data
+        recover taking err of type FileResourceFailure then
+            give back absent of list of integer

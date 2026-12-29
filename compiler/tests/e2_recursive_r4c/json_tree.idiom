@@ -1,0 +1,38 @@
+module JsonTreeDriver contains
+    import JsonTree from StdJsonTree
+    import JsonMember from StdJsonTree
+    import JsonTreeResult from StdJsonTree
+    import jsonParseTree from StdJsonTree
+    routine printTree of type action taking tree of type JsonTree implements
+        match tree with
+            when TreeArray as children of type list of JsonTree then
+                show "["
+                for every child of type JsonTree in children loop
+                    perform printTree taking child
+                show "]"
+            when TreeObject as entries of type list of JsonMember then
+                show "{"
+                for every entry of type JsonMember in entries loop
+                    show rawKey from entry
+                    perform printTree taking child from entry
+                show "}"
+            when TreeString as token of type string then
+                show token
+            when TreeNumber as token of type string then
+                show token
+            when TreeTrue then
+                show "true"
+            when TreeFalse then
+                show "false"
+            when TreeNull then
+                show "null"
+    routine main of type action implements
+        create sourceText of type string set to read file at argument at index 0
+        create document of type JsonTreeResult set to jsonParseTree taking sourceText
+        match document with
+            when TreeParsed as root of type JsonTree then
+                perform printTree taking root
+            when TreeMalformed then
+                show "invalid"
+            when TreeLimit then
+                show "limit"

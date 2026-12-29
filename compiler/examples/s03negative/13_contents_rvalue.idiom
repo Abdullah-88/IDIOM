@@ -1,0 +1,3 @@
+module Bad contains
+    routine main of type action implements
+        show contents of empty text buffer

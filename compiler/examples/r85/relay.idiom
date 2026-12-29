@@ -1,0 +1,7 @@
+module Relay contains
+    routine relay of type calculation generic over T taking original of type T giving back T implements
+        if number of arguments greater than 0 then
+            create nextOwner of type T set to identity taking original
+            give back nextOwner
+        otherwise
+            give back original

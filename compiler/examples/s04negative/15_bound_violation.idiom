@@ -1,0 +1,18 @@
+module Test contains
+    blueprint Invoice defines
+        property number of type integer
+    contract Describable abstracts
+        routine describe of type calculation taking value of type Self giving back string
+    implementation Describable for Invoice supplies
+        routine describe of type calculation taking value of type Invoice giving back string implements
+            give back "invoice"
+    blueprint Other defines
+        property n of type integer
+    routine label of type calculation generic over T where T conforms to Describable taking value of type T giving back string implements
+        create result of type string set to describe taking value
+        give back result
+    routine main of type action implements
+        create other of type Other set to build Other providing
+            n as 2
+        create result of type string set to label of type Other taking other
+        show result

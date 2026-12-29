@@ -1,0 +1,79 @@
+module Places contains
+    import PointKey from Coordinates
+    import samePoint from Coordinates
+    export keysOfMap
+    export valuesOfMap
+    export differenceByKey
+    export unionByKey
+    export commonByKey
+    export includesKey
+    export KeyValue
+    export putValue
+    export lookupValue
+    export withoutKey
+    blueprint KeyValue generic over T defines
+        property entryKey of type PointKey
+        property payloadValue of type T
+    routine putValue of type calculation generic over T taking entries of type list of KeyValue of T and wanted of type PointKey and replacement of type T giving back list of KeyValue of T implements
+        create entryValue of type KeyValue of T set to build KeyValue of T providing
+            entryKey as wanted
+            payloadValue as replacement
+        create mutable result of type list of KeyValue of T set to empty list of KeyValue of T
+        create mutable found of type boolean set to false
+        for every entry of type KeyValue of T in entries loop
+            if samePoint taking entryKey from entry and wanted then
+                if not found then
+                    append entryValue into result
+                set found to true
+            otherwise
+                append entry into result
+        if not found then
+            append entryValue into result
+        give back result
+    routine lookupValue of type calculation generic over T taking entries of type list of KeyValue of T and wanted of type PointKey giving back optional T implements
+        for every entry of type KeyValue of T in entries loop
+            if samePoint taking entryKey from entry and wanted then
+                give back present of T taking payloadValue from entry
+        give back absent of T
+    routine withoutKey of type calculation generic over T taking entries of type list of KeyValue of T and unwanted of type PointKey giving back list of KeyValue of T implements
+        create mutable result of type list of KeyValue of T set to empty list of KeyValue of T
+        for every entry of type KeyValue of T in entries loop
+            if not samePoint taking entryKey from entry and unwanted then
+                append entry into result
+        give back result
+    routine includesKey of type calculation generic over T taking entries of type list of KeyValue of T and wanted of type PointKey giving back boolean implements
+        for every entry of type KeyValue of T in entries loop
+            if samePoint taking entryKey from entry and wanted then
+                give back true
+        give back false
+    routine unionByKey of type calculation generic over T taking lhs of type list of KeyValue of T and rhs of type list of KeyValue of T giving back list of KeyValue of T implements
+        create mutable result of type list of KeyValue of T set to lhs
+        for every entry of type KeyValue of T in rhs loop
+            create label of type PointKey set to entryKey from entry
+            if not includesKey of type T taking result and label then
+                append entry into result
+        give back result
+    routine commonByKey of type calculation generic over T taking lhs of type list of KeyValue of T and rhs of type list of KeyValue of T giving back list of KeyValue of T implements
+        create mutable result of type list of KeyValue of T set to empty list of KeyValue of T
+        for every entry of type KeyValue of T in lhs loop
+            create label of type PointKey set to entryKey from entry
+            if includesKey of type T taking rhs and label then
+                append entry into result
+        give back result
+    routine keysOfMap of type calculation generic over T taking entries of type list of KeyValue of T giving back list of PointKey implements
+        create mutable result of type list of PointKey set to empty list of PointKey
+        for every entry of type KeyValue of T in entries loop
+            append entryKey from entry into result
+        give back result
+    routine valuesOfMap of type calculation generic over T taking entries of type list of KeyValue of T giving back list of T implements
+        create mutable result of type list of T set to empty list of T
+        for every entry of type KeyValue of T in entries loop
+            append payloadValue from entry into result
+        give back result
+    routine differenceByKey of type calculation generic over T taking lhs of type list of KeyValue of T and rhs of type list of KeyValue of T giving back list of KeyValue of T implements
+        create mutable result of type list of KeyValue of T set to empty list of KeyValue of T
+        for every entry of type KeyValue of T in lhs loop
+            create label of type PointKey set to entryKey from entry
+            if not includesKey of type T taking rhs and label then
+                append entry into result
+        give back result

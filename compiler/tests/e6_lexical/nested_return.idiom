@@ -1,0 +1,15 @@
+module NestedReturn contains
+    routine probe of type calculation taking n of type integer giving back integer implements
+        resources
+            create first_file of type FileResource set to read resource open at "/dev/zero"
+            resources
+                create second_file of type FileResource set to read resource open at "/dev/zero"
+                create zero_byte of type integer set to read resource byte at second_file
+                give back zero_byte plus n
+    routine main of type action implements
+        create mutable counter of type integer set to 0
+        while counter less than 200 loop
+            create got of type integer set to probe taking counter
+            verify got is counter
+            set counter to counter plus 1
+        show "nested return passed"

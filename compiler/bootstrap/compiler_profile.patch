@@ -1,0 +1,174 @@
+--- generation1.c
++++ generation1_opt.c
+@@ -23,6 +23,14 @@
+ typedef struct { idiom_record_JNode *data; size_t len; size_t cap; } idiom_list_rec_JNode;
+ static idiom_list_rec_JNode idiom_list_rec_JNode_empty(void) { idiom_list_rec_JNode s = {0}; return s; }
+ static void idiom_list_rec_JNode_append(idiom_list_rec_JNode *s, idiom_record_JNode value) {
++    if (idiom_cow_shared(s->data)) {
++        size_t cap = s->cap ? s->cap : 4;
++        if (cap > SIZE_MAX / sizeof(idiom_record_JNode)) idiom_panic("JNode list overflow");
++        idiom_record_JNode *private_data = idiom_alloc(cap * sizeof(idiom_record_JNode));
++        if (s->len) memcpy(private_data, s->data, s->len * sizeof(idiom_record_JNode));
++        s->data = private_data;
++        s->cap = cap;
++    }
+     if (s->len == s->cap) {
+         size_t cap = s->cap ? s->cap * 2 : 4;
+         if (cap < s->cap || cap > SIZE_MAX / sizeof(idiom_record_JNode)) idiom_panic("list size overflow");
+@@ -35,18 +43,24 @@
+     idiom_list_rec_JNode result = idiom_list_rec_JNode_empty(); idiom_list_rec_JNode_append(&result, value); return result;
+ }
+ static idiom_list_rec_JNode idiom_list_rec_JNode_copy(idiom_list_rec_JNode src) {
+-    idiom_list_rec_JNode result = idiom_list_rec_JNode_empty();
+-    for (size_t i = 0; i < src.len; ++i) idiom_list_rec_JNode_append(&result, src.data[i]);
+-    return result;
++    idiom_cow_share(src.data);
++    return src;
+ }
+ static void idiom_gc_trace_list_rec_JNode(const void *slot) {
+     const idiom_list_rec_JNode *values = slot;
+-    idiom_gc_mark_ptr(values->data);
+-    for (size_t i = 0; i < values->len; ++i) idiom_gc_trace_record_JNode(&values->data[i]);
++    size_t start=idiom_gc_jnode_start(values->data, values->len, sizeof(*values->data));
++    for (size_t i = start; i < values->len; ++i) idiom_gc_trace_record_JNode(&values->data[i]);
+ }
+ static idiom_record_JNode idiom_list_rec_JNode_get(idiom_list_rec_JNode src, int64_t idx) { return src.data[idiom_check_index(idx, src.len)]; }
+ static void idiom_list_rec_JNode_set(idiom_list_rec_JNode *src, int64_t idx, idiom_record_JNode value) {
+-    src->data[idiom_check_index(idx, src->len)] = idiom_record_JNode_copy(value);
++    size_t pos = idiom_check_index(idx, src->len);
++    if (idiom_cow_shared(src->data)) {
++        if (src->cap > SIZE_MAX / sizeof(idiom_record_JNode)) idiom_panic("JNode list overflow");
++        idiom_record_JNode *private_data = idiom_alloc(src->cap * sizeof(idiom_record_JNode));
++        if (src->len) memcpy(private_data, src->data, src->len * sizeof(idiom_record_JNode));
++        src->data = private_data;
++    }
++    src->data[pos] = idiom_record_JNode_copy(value);
+ }
+ 
+ typedef struct {
+@@ -743,30 +757,24 @@
+ typedef struct { idiom_record_Symbol *data; size_t len; size_t cap; } idiom_list_rec_Symbol;
+ static idiom_list_rec_Symbol idiom_list_rec_Symbol_empty(void) { idiom_list_rec_Symbol s = {0}; return s; }
+ static void idiom_list_rec_Symbol_append(idiom_list_rec_Symbol *s, idiom_record_Symbol value) {
+-    if (s->len == s->cap) {
+-        size_t cap = s->cap ? s->cap * 2 : 4;
+-        if (cap < s->cap || cap > SIZE_MAX / sizeof(idiom_record_Symbol)) idiom_panic("list size overflow");
+-        s->data = s->data ? idiom_resize(s->data, cap * sizeof(idiom_record_Symbol)) : idiom_alloc(cap * sizeof(idiom_record_Symbol));
+-        s->cap = cap;
+-    }
+-    s->data[s->len++] = idiom_record_Symbol_copy(value);
++    s->data=pv_append_space(s->data,s->len,&s->cap,sizeof(idiom_record_Symbol),1);
++    s->data[s->len++]=idiom_record_Symbol_copy(value); pv_commit(s->data,s->len,s->cap,sizeof(idiom_record_Symbol),1);
+ }
+ static idiom_list_rec_Symbol idiom_list_rec_Symbol_single(idiom_record_Symbol value) {
+     idiom_list_rec_Symbol result = idiom_list_rec_Symbol_empty(); idiom_list_rec_Symbol_append(&result, value); return result;
+ }
+ static idiom_list_rec_Symbol idiom_list_rec_Symbol_copy(idiom_list_rec_Symbol src) {
+-    idiom_list_rec_Symbol result = idiom_list_rec_Symbol_empty();
+-    for (size_t i = 0; i < src.len; ++i) idiom_list_rec_Symbol_append(&result, src.data[i]);
+-    return result;
++    (void)pv_view(src.data,src.len,src.cap,sizeof(idiom_record_Symbol),1);
++    PV_ADD(pv_copies,1,1); PV_ADD(pv_slots,1,src.len); return src;
+ }
+ static void idiom_gc_trace_list_rec_Symbol(const void *slot) {
+-    const idiom_list_rec_Symbol *values = slot;
+-    idiom_gc_mark_ptr(values->data);
+-    for (size_t i = 0; i < values->len; ++i) idiom_gc_trace_record_Symbol(&values->data[i]);
++    const idiom_list_rec_Symbol *v=slot; (void)pv_view(v->data,v->len,v->cap,sizeof(idiom_record_Symbol),1);
++    size_t start=idiom_gc_jnode_start(v->data,v->len,sizeof(idiom_record_Symbol));
++    for(size_t i=start;i<v->len;i++) idiom_gc_trace_record_Symbol(&v->data[i]);
+ }
+ static idiom_record_Symbol idiom_list_rec_Symbol_get(idiom_list_rec_Symbol src, int64_t idx) { return src.data[idiom_check_index(idx, src.len)]; }
+-static void idiom_list_rec_Symbol_set(idiom_list_rec_Symbol *src, int64_t idx, idiom_record_Symbol value) {
+-    src->data[idiom_check_index(idx, src->len)] = idiom_record_Symbol_copy(value);
++static void idiom_list_rec_Symbol_set(idiom_list_rec_Symbol *s, int64_t idx, idiom_record_Symbol value) {
++    size_t pos=idiom_check_index(idx,s->len); s->data=pv_set_space(s->data,s->len,s->cap,sizeof(idiom_record_Symbol),1); s->data[pos]=idiom_record_Symbol_copy(value);
+ }
+ 
+ typedef struct {
+@@ -831,30 +839,24 @@
+ typedef struct { idiom_record_CGRequest *data; size_t len; size_t cap; } idiom_list_rec_CGRequest;
+ static idiom_list_rec_CGRequest idiom_list_rec_CGRequest_empty(void) { idiom_list_rec_CGRequest s = {0}; return s; }
+ static void idiom_list_rec_CGRequest_append(idiom_list_rec_CGRequest *s, idiom_record_CGRequest value) {
+-    if (s->len == s->cap) {
+-        size_t cap = s->cap ? s->cap * 2 : 4;
+-        if (cap < s->cap || cap > SIZE_MAX / sizeof(idiom_record_CGRequest)) idiom_panic("list size overflow");
+-        s->data = s->data ? idiom_resize(s->data, cap * sizeof(idiom_record_CGRequest)) : idiom_alloc(cap * sizeof(idiom_record_CGRequest));
+-        s->cap = cap;
+-    }
+-    s->data[s->len++] = idiom_record_CGRequest_copy(value);
++    s->data=pv_append_space(s->data,s->len,&s->cap,sizeof(idiom_record_CGRequest),2);
++    s->data[s->len++]=idiom_record_CGRequest_copy(value); pv_commit(s->data,s->len,s->cap,sizeof(idiom_record_CGRequest),2);
+ }
+ static idiom_list_rec_CGRequest idiom_list_rec_CGRequest_single(idiom_record_CGRequest value) {
+     idiom_list_rec_CGRequest result = idiom_list_rec_CGRequest_empty(); idiom_list_rec_CGRequest_append(&result, value); return result;
+ }
+ static idiom_list_rec_CGRequest idiom_list_rec_CGRequest_copy(idiom_list_rec_CGRequest src) {
+-    idiom_list_rec_CGRequest result = idiom_list_rec_CGRequest_empty();
+-    for (size_t i = 0; i < src.len; ++i) idiom_list_rec_CGRequest_append(&result, src.data[i]);
+-    return result;
++    (void)pv_view(src.data,src.len,src.cap,sizeof(idiom_record_CGRequest),2);
++    PV_ADD(pv_copies,2,1); PV_ADD(pv_slots,2,src.len); return src;
+ }
+ static void idiom_gc_trace_list_rec_CGRequest(const void *slot) {
+-    const idiom_list_rec_CGRequest *values = slot;
+-    idiom_gc_mark_ptr(values->data);
+-    for (size_t i = 0; i < values->len; ++i) idiom_gc_trace_record_CGRequest(&values->data[i]);
++    const idiom_list_rec_CGRequest *v=slot; (void)pv_view(v->data,v->len,v->cap,sizeof(idiom_record_CGRequest),2);
++    size_t start=idiom_gc_jnode_start(v->data,v->len,sizeof(idiom_record_CGRequest));
++    for(size_t i=start;i<v->len;i++) idiom_gc_trace_record_CGRequest(&v->data[i]);
+ }
+ static idiom_record_CGRequest idiom_list_rec_CGRequest_get(idiom_list_rec_CGRequest src, int64_t idx) { return src.data[idiom_check_index(idx, src.len)]; }
+-static void idiom_list_rec_CGRequest_set(idiom_list_rec_CGRequest *src, int64_t idx, idiom_record_CGRequest value) {
+-    src->data[idiom_check_index(idx, src->len)] = idiom_record_CGRequest_copy(value);
++static void idiom_list_rec_CGRequest_set(idiom_list_rec_CGRequest *s, int64_t idx, idiom_record_CGRequest value) {
++    size_t pos=idiom_check_index(idx,s->len); s->data=pv_set_space(s->data,s->len,s->cap,sizeof(idiom_record_CGRequest),2); s->data[pos]=idiom_record_CGRequest_copy(value);
+ }
+ 
+ typedef struct {
+@@ -1535,6 +1537,14 @@
+ typedef struct { idiom_record_Token *data; size_t len; size_t cap; } idiom_list_rec_Token;
+ static idiom_list_rec_Token idiom_list_rec_Token_empty(void) { idiom_list_rec_Token s = {0}; return s; }
+ static void idiom_list_rec_Token_append(idiom_list_rec_Token *s, idiom_record_Token value) {
++    if (idiom_cow_shared(s->data)) {
++        size_t cap = s->cap ? s->cap : 4;
++        if (cap > SIZE_MAX / sizeof(idiom_record_Token)) idiom_panic("Token list overflow");
++        idiom_record_Token *private_data = idiom_alloc(cap * sizeof(idiom_record_Token));
++        if (s->len) memcpy(private_data, s->data, s->len * sizeof(idiom_record_Token));
++        s->data = private_data;
++        s->cap = cap;
++    }
+     if (s->len == s->cap) {
+         size_t cap = s->cap ? s->cap * 2 : 4;
+         if (cap < s->cap || cap > SIZE_MAX / sizeof(idiom_record_Token)) idiom_panic("list size overflow");
+@@ -1547,18 +1557,24 @@
+     idiom_list_rec_Token result = idiom_list_rec_Token_empty(); idiom_list_rec_Token_append(&result, value); return result;
+ }
+ static idiom_list_rec_Token idiom_list_rec_Token_copy(idiom_list_rec_Token src) {
+-    idiom_list_rec_Token result = idiom_list_rec_Token_empty();
+-    for (size_t i = 0; i < src.len; ++i) idiom_list_rec_Token_append(&result, src.data[i]);
+-    return result;
++    idiom_cow_share(src.data);
++    return src;
+ }
+ static void idiom_gc_trace_list_rec_Token(const void *slot) {
+     const idiom_list_rec_Token *values = slot;
+-    idiom_gc_mark_ptr(values->data);
+-    for (size_t i = 0; i < values->len; ++i) idiom_gc_trace_record_Token(&values->data[i]);
++    size_t start=idiom_gc_jnode_start(values->data, values->len, sizeof(*values->data));
++    for (size_t i = start; i < values->len; ++i) idiom_gc_trace_record_Token(&values->data[i]);
+ }
+ static idiom_record_Token idiom_list_rec_Token_get(idiom_list_rec_Token src, int64_t idx) { return src.data[idiom_check_index(idx, src.len)]; }
+ static void idiom_list_rec_Token_set(idiom_list_rec_Token *src, int64_t idx, idiom_record_Token value) {
+-    src->data[idiom_check_index(idx, src->len)] = idiom_record_Token_copy(value);
++    size_t pos = idiom_check_index(idx, src->len);
++    if (idiom_cow_shared(src->data)) {
++        if (src->cap > SIZE_MAX / sizeof(idiom_record_Token)) idiom_panic("Token list overflow");
++        idiom_record_Token *private_data = idiom_alloc(src->cap * sizeof(idiom_record_Token));
++        if (src->len) memcpy(private_data, src->data, src->len * sizeof(idiom_record_Token));
++        src->data = private_data;
++    }
++    src->data[pos] = idiom_record_Token_copy(value);
+ }
+ 
+ typedef struct {

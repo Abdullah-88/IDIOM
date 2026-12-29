@@ -1,0 +1,20 @@
+{
+  "01_read_wrong_path.idiom": "S0-T004",
+  "02_write_wrong_path.idiom": "S0-T004",
+  "03_write_wrong_content.idiom": "S0-T004",
+  "04_append_integer_as_text.idiom": "S0-T004",
+  "05_append_to_wrong_target.idiom": "S0-T004",
+  "06_buffer_not_mutable.idiom": "S0-T015",
+  "07_buffer_wrong_initial.idiom": "S0-T015",
+  "08_buffer_field.idiom": "S0-T015",
+  "09_buffer_parameter.idiom": "S0-T015",
+  "10_buffer_return.idiom": "S0-T015",
+  "11_buffer_rebind.idiom": "S0-T015",
+  "12_contents_wrong_type.idiom": "S0-T004",
+  "13_contents_rvalue.idiom": "S0-T015",
+  "14_argument_wrong_index.idiom": "S0-T004",
+  "15_byte_wrong_type.idiom": "S0-T004",
+  "16_file_exists_wrong_path.idiom": "S0-T004",
+  "17_buffer_in_list.idiom": "S0-T009",
+  "18_bad_write_syntax.idiom": "S0-P001"
+}

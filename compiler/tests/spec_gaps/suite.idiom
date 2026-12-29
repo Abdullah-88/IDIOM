@@ -1,0 +1,6 @@
+module Probe contains
+    suite Checks groups
+        test Simple checks
+            expect true
+    routine main of type action implements
+        show "ok"

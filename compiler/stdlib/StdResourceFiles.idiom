@@ -1,0 +1,60 @@
+module StdResourceFiles contains
+    export readBytePrefix
+    export writeBytes
+    export readCompleteBytes
+    -- Reads at most limit bytes; EOF is a successful short result.
+    -- Reject out-of-range limits and return absent on a checked file failure.
+    -- The resource is confined to the callee's protected lexical scope.
+    routine readBytePrefix of type calculation taking filePath of type string and limit of type integer giving back optional list of integer implements
+        if limit less than 0 or limit greater than 4096 then
+            give back absent of list of integer
+        attempt
+            create inputFile of type FileResource set to read resource open at filePath
+            create mutable result of type list of integer set to empty list of integer
+            create mutable count of type integer set to 0
+            create mutable ended of type boolean set to false
+            while count less than limit and not ended loop
+                create nextByte of type integer set to read resource byte at inputFile
+                if nextByte is negative 1 then
+                    set ended to true
+                otherwise
+                    append nextByte into result
+                    set count to count plus 1
+            create closeStatus of type integer set to read resource close at inputFile
+            give back present of list of integer taking result
+        recover taking err of type FileResourceFailure then
+            give back absent of list of integer
+    -- Complete finite-file read with explicit EOF check at the bound.
+    -- A file exactly at the limit is accepted; one extra byte rejects it.
+    routine readCompleteBytes of type calculation taking filePath of type string and limit of type integer giving back optional list of integer implements
+        if limit less than 0 or limit greater than 65536 then
+            give back absent of list of integer
+        attempt
+            create completeInputFile of type FileResource set to read resource open at filePath
+            create mutable result of type list of integer set to empty list of integer
+            create mutable count of type integer set to 0
+            create mutable ended of type boolean set to false
+            while count less than limit and not ended loop
+                create nextByte of type integer set to read resource byte at completeInputFile
+                if nextByte is negative 1 then
+                    set ended to true
+                otherwise
+                    append nextByte into result
+                    set count to count plus 1
+            if not ended then
+                create extraByte of type integer set to read resource byte at completeInputFile
+                set ended to extraByte is negative 1
+            create closeStatus of type integer set to read resource close at completeInputFile
+            if not ended then
+                give back absent of list of integer
+            give back present of list of integer taking result
+        recover taking err of type FileResourceFailure then
+            give back absent of list of integer
+    -- Checked whole-file output. No live owner crosses the routine boundary.
+    -- Validation of size and bytes happens before opening/truncating the file.
+    routine writeBytes of type calculation taking filePath of type string and bytes of type list of integer giving back boolean implements
+        attempt
+            write checked file at filePath containing bytes
+            give back true
+        recover taking err of type FileWriteFailure then
+            give back false

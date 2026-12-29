@@ -1,0 +1,18 @@
+module NestedEffects contains
+    issue OuterFailure carries
+        property message of type integer
+    issue InnerFailure carries
+        property message of type boolean
+    routine inner of type action taking n of type integer implements
+        if n is 0 then
+            raise OuterFailure taking 4
+        raise InnerFailure taking true
+    routine main of type action implements
+        attempt
+            attempt
+                perform inner taking 0
+            recover taking caught of type InnerFailure then
+                raise OuterFailure taking 5
+        recover taking err of type OuterFailure then
+            show message from err
+        show "done"

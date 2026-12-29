@@ -1,0 +1,6 @@
+module Beta contains
+    export answer
+    routine answer of type calculation taking n of type integer giving back integer implements
+        give back helper taking n
+    routine helper of type calculation taking n of type integer giving back integer implements
+        give back n plus 100

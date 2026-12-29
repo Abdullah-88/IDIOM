@@ -1,0 +1,24 @@
+module ConditionalMoveCells contains
+    issue Fault carries
+        property message of type integer
+    routine maybe of type calculation taking n of type integer giving back integer implements
+        if n is 0 then
+            raise Fault taking 8
+        give back n
+    routine sink of type calculation taking value of type list of string giving back integer implements
+        verify item at index 0 in value is "before"
+        give back 1
+    routine exercise of type action taking n of type integer implements
+        create mutable source of type list of string set to list of string containing "before"
+        attempt
+            create value of type integer set to maybe taking n
+            create result of type integer set to sink taking move source
+            verify result is 1
+        recover taking err of type Fault then
+            verify message from err is 8
+        set source to list of string containing "restored"
+        verify item at index 0 in source is "restored"
+    routine main of type action implements
+        perform exercise taking 0
+        perform exercise taking 1
+        show "conditional move reset"

@@ -1,0 +1,4 @@
+module Bad contains
+    routine main of type action implements
+        create result of type integer set to unknown taking 3
+        show result

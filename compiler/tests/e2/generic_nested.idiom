@@ -1,0 +1,13 @@
+module GenericNested contains
+    blueprint Box generic over T defines
+        property value of type T
+    routine first of type calculation generic over T taking vals of type list of T giving back T implements
+        give back item at index 0 in vals
+    routine main of type action implements
+        create b of type Box of integer set to build Box of integer providing
+            value as 11
+        create row of type list of Box of integer set to list of Box of integer containing b
+        create grid of type list of list of Box of integer set to list of list of Box of integer containing row
+        create selected of type list of Box of integer set to first of type list of Box of integer taking grid
+        create value of type Box of integer set to first of type Box of integer taking selected
+        show value from value

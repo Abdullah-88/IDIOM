@@ -1,0 +1,3 @@
+module BorrowTests contains
+    routine main of type action implements
+        create exclusive of type integer set to 1

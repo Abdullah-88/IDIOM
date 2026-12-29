@@ -1,0 +1,9 @@
+module Alpha contains
+    export Reader
+    export alphaByte
+    resource family Reader
+    routine alphaByte of type calculation taking file_name of type string giving back integer implements
+        resources
+            create Alpha_file of type resource Reader set to read resource open Reader at file_name
+            create Alpha_byte of type integer set to read resource byte at Alpha_file
+            give back Alpha_byte

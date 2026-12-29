@@ -1,0 +1,4 @@
+module PlaceholderMove contains
+    routine main of type action implements
+        create mutable localText of type string set to "text"
+        show interpolate "{move localText}"

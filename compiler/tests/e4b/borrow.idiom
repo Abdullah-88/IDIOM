@@ -1,0 +1,12 @@
+module BorrowIssue contains
+    issue Failure carries
+        property message of type string
+    routine main of type action implements
+        create mutable saved of type list of string set to list of string containing "safe"
+        attempt
+            borrow saved within
+                raise Failure taking item at index 0 in saved
+        recover taking err of type Failure then
+            show message from err
+        append "after" into saved
+        show length of saved

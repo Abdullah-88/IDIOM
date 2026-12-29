@@ -1,0 +1,4 @@
+module ScalarAttachment contains
+    routine main of type action implements
+        create xs of type list of integer set to list of integer containing true
+        show item at index 0 in xs

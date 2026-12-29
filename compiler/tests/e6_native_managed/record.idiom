@@ -1,0 +1,23 @@
+module NativeManaged contains
+    blueprint Detail defines
+        property code of type integer
+        property words of type list of string
+    resource family Tracked payload Detail acquire makeDetail dispose dropDetail
+    routine makeDetail of type calculation taking input_number of type integer giving back Detail implements
+        create rendered of type string set to text of integer input_number
+        give back build Detail providing
+            code as input_number
+            words as list of string containing rendered
+    routine dropDetail of type action taking payload_record of type Detail implements
+        show code from payload_record
+        show item at index 0 in words from payload_record
+    routine main of type action implements
+        resources
+            create owner_first of type resource Tracked set to read resource open Tracked at 41
+            create owner_second of type resource Tracked set to read resource move at owner_first
+            create mutable snapshot of type Detail set to read resource payload at owner_second
+            show code from snapshot
+            set words from snapshot to list of string containing "snapshot"
+            show read resource close at owner_second
+            show item at index 0 in words from snapshot
+        show "done"

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+prefix=${1:-"$HOME/.local/idiom-r102"}
+cd "$(dirname "$0")/.."
+test -x build/bin/idiom || scripts/build
+mkdir -p "$(dirname "$prefix")"
+mkdir "$prefix" || { echo 'Choose a new installation directory.' >&2; exit 1; }
+cp -R build/bin build/share "$prefix/"
+"$prefix/bin/idiom" doctor
+printf 'To use this installation run\nexport PATH=%q:$PATH\n' "$(realpath "$prefix/bin")"

@@ -1,0 +1,15 @@
+module NestedScalars contains
+    routine main of type action implements
+        create row of type list of boolean set to list of boolean containing false
+        create rows of type list of list of boolean set to list of list of boolean containing row
+        create picked of type list of boolean set to item at index 0 in rows
+        show item at index 0 in picked
+        create words of type list of string set to list of string containing "alive"
+        create mutable matrix of type list of list of string set to empty list of list of string
+        append words into matrix
+        create mutable n of type integer set to 0
+        while n less than 3000 loop
+            set n to n plus 1
+            create temporary of type string set to text of integer n
+        create selected of type list of string set to item at index 0 in matrix
+        show item at index 0 in selected

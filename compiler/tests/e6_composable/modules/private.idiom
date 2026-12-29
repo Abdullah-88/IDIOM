@@ -1,0 +1,4 @@
+module App contains
+    import Reader from ScopedFiles
+    routine main of type action implements
+        show "unreachable"

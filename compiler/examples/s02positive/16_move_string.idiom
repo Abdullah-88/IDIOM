@@ -1,0 +1,5 @@
+module Ownership contains
+    routine main of type action implements
+        create original of type string set to "owned"
+        create replacement of type string set to move original
+        show replacement

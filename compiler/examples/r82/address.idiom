@@ -1,0 +1,8 @@
+module Stream contains
+    routine main of type action implements
+        attempt
+            create lookup of type DnsRequest set to start resolution of "127.0.0.1" at port 80
+            create address of type string set to await resolution lookup
+            show address
+        recover taking failure of type AsyncFailure then
+            show failure

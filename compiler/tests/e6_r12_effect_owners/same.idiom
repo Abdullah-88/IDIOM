@@ -1,0 +1,18 @@
+module CellMove contains
+    resource family Meter payload integer acquire makeMeter dispose dropMeter
+    routine makeMeter of type calculation taking n of type integer giving back integer implements
+        give back n
+    routine dropMeter of type action taking n of type integer implements
+        show n
+    routine main of type action implements
+        attempt
+            resources
+                create mutable owner of type resource Meter set to read resource open Meter at 10
+                set owner to read resource open Meter at 20
+                create received of type resource Meter set to read resource move at owner
+                set owner to read resource open Meter at 30
+                show read resource payload at received
+                show read resource payload at owner
+        recover taking err of type FileResourceFailure then
+            show "rollback"
+        show "done"

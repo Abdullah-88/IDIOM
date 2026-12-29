@@ -1,0 +1,26 @@
+module Trees contains
+    export Tree
+    export leaf
+    export branch
+    export sumTree
+    blueprint Tree defines
+        property value of type integer
+        property label of type string
+        property children of type list of Tree
+    routine leaf of type calculation taking n of type integer giving back Tree implements
+        give back build Tree providing
+            value as n
+            label as text of integer n
+            children as empty list of Tree
+    routine branch of type calculation taking n of type integer and child of type Tree giving back Tree implements
+        give back build Tree providing
+            value as n
+            label as text of integer n
+            children as list of Tree containing child
+    routine sumTree of type calculation taking tree of type Tree giving back integer implements
+        create mutable total of type integer set to value from tree
+        create children of type list of Tree set to children from tree
+        for every child of type Tree in children loop
+            create sub of type integer set to sumTree taking child
+            set total to total plus sub
+        give back total

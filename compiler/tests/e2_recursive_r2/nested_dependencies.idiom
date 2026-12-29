@@ -1,0 +1,26 @@
+module NestedDependencies contains
+    blueprint Inner defines
+        property number of type integer
+        property descendants of type list of Inner
+    blueprint Outer defines
+        property metadata of type list of list of Inner
+        property children of type list of Outer
+    routine main of type action implements
+        create leaf of type Inner set to build Inner providing
+            number as 15
+            descendants as empty list of Inner
+        create branch of type Inner set to build Inner providing
+            number as 20
+            descendants as list of Inner containing leaf
+        create a of type Outer set to build Outer providing
+            metadata as list of list of Inner containing list of Inner containing branch
+            children as empty list of Outer
+        create root of type Outer set to build Outer providing
+            metadata as empty list of list of Inner
+            children as list of Outer containing a
+        create cp of type Outer set to root
+        create child of type Outer set to item at index 0 in children from cp
+        create vals of type list of Inner set to item at index 0 in metadata from child
+        create v of type Inner set to item at index 0 in vals
+        create endval of type Inner set to item at index 0 in descendants from v
+        show number from endval

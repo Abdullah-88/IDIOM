@@ -1,0 +1,4 @@
+module BorrowTests contains
+    routine main of type action implements
+        create mutable n of type integer set to 1
+        create v of type integer set to exclusive n

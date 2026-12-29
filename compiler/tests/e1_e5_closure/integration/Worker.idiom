@@ -1,0 +1,20 @@
+module Worker contains
+    import JsonNode from StdJson
+    import JsonDocument from StdJson
+    import jsonParse from StdJson
+    export countJsonNodes
+    routine countJsonNodes of type calculation taking selector of type integer giving back integer implements
+        create mutable pathText of type string set to "valid.json"
+        if selector is 1 then
+            set pathText to "invalid.json"
+        if selector is 2 then
+            set pathText to "missing.json"
+        create inputText of type string set to read checked file at pathText
+        create parsed of type JsonDocument set to jsonParse taking inputText
+        match parsed with
+            when JsonParsed as nodes of type list of JsonNode then
+                give back length of nodes
+            when JsonMalformed then
+                give back negative 1
+            when JsonDocumentLimit then
+                give back negative 2

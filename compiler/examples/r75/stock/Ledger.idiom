@@ -1,0 +1,48 @@
+module Ledger contains
+    import CsvRow from StdCsv
+    import IntegerParse from StdNumbers
+    import parseInteger from StdNumbers
+    import checkedAddInt from StdSafeInts
+    import KeyValue from StdMap
+    import putValue from StdMap
+    import lookupValue from StdMap
+    export applyChanges
+    routine applyChanges of type calculation taking rows of type list of CsvRow giving back optional list of KeyValue of integer implements
+        create mutable stock of type list of KeyValue of integer set to empty list of KeyValue of integer
+        create mutable lineNumber of type integer set to 0
+        for every row of type CsvRow in rows loop
+            set lineNumber to lineNumber plus 1
+            create fields of type list of string set to cells from row
+            if length of fields is not 2 then
+                give back absent of list of KeyValue of integer
+            create sku of type string set to item at index 0 in fields
+            create changeText of type string set to item at index 1 in fields
+            if lineNumber is 1 then
+                if sku is not "sku" or changeText is not "change" then
+                    give back absent of list of KeyValue of integer
+            otherwise
+                if sku is "" then
+                    give back absent of list of KeyValue of integer
+                create mutable previous of type integer set to 0
+                create prior of type optional integer set to lookupValue of type integer taking stock and sku
+                match prior with
+                    when present of integer as amount of type integer then
+                        set previous to amount
+                    when absent of integer then
+                        set previous to 0
+                create parsed of type IntegerParse set to parseInteger taking changeText
+                match parsed with
+                    when ParsedInteger as delta of type integer then
+                        create updated of type optional integer set to checkedAddInt taking previous and delta
+                        match updated with
+                            when present of integer as balance of type integer then
+                                if balance less than 0 then
+                                    give back absent of list of KeyValue of integer
+                                set stock to putValue of type integer taking stock and sku and balance
+                            when absent of integer then
+                                give back absent of list of KeyValue of integer
+                    otherwise
+                        give back absent of list of KeyValue of integer
+        if lineNumber less than 1 then
+            give back absent of list of KeyValue of integer
+        give back present of list of KeyValue of integer taking stock

@@ -1,0 +1,9 @@
+module Events contains
+    routine main of type action implements
+        attempt
+            create lookup of type DnsRequest set to start resolution of "127.0.0.1" at port 80
+            create worker of type ProcessHandle set to start process at "/bin/sleep" taking "30"
+            await resolution lookup showing addresses within 2000 milliseconds
+            await process worker within 25 milliseconds
+        recover taking failure of type AsyncFailure then
+            show failure

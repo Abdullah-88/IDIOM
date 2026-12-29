@@ -1,0 +1,4 @@
+module WrongClear contains
+    routine main of type action implements
+        create mutable x of type integer set to 3
+        clear text buffer x

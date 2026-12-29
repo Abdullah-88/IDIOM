@@ -1,0 +1,13 @@
+module Deep contains
+    blueprint Outer defines
+        property middle of type Middle
+    blueprint Middle defines
+        property inner of type Inner
+    blueprint Inner defines
+        property n of type integer
+    routine main of type action implements
+        create obj of type Outer set to build Outer providing
+            middle as build Middle providing
+                inner as build Inner providing
+                    n as 73
+        show n from inner from middle from obj

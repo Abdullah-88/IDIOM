@@ -1,0 +1,24 @@
+module Nested contains
+    routine inspectFile of type action taking stream of type borrowed FileResource implements
+        show read resource byte at stream
+    routine main of type action implements
+        attempt
+            create mutable stable of type FileResource set to read resource open at "/dev/zero"
+            create witness of type FileResource set to read resource open at "/dev/zero"
+            create mutable refs of type list of borrowed FileResource set to empty list of borrowed FileResource
+            append witness into refs
+            create reference of type borrowed FileResource set to item at index 0 in refs
+            attempt
+                create mutable candidate of type FileResource set to read resource open at "/dev/zero"
+                attempt
+                    create fresh of type FileResource set to read resource open at "/dev/null"
+                    set candidate to move fresh
+                recover taking secondFailure of type FileResourceFailure then
+                    perform inspectFile taking candidate
+                set stable to move candidate
+            recover taking innerFailure of type FileResourceFailure then
+                perform inspectFile taking stable
+            perform inspectFile taking reference
+            perform inspectFile taking stable
+        recover taking failure of type FileResourceFailure then
+            show "outer"

@@ -1,0 +1,15 @@
+module FilesApp contains
+    import readTextChecked from StdCheckedFiles
+    import writeTextChecked from StdCheckedFiles
+    routine main of type action implements
+        attempt
+            perform writeTextChecked taking "e4c-library.txt" and "library"
+            show readTextChecked taking "e4c-library.txt"
+        recover taking err of type FileReadFailure then
+            show "wrong read"
+        recover taking err of type FileWriteFailure then
+            show "wrong write"
+        attempt
+            show readTextChecked taking "e4c-library-missing.txt"
+        recover taking err of type FileReadFailure then
+            show message from err

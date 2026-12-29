@@ -1,0 +1,7 @@
+module Test contains
+    blueprint Box generic over T defines
+        property value of type T
+    routine main of type action implements
+        create b of type Box of boolean set to build Box of boolean providing
+            value as true
+        show value from b

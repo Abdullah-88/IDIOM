@@ -1,0 +1,26 @@
+name: Compiler regression
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: scripts/build --verify
+      - run: scripts/test --extended
+      - name: Compare three generations and four emissions
+        if: github.event_name == 'workflow_dispatch'
+        run: scripts/bootstrap

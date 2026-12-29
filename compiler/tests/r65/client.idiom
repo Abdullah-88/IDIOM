@@ -1,0 +1,13 @@
+module Client contains
+    routine main of type action implements
+        attempt
+            create a of type FileResource set to read resource open at "/dev/zero"
+            create b of type FileResource set to read resource open at "/dev/null"
+            create c of type FileResource set to read resource open at "/dev/zero"
+            create d of type FileResource set to mixed taking a and 42 and b and c
+            show read resource byte at d
+            show read resource close at a
+            show read resource close at c
+            show read resource close at d
+        recover taking failure of type FileResourceFailure then
+            show "caught"

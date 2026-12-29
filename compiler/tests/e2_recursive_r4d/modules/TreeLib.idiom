@@ -1,0 +1,5 @@
+module TreeLib contains
+    export Tree
+    blueprint Tree generic over T defines
+        property value of type T
+        property children of type list of Tree of T

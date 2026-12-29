@@ -1,0 +1,48 @@
+module TreeDecodeTest contains
+    import JsonTree from StdJsonTree
+    import JsonTreeResult from StdJsonTree
+    import jsonParseTree from StdJsonTree
+    import jsonTreeObjectValueDecoded from StdJsonTree
+    import jsonTreeExactInteger from StdJsonTree
+    import jsonTreeScalars from StdJsonTree
+    import jsonIntegers from StdJson
+    routine printNumber of type action taking token of type string implements
+        create tree of type JsonTree set to choice TreeNumber taking token
+        create result of type optional integer set to jsonTreeExactInteger taking tree
+        match result with
+            when present of integer as n of type integer then
+                show n
+            when absent of integer then
+                show "absent"
+    routine main of type action implements
+        perform printNumber taking "1.0"
+        perform printNumber taking "1200e-2"
+        perform printNumber taking "0.00001e5"
+        perform printNumber taking "-9223372036854775808.000"
+        perform printNumber taking "92233720368547758070e-1"
+        perform printNumber taking "9223372036854775808.0"
+        perform printNumber taking "1.1"
+        perform printNumber taking "0e999999999999999999999999999999999999"
+        perform printNumber taking "1e999999999999999999999999999999999999"
+        perform printNumber taking "1e-999999999999999999999999999999999999"
+        perform printNumber taking "01"
+        perform printNumber taking "1e"
+        perform printNumber taking "1e+2"
+        create parsed of type JsonTreeResult set to jsonParseTree taking "{\"\\u0061\":\"\\u0000😀\",\"a\":\"wrong\"}"
+        match parsed with
+            when TreeParsed as root of type JsonTree then
+                create found of type optional JsonTree set to jsonTreeObjectValueDecoded taking root and "\"a\""
+                match found with
+                    when present of JsonTree as child of type JsonTree then
+                        create result of type optional list of integer set to jsonTreeScalars taking child
+                        match result with
+                            when present of list of integer as scalars of type list of integer then
+                                show jsonIntegers taking scalars
+                            when absent of list of integer then
+                                verify false
+                    when absent of JsonTree then
+                        verify false
+            when TreeMalformed then
+                verify false
+            when TreeLimit then
+                verify false

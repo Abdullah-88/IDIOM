@@ -1,0 +1,4 @@
+module WrongRead contains
+    routine main of type action implements
+        create num of type integer set to 3
+        show interpolate "{contents of num}"

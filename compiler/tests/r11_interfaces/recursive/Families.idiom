@@ -1,0 +1,31 @@
+module Families contains
+    export Tree
+    export Branch
+    export leaf
+    export extend
+    export wrap
+    export echoOptional
+    blueprint Tree defines
+        property value of type integer
+        property label of type string
+        property branches of type list of Branch
+    blueprint Branch defines
+        property inner of type Tree
+        property notes of type list of string
+    routine leaf of type calculation taking n of type integer giving back Tree implements
+        give back build Tree providing
+            value as n
+            label as text of integer n
+            branches as empty list of Branch
+    routine extend of type calculation taking n of type integer and child of type Tree giving back Tree implements
+        create b of type Branch set to build Branch providing
+            inner as child
+            notes as list of string containing "branch"
+        give back build Tree providing
+            value as n
+            label as text of integer n
+            branches as list of Branch containing b
+    routine wrap of type calculation taking value of type Tree giving back optional Tree implements
+        give back present of Tree taking value
+    routine echoOptional of type calculation taking value of type optional Tree giving back optional Tree implements
+        give back value

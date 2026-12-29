@@ -1,0 +1,4 @@
+module BadSlice contains
+    routine main of type action implements
+        create text of type string set to "α"
+        show slice of text from index 1 taking 1

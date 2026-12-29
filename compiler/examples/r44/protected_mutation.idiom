@@ -1,0 +1,32 @@
+module ProtectedMutation contains
+    issue Fault carries
+        property message of type integer
+    blueprint Counter defines
+        property amount of type integer
+    routine main of type action implements
+        create mutable number of type integer set to 1
+        create mutable flag of type boolean set to false
+        create mutable textValue of type string set to "before"
+        create mutable values of type list of integer set to list of integer containing 1
+        create mutable recordValue of type Counter set to build Counter providing
+            amount as 1
+        attempt
+            set number to 2
+            set flag to true
+            set textValue to "changed"
+            append 3 into values
+            set item at index 0 in values to 4
+            set amount from recordValue to 5
+            raise Fault taking 6
+        recover taking err of type Fault then
+            show message from err
+            show number
+            show flag
+            show textValue
+            show length of values
+            show item at index 0 in values
+            show amount from recordValue
+            set number to 7
+        show number
+        show item at index 1 in values
+        show amount from recordValue

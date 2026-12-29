@@ -1,0 +1,44 @@
+module Records contains
+    blueprint Details defines
+        property label of type string
+        property readyFlag of type boolean
+        property count of type integer
+    blueprint Message defines
+        property body of type Details
+        property sequence of type integer
+    routine produce of type action taking outgoing of type channel of Message implements
+        create mutable value of type integer set to number of arguments
+        create initial of type boolean set to false
+        create available of type boolean set to initial
+        create note of type string set to "ready"
+        create info of type Details set to build Details providing
+            label as note
+            readyFlag as available
+            count as value
+        set value to value plus 1
+        create message of type Message set to build Message providing
+            body as info
+            sequence as value
+        set value to 99
+        create view of type borrowed Details set to body from message
+        create flag of type boolean set to readyFlag from view
+        create saved of type integer set to count from view
+        create title of type string set to label from view
+        create savedBody of type Details set to body from message
+        create copied of type Details set to build Details providing
+            label as title
+            readyFlag as flag
+            count as saved
+        create reply of type Message set to build Message providing
+            body as copied
+            sequence as saved plus 10
+        send message into outgoing
+        send reply into outgoing
+        create lastMessage of type Message set to build Message providing
+            body as savedBody
+            sequence as 100
+        send lastMessage into outgoing
+    routine main of type action implements
+        graph of Message
+            start produce as alpha under shared lock writer
+            start produce as beta under shared lock writer when number of arguments at least 1

@@ -1,0 +1,34 @@
+module AggregateCells contains
+    blueprint Tree defines
+        property label of type string
+        property children of type list of Tree
+    issue Fault carries
+        property message of type integer
+    routine main of type action implements
+        create mutable label of type string set to "initial"
+        create mutable values of type list of string set to list of string containing "initial"
+        create leaf of type Tree set to build Tree providing
+            label as "leaf"
+            children as empty list of Tree
+        create mutable tree of type Tree set to leaf
+        create mutable i of type integer set to 0
+        while i less than 300 loop
+            attempt
+                set label to interpolate "value {i}"
+                set values to list of string containing label
+                create branch of type Tree set to build Tree providing
+                    label as label
+                    children as list of Tree containing leaf
+                set tree to branch
+                raise Fault taking i
+            recover taking err of type Fault then
+                verify message from err is i
+                verify item at index 0 in values is label
+                verify label from tree is label
+                verify length of children from tree is 1
+            set i to i plus 1
+        verify label is "value 299"
+        verify label from tree is "value 299"
+        verify item at index 0 in values is "value 299"
+        verify label from leaf is "leaf"
+        show "aggregate cells"

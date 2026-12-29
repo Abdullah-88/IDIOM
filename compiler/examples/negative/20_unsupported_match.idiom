@@ -1,0 +1,8 @@
+module Bad contains
+    choices Color enumerate
+        choice Red
+        choice Blue
+    routine main of type action implements
+        match Red with
+            when Red then
+                show "red"

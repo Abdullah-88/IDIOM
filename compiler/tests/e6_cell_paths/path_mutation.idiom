@@ -1,0 +1,23 @@
+module CellPathMutation contains
+    issue Fault carries
+        property message of type string
+    resource family Meter payload integer acquire makeMeter dispose dropMeter
+    routine makeMeter of type calculation taking n of type integer giving back integer implements
+        give back n
+    routine dropMeter of type action taking n of type integer implements
+        show n
+    routine main of type action implements
+        attempt
+            resources
+                create mutable first of type resource Meter set to read resource open Meter at 1
+                create mutable second of type resource Meter set to read resource open Meter at 2
+                create condition of type boolean set to true
+                if condition then
+                    set first to read resource open Meter at 10
+                    set second to read resource open Meter at 20
+                otherwise
+                    set first to read resource open Meter at 30
+                    set second to read resource open Meter at 40
+                raise Fault taking "path"
+        recover taking err of type Fault then
+            show "caught"

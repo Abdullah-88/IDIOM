@@ -1,0 +1,20 @@
+module TwoClients contains
+    routine main of type action implements
+        attempt
+            create server of type TcpListener set to read resource listen at 0
+            show read resource port at server
+            create first of type TcpResource set to read resource accept at server
+            create second of type TcpResource set to read resource accept at server
+            create reader of type task handle set to start task read byte at first
+            create writer of type task handle set to start task send "ready" into second
+            show await task reader
+            await task writer
+            create another of type task handle set to start task read byte at second
+            create skipped of type task handle set to start task send "discarded" into first
+            cancel task skipped
+            show await task another
+            show read resource close at first
+            show read resource close at second
+            show read resource close at server
+        recover taking failure of type FileResourceFailure then
+            show "caught"

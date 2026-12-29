@@ -1,0 +1,11 @@
+module TokenNames contains
+    choices EOF enumerate
+        choice STRING taking integer
+        choice NEWLINE
+    routine main of type action implements
+        create v of type EOF set to choice STRING from EOF taking 81
+        match v with
+            when STRING from EOF as value of type integer then
+                show value
+            when NEWLINE from EOF then
+                show 0

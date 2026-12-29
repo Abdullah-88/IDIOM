@@ -1,0 +1,14 @@
+module GenericOptional contains
+    blueprint Node generic over T defines
+        property value of type T
+        property children of type list of Node of T
+    routine main of type action implements
+        create leaf of type Node of integer set to build Node of integer providing
+            value as 57
+            children as empty list of Node of integer
+        create opt of type optional Node of integer set to present of Node of integer taking leaf
+        match opt with
+            when absent of Node of integer then
+                show "unexpected"
+            when present of Node of integer as selected of type Node of integer then
+                show value from selected

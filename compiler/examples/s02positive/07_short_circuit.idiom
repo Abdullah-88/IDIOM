@@ -1,0 +1,7 @@
+module Logic contains
+    routine main of type action implements
+        show true or false and false
+        if false and 1 divided by 0 is 1 then
+            show "BAD"
+        otherwise
+            show "safe"

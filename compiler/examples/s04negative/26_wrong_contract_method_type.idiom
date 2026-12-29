@@ -1,0 +1,5 @@
+module Bad contains
+    contract C abstracts
+        routine describe of type calculation taking value of type Self giving back list of integer
+    routine main of type action implements
+        show "x"

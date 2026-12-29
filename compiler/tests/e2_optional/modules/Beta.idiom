@@ -1,0 +1,8 @@
+module Beta contains
+    export Parcel
+    export makeParcel
+    blueprint Parcel defines
+        property data of type string
+    routine makeParcel of type calculation taking n of type string giving back Parcel implements
+        give back build Parcel providing
+            data as n

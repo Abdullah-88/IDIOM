@@ -1,0 +1,46 @@
+module ProductSets contains
+    import positionOf from StdEquality
+    import Equatable from StdEquality
+    import includesValue from StdEquality
+    import uniqueValues from StdEquality
+    import sharedValues from StdEquality
+    import remainingValues from StdEquality
+    import combinedValues from StdEquality
+    blueprint Product defines
+        property code of type integer
+        property label of type string
+    implementation Equatable for Product supplies
+        routine equalTo of type calculation taking lhs of type Product and rhs of type Product giving back boolean implements
+            give back code from lhs is code from rhs
+    routine main of type action implements
+        create apple of type Product set to build Product providing
+            code as 42
+            label as "Apple"
+        create sale of type Product set to build Product providing
+            code as 42
+            label as "Sale"
+        create pear of type Product set to build Product providing
+            code as 43
+            label as "Pear"
+        create mutable products of type list of Product set to empty list of Product
+        append apple into products
+        append sale into products
+        create mutable offers of type list of Product set to empty list of Product
+        append sale into offers
+        append pear into offers
+        show includesValue of type Product taking products and sale
+        create merged of type list of Product set to combinedValues of type Product taking products and offers
+        create common of type list of Product set to sharedValues of type Product taking offers and products
+        create unique of type list of Product set to uniqueValues of type Product taking products
+        create difference of type list of Product set to remainingValues of type Product taking offers and products
+        show length of unique
+        show length of merged
+        show length of common
+        show length of difference
+        create first of type Product set to item at index 0 in merged
+        show label from first
+        create lastProduct of type Product set to item at index 0 in difference
+        show label from lastProduct
+        show positionOf of type Product taking merged and pear and 0
+        show positionOf of type Product taking merged and sale and 1
+        show positionOf of type Product taking merged and sale and negative 1

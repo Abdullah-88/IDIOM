@@ -1,0 +1,33 @@
+module JsonQueryDemo contains
+    import JsonNode from StdJson
+    import JsonDocument from StdJson
+    import jsonParse from StdJson
+    import jsonNodeAt from StdJsonQuery
+    import jsonFirstChild from StdJsonQuery
+    import jsonObjectValueRaw from StdJsonQuery
+    routine printNode of type action taking result of type optional JsonNode implements
+        match result with
+            when present of JsonNode as node of type JsonNode then
+                create k of type string set to nodeKind from node
+                create a of type integer set to startByte from node
+                create b of type integer set to finishByte from node
+                show interpolate "{k}:{a}:{b}"
+            when absent of JsonNode then
+                show "none"
+    routine main of type action implements
+        create sourceText of type string set to "{\"a\":7,\"a\":null,\"nested\":[true]}"
+        create doc of type JsonDocument set to jsonParse taking sourceText
+        match doc with
+            when JsonParsed as nodes of type list of JsonNode then
+                perform printNode taking jsonNodeAt taking nodes and 0
+                perform printNode taking jsonNodeAt taking nodes and negative 1
+                perform printNode taking jsonNodeAt taking nodes and 999
+                perform printNode taking jsonFirstChild taking nodes and 0
+                perform printNode taking jsonObjectValueRaw taking sourceText and nodes and 0 and "\"a\""
+                perform printNode taking jsonObjectValueRaw taking sourceText and nodes and 0 and "\"nested\""
+                perform printNode taking jsonObjectValueRaw taking sourceText and nodes and 0 and "\"missing\""
+                perform printNode taking jsonObjectValueRaw taking sourceText and nodes and 2 and "\"a\""
+            when JsonMalformed then
+                show "invalid"
+            when JsonDocumentLimit then
+                show "limit"

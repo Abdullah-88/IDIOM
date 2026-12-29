@@ -1,0 +1,60 @@
+module UtilityDemo contains
+    import minInt from StdMath
+    import maxInt from StdMath
+    import Quotient from StdMath
+    import tryQuotient from StdMath
+    import hasPrefix from StdText
+    import joinText from StdText
+    import containsInt from StdCollections
+    import reverseInts from StdCollections
+    import pathExists from StdFiles
+    routine main of type action implements
+        create smaller of type integer set to minInt taking 7 and 4
+        verify smaller is 4
+        create larger of type integer set to maxInt taking 7 and 4
+        expect larger is 7
+        create result of type Quotient set to tryQuotient taking 12 and 3
+        match result with
+            when QuotientValue as number of type integer then
+                ensure number is 4
+            when ZeroDivisor then
+                verify false
+            when QuotientOverflow then
+                verify false
+        create zeroResult of type Quotient set to tryQuotient taking 2 and 0
+        match zeroResult with
+            when QuotientValue then
+                verify false
+            when ZeroDivisor then
+                show "division guarded"
+            when QuotientOverflow then
+                verify false
+        create floor of type integer set to negative 9223372036854775808
+        create negOne of type integer set to negative 1
+        create overflowResult of type Quotient set to tryQuotient taking floor and negOne
+        match overflowResult with
+            when QuotientValue then
+                verify false
+            when ZeroDivisor then
+                verify false
+            when QuotientOverflow then
+                show "overflow guarded"
+        verify hasPrefix taking "pears" and "pea"
+        create prefixFail of type boolean set to hasPrefix taking "a" and "ab"
+        verify not prefixFail
+        create unicodeFail of type boolean set to hasPrefix taking "é" and "e"
+        verify not unicodeFail
+        create mutable parts of type list of string set to list of string containing "apples"
+        append "pears" into parts
+        show joinText taking parts and ", "
+        create mutable numbers of type list of integer set to list of integer containing 7
+        append 2 into numbers
+        verify containsInt taking numbers and 7
+        create absentValue of type boolean set to containsInt taking numbers and 9
+        verify not absentValue
+        create reversed of type list of integer set to reverseInts taking numbers
+        ensure item at index 0 in reversed is 2
+        ensure item at index 0 in numbers is 7
+        create existsValue of type boolean set to pathExists taking "__idiom_missing_e5a_fixture__"
+        verify not existsValue
+        show "library checks passed"

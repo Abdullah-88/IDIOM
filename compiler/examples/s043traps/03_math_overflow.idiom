@@ -1,0 +1,3 @@
+module Trap contains
+    routine main of type action implements
+        show mathematical (9223372036854775807 + 1)

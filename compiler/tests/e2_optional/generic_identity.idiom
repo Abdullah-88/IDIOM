@@ -1,0 +1,12 @@
+module GenericOptionalIdentity contains
+    routine identity of type calculation generic over T taking value of type T giving back T implements
+        give back value
+    routine main of type action implements
+        create row of type list of integer set to list of integer containing 19
+        create opt of type optional list of integer set to present of list of integer taking row
+        create result of type optional list of integer set to identity of type optional list of integer taking opt
+        match result with
+            when present of list of integer as values of type list of integer then
+                show item at index 0 in values
+            when absent of list of integer then
+                show "unexpected"

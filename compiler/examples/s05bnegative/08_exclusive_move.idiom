@@ -1,0 +1,5 @@
+module BorrowTests contains
+    routine main of type action implements
+        create mutable text of type string set to "x"
+        exclusive text guarding
+            create other of type string set to move text

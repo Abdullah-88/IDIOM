@@ -1,0 +1,16 @@
+module ModuleVariants contains
+    import Traffic from SignalTypes as Signals
+    import Device from SignalTypes as Signals
+    routine main of type action implements
+        create t of type Traffic set to choice Ready from Traffic from Signals taking 71
+        create d of type Device set to choice Ready from Device taking "active"
+        match t with
+            when Ready from Traffic as value of type string then
+                show value
+            when Stop from Traffic then
+                show "stop"
+        match d with
+            when Ready from Device from Signals as value of type string then
+                show value
+            when Stop from Device then
+                show "off"

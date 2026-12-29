@@ -1,0 +1,67 @@
+module StdCollections contains
+    import sortedInts from StdIntegerMath
+    export uniqueInts
+    export unionInts
+    export intersectInts
+    export differenceInts
+    export filterRange
+    export indexOfInt
+    export sortedUniqueInts
+    export containsInt
+    export reverseInts
+    routine containsInt of type calculation taking values of type list of integer and wanted of type integer giving back boolean implements
+        for every element of type integer in values loop
+            if element is wanted then
+                give back true
+        give back false
+    routine reverseInts of type calculation taking values of type list of integer giving back list of integer implements
+        create mutable result of type list of integer set to empty list of integer
+        create mutable i of type integer set to length of values
+        while i greater than 0 loop
+            set i to i minus 1
+            append item at index i in values into result
+        give back result
+    routine indexOfInt of type calculation taking values of type list of integer and wanted of type integer giving back integer implements
+        for every element of type integer in values with index idx of type integer loop
+            if element is wanted then
+                give back idx
+        give back negative 1
+    routine filterRange of type calculation taking values of type list of integer and lo of type integer and hi of type integer giving back list of integer implements
+        create mutable result of type list of integer set to empty list of integer
+        for every element of type integer in values loop
+            if element at least lo and element at most hi then
+                append element into result
+        give back result
+    routine uniqueInts of type calculation taking values of type list of integer giving back list of integer implements
+        create mutable result of type list of integer set to empty list of integer
+        for every element of type integer in values loop
+            if not containsInt taking result and element then
+                append element into result
+        give back result
+    routine unionInts of type calculation taking lhs of type list of integer and rhs of type list of integer giving back list of integer implements
+        create mutable result of type list of integer set to uniqueInts taking lhs
+        for every element of type integer in rhs loop
+            if not containsInt taking result and element then
+                append element into result
+        give back result
+    routine selectInts of type calculation taking lhs of type list of integer and rhs of type list of integer and keepMatches of type boolean giving back list of integer implements
+        create mutable result of type list of integer set to empty list of integer
+        create distinct of type list of integer set to uniqueInts taking lhs
+        for every element of type integer in distinct loop
+            create included of type boolean set to containsInt taking rhs and element
+            if included is keepMatches then
+                append element into result
+        give back result
+    routine intersectInts of type calculation taking lhs of type list of integer and rhs of type list of integer giving back list of integer implements
+        give back selectInts taking lhs and rhs and true
+    routine differenceInts of type calculation taking lhs of type list of integer and rhs of type list of integer giving back list of integer implements
+        give back selectInts taking lhs and rhs and false
+    routine sortedUniqueInts of type calculation taking values of type list of integer giving back list of integer implements
+        create ordered of type list of integer set to sortedInts taking values
+        create mutable result of type list of integer set to empty list of integer
+        create mutable previous of type integer set to 0
+        for every value of type integer in ordered loop
+            if length of result is 0 or value is not previous then
+                append value into result
+            set previous to value
+        give back result

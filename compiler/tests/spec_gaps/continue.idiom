@@ -1,0 +1,7 @@
+module Probe contains
+    routine main of type action implements
+        create mutable n of type integer set to 0
+        while n less than 2 loop
+            set n to n plus 1
+            continue
+        show n

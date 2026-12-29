@@ -1,0 +1,8 @@
+module Alpha contains
+    export Parcel
+    export makeParcel
+    blueprint Parcel defines
+        property data of type integer
+    routine makeParcel of type calculation taking n of type integer giving back Parcel implements
+        give back build Parcel providing
+            data as n

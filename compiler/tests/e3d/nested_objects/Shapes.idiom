@@ -1,0 +1,19 @@
+module Shapes contains
+    export Outer
+    export Inner
+    export makeOuter
+    export readOuter
+    blueprint Inner defines
+        property value of type integer
+        property tag of type string
+    blueprint Outer defines
+        property nested of type Inner
+        property extra of type list of integer
+    routine makeOuter of type calculation taking n of type integer giving back Outer implements
+        give back build Outer providing
+            nested as build Inner providing
+                value as n
+                tag as "hello"
+            extra as empty list of integer
+    routine readOuter of type calculation taking inputValue of type Outer giving back integer implements
+        give back value from nested from inputValue

@@ -1,0 +1,20 @@
+module RecursiveChoice contains
+    choices Chain enumerate
+        choice End
+        choice More taking Chain
+    routine main of type action implements
+        create mutable chain of type Chain set to choice End
+        create mutable i of type integer set to 0
+        while i less than 40 loop
+            set chain to choice More taking chain
+            set i to i plus 1
+        create mutable count of type integer set to 0
+        create mutable running of type boolean set to true
+        while running loop
+            match chain with
+                when End then
+                    set running to false
+                when More as tail of type Chain then
+                    set chain to tail
+                    set count to count plus 1
+        show count

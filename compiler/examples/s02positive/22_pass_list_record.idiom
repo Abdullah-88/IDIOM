@@ -1,0 +1,13 @@
+module ListParams contains
+    blueprint Box defines
+        property n of type integer
+    routine report of type action taking boxes of type list of Box implements
+        for every entry of type Box in boxes loop
+            show n from entry
+    routine main of type action implements
+        create mutable xs of type list of Box set to empty list of Box
+        create item_a of type Box set to build Box providing
+            n as 17
+        append item_a into xs
+        perform report taking xs
+        show length of xs

@@ -1,0 +1,181 @@
+module StdJsonQuery contains
+    import JsonNode from StdJson
+    import jsonDecodeScalars from StdJson
+    import jsonScalarsEqual from StdJson
+    export jsonNodeAt
+    export jsonFirstChild
+    export jsonObjectValueRaw
+    export jsonObjectValueDecoded
+    export jsonArrayIndex
+    export jsonArraySize
+    export jsonNodeText
+    export jsonObjectSize
+    export jsonObjectKeyIndex
+    export jsonObjectValueIndex
+    -- Bounds-checked navigation of a flat StdJson syntax tree.
+    routine jsonNodeAt of type calculation taking nodes of type list of JsonNode and position of type integer giving back optional JsonNode implements
+        if position less than 0 or position at least length of nodes then
+            give back absent of JsonNode
+        create selected of type JsonNode set to item at index position in nodes
+        give back present of JsonNode taking selected
+    routine jsonFirstChild of type calculation taking nodes of type list of JsonNode and parent of type integer giving back optional JsonNode implements
+        if parent less than 0 or parent at least length of nodes then
+            give back absent of JsonNode
+        create mutable i of type integer set to parent plus 1
+        while i less than length of nodes loop
+            create selected of type JsonNode set to item at index i in nodes
+            if parentIndex from selected is parent then
+                give back present of JsonNode taking selected
+            set i to i plus 1
+        give back absent of JsonNode
+    -- Exact raw token equality (including quotes and escapes), first matching key.
+    -- For parser output, each key is immediately followed by its value node.
+    routine jsonObjectValueRaw of type calculation taking sourceText of type string and nodes of type list of JsonNode and parent of type integer and rawKey of type string giving back optional JsonNode implements
+        if parent less than 0 or parent at least length of nodes then
+            give back absent of JsonNode
+        create container of type JsonNode set to item at index parent in nodes
+        if nodeKind from container is not "object" then
+            give back absent of JsonNode
+        create mutable i of type integer set to parent plus 1
+        while i plus 1 less than length of nodes loop
+            create selected of type JsonNode set to item at index i in nodes
+            if parentIndex from selected is parent and nodeKind from selected is "key" then
+                create a of type integer set to startByte from selected
+                create b of type integer set to finishByte from selected
+                if a at least 0 and b at least a and b at most length of sourceText then
+                    create token of type string set to slice of sourceText from index mathematical (a) taking mathematical (b - a)
+                    if token is rawKey then
+                        create valueNode of type JsonNode set to item at index i plus 1 in nodes
+                        if parentIndex from valueNode is parent and nodeKind from valueNode is not "key" then
+                            give back present of JsonNode taking valueNode
+                        give back absent of JsonNode
+            set i to i plus 1
+        give back absent of JsonNode
+    -- First matching key by decoded Unicode scalar sequence, not normalization.
+    -- Invalid key tokens are skipped; the caller supplies the parser's node list.
+    routine jsonObjectValueDecoded of type calculation taking sourceText of type string and nodes of type list of JsonNode and parent of type integer and keyToken of type string giving back optional JsonNode implements
+        if parent less than 0 or parent at least length of nodes then
+            give back absent of JsonNode
+        create container of type JsonNode set to item at index parent in nodes
+        if nodeKind from container is not "object" then
+            give back absent of JsonNode
+        create wanted of type optional list of integer set to jsonDecodeScalars taking keyToken
+        match wanted with
+            when absent of list of integer then
+                give back absent of JsonNode
+            when present of list of integer as wantedScalars of type list of integer then
+                create mutable i of type integer set to parent plus 1
+                while i plus 1 less than length of nodes loop
+                    create selected of type JsonNode set to item at index i in nodes
+                    if parentIndex from selected is parent and nodeKind from selected is "key" then
+                        create a of type integer set to startByte from selected
+                        create b of type integer set to finishByte from selected
+                        if a at least 0 and b at least a and b at most length of sourceText then
+                            create token of type string set to slice of sourceText from index mathematical (a) taking mathematical (b - a)
+                            create decoded of type optional list of integer set to jsonDecodeScalars taking token
+                            match decoded with
+                                when absent of list of integer then
+                                    set i to i plus 1
+                                    continue
+                                when present of list of integer as actualScalars of type list of integer then
+                                    if jsonScalarsEqual taking wantedScalars and actualScalars then
+                                        create valueNode of type JsonNode set to item at index i plus 1 in nodes
+                                        if parentIndex from valueNode is parent and nodeKind from valueNode is not "key" then
+                                            give back present of JsonNode taking valueNode
+                                        give back absent of JsonNode
+                    set i to i plus 1
+                give back absent of JsonNode
+    -- Return the flat node index of a direct array element, not a descendant.
+    -- These queries consume parser output; they are not arbitrary tree validators.
+    routine jsonArrayIndex of type calculation taking nodes of type list of JsonNode and parent of type integer and element of type integer giving back optional integer implements
+        if parent less than 0 or parent at least length of nodes or element less than 0 then
+            give back absent of integer
+        create container of type JsonNode set to item at index parent in nodes
+        if nodeKind from container is not "array" then
+            give back absent of integer
+        create mutable i of type integer set to parent plus 1
+        create mutable count of type integer set to 0
+        while i less than length of nodes loop
+            create selected of type JsonNode set to item at index i in nodes
+            if startByte from selected at least finishByte from container then
+                break
+            if parentIndex from selected is parent then
+                if count is element then
+                    give back present of integer taking i
+                set count to count plus 1
+            set i to i plus 1
+        give back absent of integer
+    routine jsonArraySize of type calculation taking nodes of type list of JsonNode and parent of type integer giving back optional integer implements
+        if parent less than 0 or parent at least length of nodes then
+            give back absent of integer
+        create container of type JsonNode set to item at index parent in nodes
+        if nodeKind from container is not "array" then
+            give back absent of integer
+        create mutable i of type integer set to parent plus 1
+        create mutable count of type integer set to 0
+        while i less than length of nodes loop
+            create selected of type JsonNode set to item at index i in nodes
+            if startByte from selected at least finishByte from container then
+                break
+            if parentIndex from selected is parent then
+                set count to count plus 1
+            set i to i plus 1
+        give back present of integer taking count
+    -- Return exact original JSON spelling, including escape sequences.
+    routine jsonNodeText of type calculation taking sourceText of type string and nodes of type list of JsonNode and position of type integer giving back optional string implements
+        if position less than 0 or position at least length of nodes then
+            give back absent of string
+        create selected of type JsonNode set to item at index position in nodes
+        create a of type integer set to startByte from selected
+        create b of type integer set to finishByte from selected
+        if a less than 0 or b at most a or b greater than length of sourceText then
+            give back absent of string
+        give back present of string taking slice of sourceText from index mathematical (a) taking mathematical (b - a)
+    -- Count direct object members, retaining duplicate keys and source order.
+    routine jsonObjectSize of type calculation taking nodes of type list of JsonNode and parent of type integer giving back optional integer implements
+        if parent less than 0 or parent at least length of nodes then
+            give back absent of integer
+        create container of type JsonNode set to item at index parent in nodes
+        if nodeKind from container is not "object" then
+            give back absent of integer
+        create mutable i of type integer set to parent plus 1
+        create mutable count of type integer set to 0
+        while i less than length of nodes loop
+            create selected of type JsonNode set to item at index i in nodes
+            if startByte from selected at least finishByte from container then
+                break
+            if parentIndex from selected is parent and nodeKind from selected is "key" then
+                set count to count plus 1
+            set i to i plus 1
+        give back present of integer taking count
+    routine jsonObjectKeyIndex of type calculation taking nodes of type list of JsonNode and parent of type integer and member of type integer giving back optional integer implements
+        if parent less than 0 or parent at least length of nodes or member less than 0 then
+            give back absent of integer
+        create container of type JsonNode set to item at index parent in nodes
+        if nodeKind from container is not "object" then
+            give back absent of integer
+        create mutable i of type integer set to parent plus 1
+        create mutable count of type integer set to 0
+        while i less than length of nodes loop
+            create selected of type JsonNode set to item at index i in nodes
+            if startByte from selected at least finishByte from container then
+                break
+            if parentIndex from selected is parent and nodeKind from selected is "key" then
+                if count is member then
+                    give back present of integer taking i
+                set count to count plus 1
+            set i to i plus 1
+        give back absent of integer
+    routine jsonObjectValueIndex of type calculation taking nodes of type list of JsonNode and parent of type integer and member of type integer giving back optional integer implements
+        create keyIndex of type optional integer set to jsonObjectKeyIndex taking nodes and parent and member
+        match keyIndex with
+            when absent of integer then
+                give back absent of integer
+            when present of integer as position of type integer then
+                if position plus 1 at least length of nodes then
+                    give back absent of integer
+                create selected of type JsonNode set to item at index position plus 1 in nodes
+                if parentIndex from selected is not parent or nodeKind from selected is "key" then
+                    give back absent of integer
+                create valuePosition of type integer set to position plus 1
+                give back present of integer taking valuePosition

@@ -1,0 +1,8 @@
+module BorrowTests contains
+    routine main of type action implements
+        create mutable first of type integer set to 2
+        create mutable second of type integer set to 3
+        exclusive first guarding
+            borrow second within
+                set first to first plus second
+        show first

@@ -1,0 +1,9 @@
+module RejectBuffer contains
+    routine probe of type action taking flag of type boolean implements
+        resources
+            create original of type BufferResource set to read resource allocate at 8
+            if flag then
+                show read resource close at original
+            show read resource byte at original
+    routine main of type action implements
+        perform probe taking true

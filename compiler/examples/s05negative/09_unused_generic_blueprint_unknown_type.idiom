@@ -1,0 +1,5 @@
+module S05 contains
+    blueprint Box generic over T defines
+        property field_value of type NotDefined
+    routine main of type action implements
+        show "ready"

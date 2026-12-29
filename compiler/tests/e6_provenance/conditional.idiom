@@ -1,0 +1,14 @@
+module ProvenanceConditional contains
+    routine probe of type action taking flag of type boolean implements
+        resources
+            create acquired of type BufferResource set to read resource allocate at 8
+            create transferred of type BufferResource set to read resource move at acquired
+            if flag then
+                show read resource close at transferred
+            otherwise
+                show read resource byte at transferred
+            show "scope exit"
+    routine main of type action implements
+        perform probe taking true
+        perform probe taking false
+        show "conditional passed"

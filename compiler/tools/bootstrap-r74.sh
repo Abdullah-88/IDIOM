@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Run in the R74 source tree with the extracted R73 package as seed.
+set -euo pipefail
+test "$#" = 2 || { echo 'usage: bootstrap-r74.sh R73_ROOT NEW_OUTPUT' >&2;exit 2; }
+seed=$(realpath "$1")
+out=$(realpath -m "$2")
+cd "$(dirname "$0")/.."
+(cd "$seed" && sha256sum -c --quiet SHA256SUMS)
+(cd "$seed" && sha256sum -c --quiet -) <tests/r74/seeds.sha256
+sha256sum -c --quiet tests/r74/profile.sha256
+tools/assemble-native-source.sh --check
+mkdir "$out"
+export IDIOM_RUNTIME_DIR="$PWD/bootstrap/user_runtime" IDIOM_STDLIB_DIR="$PWD/stdlib"
+"$seed/bin/idiom-clang" emit idiom/compiler.idiom "$out/1.c"
+"$seed/bin/idiom" emit idiom/compiler.idiom "$out/reference.c"
+cmp "$out/reference.c" "$out/1.c"
+for n in 1 2 3;do
+    patch --batch --silent --fuzz=0 -o - "$out/$n.c" < bootstrap/compiler_profile.patch >"$out/profile.c"
+    clang -std=c99 -O0 -pthread -I bootstrap/compiler_runtime "-DIDIOM_BOOTSTRAP_C=\"$out/profile.c\"" bootstrap/adapter.c -o "$out/clang$n"
+    "$out/clang$n" emit idiom/compiler.idiom "$out/$((n+1)).c"
+    cmp "$out/1.c" "$out/$((n+1)).c"
+    cmp "$out/clang1" "$out/clang$n"
+done
+sha256sum "$out"/[1234].c "$out"/clang[123]

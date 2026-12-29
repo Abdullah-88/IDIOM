@@ -1,0 +1,33 @@
+module StressIssues contains
+    blueprint Details defines
+        property words of type list of string
+        property counter of type integer
+    blueprint Envelope defines
+        property details of type Details
+        property ok of type boolean
+    issue Fault carries
+        property message of type Envelope
+    routine fail of type action taking n of type integer implements
+        create msg of type string set to text of integer n
+        create detail of type Details set to build Details providing
+            words as list of string containing msg
+            counter as n
+        create packet of type Envelope set to build Envelope providing
+            details as detail
+            ok as true
+        raise Fault taking packet
+    routine main of type action implements
+        create mutable i of type integer set to 0
+        while i less than 300 loop
+            attempt
+                perform fail taking i
+            recover taking err of type Fault then
+                create packet of type Envelope set to message from err
+                create detail of type Details set to details from packet
+                create words of type list of string set to words from detail
+                verify counter from detail is i
+                verify ok from packet
+                create expected of type string set to text of integer i
+                verify item at index 0 in words is expected
+            set i to i plus 1
+        show i

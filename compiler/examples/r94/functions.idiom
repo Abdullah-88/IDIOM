@@ -1,0 +1,24 @@
+module Requests contains
+    routine reflect of type calculation taking value of type borrowed ByteBuffer giving back ByteBuffer implements
+        give back reverse of value
+    routine combine of type calculation taking left of type borrowed ByteBuffer and right of type borrowed ByteBuffer giving back ByteBuffer implements
+        give back slice of left from index 1 taking 2 bytes joined with right
+    routine main of type action implements
+        attempt
+            create slow of type TcpStream set to start stream to "127.0.0.1" at port 38587
+            create fast of type TcpStream set to start stream to "127.0.0.1" at port 38587
+            start exchange on slow sending hex argument at index 0 receiving 4 bytes within 5000 milliseconds
+            start exchange on fast sending hex argument at index 1 receiving 4 bytes within 2000 milliseconds
+            await all requests within 1500 milliseconds
+            create reply of type ByteBuffer set to await exchange on fast
+            cancel stream slow
+            create normal of type ByteBuffer set to combine taking reply and reply
+            create frame of type ByteBuffer set to reflect taking normal
+            start exchange on fast sending bytes from frame receiving 3 bytes within 2000 milliseconds
+            create response of type ByteBuffer set to await exchange on fast
+            close stream fast
+            show length of frame
+            show frame
+            show response
+        recover taking failure of type AsyncFailure then
+            show failure

@@ -1,0 +1,7 @@
+module BorrowTests contains
+    routine main of type action implements
+        create mutable numbers of type list of integer set to empty list of integer
+        exclusive numbers guarding
+            append 9 into numbers
+            set item at index 0 in numbers to 11
+        show item at index 0 in numbers

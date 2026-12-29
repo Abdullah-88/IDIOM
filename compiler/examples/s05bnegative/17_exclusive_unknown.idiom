@@ -1,0 +1,4 @@
+module BorrowTests contains
+    routine main of type action implements
+        exclusive absent_name guarding
+            show 1

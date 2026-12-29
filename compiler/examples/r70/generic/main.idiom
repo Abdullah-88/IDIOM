@@ -1,0 +1,5 @@
+module Main contains
+    import identity from Values
+    routine main of type action implements
+        create result of type integer set to identity of type integer taking 42
+        show result

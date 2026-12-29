@@ -1,0 +1,27 @@
+module Probe contains
+    blueprint Parcel defines
+        property n of type integer
+    choices Packet enumerate
+        choice Wrapped taking Parcel
+        choice Missing
+    routine identity of type calculation generic over T taking val of type T giving back T implements
+        give back val
+    routine makePacket of type calculation taking n of type integer giving back optional Packet implements
+        create p of type Parcel set to build Parcel providing
+            n as n
+        create result of type Packet set to choice Wrapped from Packet taking p
+        give back present of Packet taking result
+    routine readPacket of type calculation taking n of type integer giving back integer implements
+        create p of type optional Packet set to makePacket taking n
+        create q of type optional Packet set to identity of type optional Packet taking p
+        match q with
+            when present of Packet as v of type Packet then
+                match v with
+                    when Wrapped from Packet as val of type Parcel then
+                        give back n from val
+                    when Missing from Packet then
+                        give back 0
+            when absent of Packet then
+                give back 0
+    routine main of type action implements
+        show interpolate "{readPacket taking 42}"

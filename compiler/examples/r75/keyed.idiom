@@ -1,0 +1,41 @@
+module NativeKeys contains
+    import KeyValue from StdMap
+    import Indexable from StdKeyed
+    import putKey from StdKeyed
+    import getKey from StdKeyed
+    import dropKey from StdKeyed
+    import uniqueByKey from StdKeyed
+    blueprint Location defines
+        property rowNumber of type integer
+        property columnNumber of type integer
+    implementation Indexable for Location supplies
+        routine encodeKey of type calculation taking value of type Location giving back string implements
+            create r of type integer set to rowNumber from value
+            create c of type integer set to columnNumber from value
+            give back interpolate "{r}:{c}"
+    routine main of type action implements
+        create origin of type Location set to build Location providing
+            rowNumber as 1
+            columnNumber as 23
+        create destination of type Location set to build Location providing
+            rowNumber as 12
+            columnNumber as 3
+        create mutable labels of type list of KeyValue of string set to empty list of KeyValue of string
+        set labels to putKey of type string taking labels and origin and "North"
+        set labels to putKey of type string taking labels and destination and "South"
+        create mutable counts of type list of KeyValue of integer set to empty list of KeyValue of integer
+        set counts to putKey of type integer taking counts and origin and 8
+        show length of labels
+        create count of type optional integer set to getKey of type integer taking counts and origin
+        match count with
+            when present of integer as numberValue of type integer then
+                show numberValue
+            otherwise
+                show "Missing"
+        set labels to dropKey of type string taking labels and origin
+        show length of labels
+        create mutable points of type list of Location set to list of Location containing origin
+        append origin into points
+        append destination into points
+        create distinctPoints of type list of Location set to uniqueByKey of type Location taking points
+        show length of distinctPoints

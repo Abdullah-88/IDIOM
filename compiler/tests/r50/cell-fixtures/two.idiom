@@ -1,0 +1,17 @@
+module MutableOwner contains
+    issue Fault carries
+        property message of type string
+    resource family Meter payload integer acquire makeMeter dispose dropMeter
+    routine makeMeter of type calculation taking n of type integer giving back integer implements
+        give back n
+    routine dropMeter of type action taking n of type integer implements
+        show n
+    routine main of type action implements
+        resources
+            create mutable owner of type resource Meter set to read resource open Meter at 1
+            create mutable other of type resource Meter set to read resource open Meter at 10
+            set owner to read resource open Meter at 2
+            set other to read resource open Meter at 11
+            show read resource payload at owner
+            show read resource payload at other
+        show "done"

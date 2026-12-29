@@ -1,0 +1,12 @@
+module Probe contains
+    routine makeValue of type calculation taking n of type integer giving back optional integer implements
+        give back present of integer taking n
+    routine readValue of type calculation taking n of type integer giving back integer implements
+        create val of type optional integer set to makeValue taking n
+        match val with
+            when present of integer as num of type integer then
+                give back num
+            when absent of integer then
+                give back 0
+    routine main of type action implements
+        show interpolate "{readValue taking 42}"

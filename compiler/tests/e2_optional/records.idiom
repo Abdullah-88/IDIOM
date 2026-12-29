@@ -1,0 +1,25 @@
+module OptionalRecords contains
+    blueprint Parcel defines
+        property label of type string
+        property count of type integer
+    routine pick of type calculation taking ready of type boolean giving back optional Parcel implements
+        if ready then
+            create p of type Parcel set to build Parcel providing
+                label as "hello"
+                count as 42
+            give back present of Parcel taking p
+        give back absent of Parcel
+    routine main of type action implements
+        create one of type optional Parcel set to pick taking true
+        match one with
+            when AbsentType_6_Parcel then
+                show "unexpected"
+            when PresentType_6_Parcel as p of type Parcel then
+                show label from p
+                show count from p
+        create none of type optional Parcel set to pick taking false
+        match none with
+            when AbsentType_6_Parcel then
+                show "none"
+            when PresentType_6_Parcel then
+                show "unexpected"

@@ -1,0 +1,10 @@
+module BorrowTests contains
+    routine main of type action implements
+        create mutable number of type integer set to 10
+        if number greater than 5 then
+            exclusive number guarding
+                set number to number plus 1
+        otherwise
+            borrow number within
+                show number
+        show number

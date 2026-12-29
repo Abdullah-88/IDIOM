@@ -1,0 +1,15 @@
+module Alpha contains
+    export Parcel
+    export makeParcel
+    export changeParcel
+    blueprint Parcel defines
+        property labelText of type string
+        property numbers of type list of integer
+    routine makeParcel of type calculation taking valueText of type string giving back Parcel implements
+        give back build Parcel providing
+            labelText as valueText
+            numbers as list of integer containing 7
+    routine changeParcel of type calculation taking inputParcel of type Parcel giving back Parcel implements
+        create mutable changed of type Parcel set to inputParcel
+        set labelText from changed to "updated"
+        give back changed

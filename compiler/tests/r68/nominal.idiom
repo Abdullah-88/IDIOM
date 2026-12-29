@@ -1,0 +1,11 @@
+module Nominal contains
+    blueprint Stamp defines
+        property counter of type integer
+    blueprint Branch generic over T defines
+        property value of type T
+        property children of type list of Branch of Stamp
+    routine main of type action implements
+        create sample of type Branch of string set to build Branch of string providing
+            value as "ok"
+            children as empty list of Branch of Stamp
+        show value from sample

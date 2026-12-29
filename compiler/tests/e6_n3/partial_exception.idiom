@@ -1,0 +1,25 @@
+module PartialException contains
+    blueprint Leaf defines
+        property value of type integer
+    blueprint Pair defines
+        property left of type Leaf
+        property right of type Leaf
+    issue Fault carries
+        property message of type integer
+    routine main of type action implements
+        create mutable pair of type Pair set to build Pair providing
+            left as build Leaf providing
+                value as 1
+            right as build Leaf providing
+                value as 2
+        attempt
+            create taken of type Leaf set to move left from pair
+            verify value from taken is 1
+            raise Fault taking 9
+        recover taking err of type Fault then
+            verify message from err is 9
+            verify value from right from pair is 2
+            set left from pair to build Leaf providing
+                value as 7
+        verify value from left from pair is 7
+        show "partial recovered"

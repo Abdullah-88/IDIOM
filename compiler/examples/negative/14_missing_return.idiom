@@ -1,0 +1,6 @@
+module Bad contains
+    routine choose of type calculation giving back integer implements
+        if true then
+            show "oops"
+    routine main of type action implements
+        show "bad"

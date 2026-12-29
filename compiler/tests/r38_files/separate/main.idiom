@@ -1,0 +1,10 @@
+module App contains
+    import writePayload from Writer
+    routine main of type action implements
+        create pathText of type string set to argument at index 0
+        create mutable bytes of type list of integer set to empty list of integer
+        append 0 into bytes
+        append 255 into bytes
+        append 128 into bytes
+        perform writePayload from Writer taking pathText and bytes
+        show "ok"

@@ -1,0 +1,17 @@
+module NestedParameter contains
+    issue Fault carries
+        property message of type integer
+    routine work of type action taking source of type string implements
+        attempt
+            attempt
+                create taken of type string set to move source
+                verify taken is "initial"
+                raise Fault taking 1
+            recover taking inner of type Fault then
+                verify message from inner is 1
+            raise Fault taking 2
+        recover taking outer of type Fault then
+            verify message from outer is 2
+    routine main of type action implements
+        perform work taking "initial"
+        show "nested parameter"

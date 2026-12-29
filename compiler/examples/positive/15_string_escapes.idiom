@@ -1,0 +1,5 @@
+module Strings contains
+    routine main of type action implements
+        show "quote=\" backslash=\\"
+        show "line1\nline2"
+        show "unicode=\u{3B1}"

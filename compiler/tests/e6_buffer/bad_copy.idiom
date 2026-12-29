@@ -1,0 +1,5 @@
+module RejectBuffer contains
+    routine main of type action implements
+        resources
+            create original of type BufferResource set to read resource allocate at 8
+            create copied of type BufferResource set to original

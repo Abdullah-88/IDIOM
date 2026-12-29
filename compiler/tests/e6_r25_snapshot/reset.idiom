@@ -1,0 +1,8 @@
+module SnapshotReset contains
+    routine main of type action implements
+        create mutable values of type list of integer set to list of integer containing 4
+        append 8 into values
+        for every n of type integer in values loop
+            set values to empty list of integer
+            show n
+        show length of values

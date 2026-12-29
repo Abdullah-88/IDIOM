@@ -1,0 +1,10 @@
+module Test contains
+    blueprint Box generic over T defines
+        property value of type T
+    routine main of type action implements
+        create b of type Box of integer set to build Box of integer providing
+            value as 5
+        create mutable boxes of type list of Box of integer set to empty list of Box of integer
+        append b into boxes
+        for every element of type Box of integer in boxes loop
+            show value from element

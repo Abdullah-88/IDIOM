@@ -1,0 +1,17 @@
+module Alpha contains
+    export Detail
+    export Failure
+    export fail
+    blueprint Detail defines
+        property code of type integer
+        property texts of type list of string
+    issue Failure carries
+        property message of type Detail
+    routine fail of type action taking n of type integer implements
+        create mutable words of type list of string set to list of string containing "alpha"
+        create number_text of type string set to text of integer n
+        append number_text into words
+        create payload of type Detail set to build Detail providing
+            code as n
+            texts as words
+        raise Failure taking payload

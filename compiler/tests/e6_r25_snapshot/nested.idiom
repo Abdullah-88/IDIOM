@@ -1,0 +1,13 @@
+module NestedSnapshots contains
+    routine main of type action implements
+        create mutable values of type list of integer set to list of integer containing 1
+        append 2 into values
+        create mutable sum of type integer set to 0
+        for every n of type integer in values loop
+            for every m of type integer in values loop
+                if m is 1 then
+                    continue
+                set sum to sum plus n times m
+            if n is 2 then
+                break
+        show sum

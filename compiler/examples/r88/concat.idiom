@@ -1,0 +1,28 @@
+module Trees contains
+    blueprint Node defines
+        property title of type string
+        property children of type list of Node
+    routine produce of type action taking outgoing of type channel of Node implements
+        create mutable branches of type list of Node set to empty list of Node
+        create leaf of type Node set to build Node providing
+            title as argument at index 0
+            children as branches
+        append leaf into branches
+        create mutable parent of type Node set to build Node providing
+            title as "parent"
+            children as branches
+        append parent into branches
+        create snapshot of type Node set to item at index 1 in branches
+        send snapshot into outgoing
+        create mutable childrenCopy of type list of Node set to children from snapshot
+        append all items from childrenCopy into childrenCopy
+        create childCopy of type Node set to item at index 1 in childrenCopy
+        send childCopy into outgoing
+        send parent into outgoing
+        set children from parent to branches
+        send parent into outgoing
+    routine main of type action implements
+        graph of Node
+            start produce as writer
+        recover taking failure of type TaskFailure then
+            show failure

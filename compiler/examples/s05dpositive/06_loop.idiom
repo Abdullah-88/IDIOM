@@ -1,0 +1,6 @@
+module Numeric contains
+    routine main of type action implements
+        create mutable i of type integer set to 0
+        while i less than 4 loop
+            show text of integer i
+            set i to i plus 1

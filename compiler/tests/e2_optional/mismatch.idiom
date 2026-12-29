@@ -1,0 +1,4 @@
+module WrongOptional contains
+    routine main of type action implements
+        create wrong of type optional list of integer set to absent of list of string
+        show "invalid"

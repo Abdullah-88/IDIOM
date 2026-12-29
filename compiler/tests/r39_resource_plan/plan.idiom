@@ -1,0 +1,18 @@
+module ResourceCallPlan contains
+    routine consume of type action taking owned_file of type FileResource and label of type string implements
+        show label
+    routine pair of type action taking first_file of type FileResource and second_file of type FileResource implements
+        show 0
+    routine relay of type action taking relay_file of type FileResource implements
+        perform consume taking relay_file and "relay"
+    routine main of type action implements
+        attempt
+            create file_owner of type FileResource set to read resource open at "/dev/zero"
+            create other_owner of type FileResource set to read resource open at "/dev/zero"
+            perform consume taking file_owner and "first"
+            perform pair taking file_owner and other_owner
+            perform pair taking other_owner and other_owner
+            perform consume taking 42 and "wrong"
+            perform consume taking missing_owner and "unbound"
+        recover taking failure of type FileResourceFailure then
+            show "caught"

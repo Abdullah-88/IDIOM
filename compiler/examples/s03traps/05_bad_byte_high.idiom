@@ -1,0 +1,3 @@
+module BadByte contains
+    routine main of type action implements
+        show text of byte 255

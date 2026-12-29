@@ -1,0 +1,18 @@
+module PartialContract contains
+    routine probe of type calculation taking flag of type boolean giving back integer implements
+        resources
+            create prefix_file of type FileResource set to read resource open at "/dev/zero"
+            if flag then
+                give back 1
+            create later_file of type FileResource set to read resource open at "/dev/zero"
+            create final_byte of type integer set to read resource byte at later_file
+            give back final_byte
+    routine main of type action implements
+        create mutable counter of type integer set to 0
+        while counter less than 200 loop
+            create result_value of type integer set to probe taking true
+            verify result_value is 1
+            set counter to counter plus 1
+        create final_value of type integer set to probe taking false
+        show final_value
+        show "prefix contract passed"

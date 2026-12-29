@@ -1,0 +1,10 @@
+module Bad contains
+    blueprint Box defines
+        property value of type integer
+    contract Named abstracts
+        routine name of type calculation taking value of type Self giving back string
+    implementation Named for Box contains
+        routine name of type calculation taking value of type Box giving back string implements
+            give back "box"
+    routine main of type action implements
+        show "not executed"

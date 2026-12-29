@@ -1,0 +1,17 @@
+module Application contains
+    import Fault from Alpha as A
+    import fail from Alpha as A
+    import Fault from Beta as B
+    import fail from Beta as B
+    routine main of type action implements
+        attempt
+            attempt
+                perform fail from B taking "beta"
+            recover taking wrong of type Fault from A then
+                show "wrong handler"
+        recover taking right of type Fault from B then
+            show message from right
+        attempt
+            perform fail from A taking "alpha"
+        recover taking right of type Fault from A then
+            show message from right

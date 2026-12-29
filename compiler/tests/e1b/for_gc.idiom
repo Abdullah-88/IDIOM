@@ -1,0 +1,18 @@
+module ForGC contains
+    routine main of type action implements
+        create mutable xs of type list of integer set to empty list of integer
+        create mutable i of type integer set to 0
+        while i less than 3000 loop
+            append i into xs
+            set i to i plus 1
+        create mutable saved of type list of string set to empty list of string
+        for every x of type integer in xs loop
+            create mutable vals of type list of string set to list of string containing text of integer x
+            exclusive vals guarding
+                append "extra" into vals
+                if x less than 2999 then
+                    continue
+                append item at index 0 in vals into saved
+                break
+        show item at index 0 in saved
+        show length of xs

@@ -1,0 +1,18 @@
+module LeapProbe contains
+    import tzifLoadLeapCorrectionAt from StdTzifFiles
+    import parseInteger from StdNumbers
+    import IntegerParse from StdNumbers
+    routine main of type action implements
+        create parsed of type IntegerParse set to parseInteger taking argument at index 1
+        match parsed with
+            when ParsedInteger as timestamp of type integer then
+                create result of type optional integer set to tzifLoadLeapCorrectionAt taking argument at index 0 and timestamp
+                match result with
+                    when absent of integer then
+                        show "absent"
+                    when present of integer as seconds of type integer then
+                        show seconds
+            when InvalidInteger then
+                show "absent"
+            when IntegerOutOfRange then
+                show "absent"

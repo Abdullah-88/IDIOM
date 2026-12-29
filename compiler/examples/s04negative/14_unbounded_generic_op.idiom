@@ -1,0 +1,7 @@
+module Bad contains
+    routine add of type calculation generic over T taking x of type T giving back T implements
+        create result of type T set to x plus x
+        give back result
+    routine main of type action implements
+        create x of type string set to add of type string taking "hello"
+        show x

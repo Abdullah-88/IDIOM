@@ -1,0 +1,8 @@
+module PointDemo contains
+    blueprint Point defines
+        property x of type integer
+    routine main of type action implements
+        create mutable p of type Point set to build Point providing
+            x as 2
+        set x from p to 5
+        show x from p

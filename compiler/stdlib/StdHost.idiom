@@ -1,0 +1,32 @@
+module StdHost contains
+    export environmentOr
+    export runProgram
+    export directoryExists
+    export createDirectories
+    export removeEmptyDirectory
+    routine environmentOr of type calculation taking keyText of type string and fallback of type string giving back string implements
+        create mutable valueText of type string set to fallback
+        attempt
+            set valueText to read checked environment at keyText
+        recover taking failure of type EnvironmentFailure then
+            set valueText to fallback
+        give back valueText
+    routine runProgram of type calculation taking programPath of type string and parameters of type list of string giving back integer implements
+        create mutable argv of type list of string set to list of string containing programPath
+        for every parameter of type string in parameters loop
+            append parameter into argv
+        give back execute checked process taking argv
+    routine directoryExists of type calculation taking pathText of type string giving back boolean implements
+        create mutable argv of type list of string set to list of string containing "-d"
+        append pathText into argv
+        create status of type integer set to runProgram taking "/usr/bin/test" and argv
+        give back status is 0
+    routine createDirectories of type calculation taking pathText of type string giving back integer implements
+        create mutable argv of type list of string set to list of string containing "-p"
+        append "--" into argv
+        append pathText into argv
+        give back runProgram taking "/usr/bin/mkdir" and argv
+    routine removeEmptyDirectory of type calculation taking pathText of type string giving back integer implements
+        create mutable argv of type list of string set to list of string containing "--"
+        append pathText into argv
+        give back runProgram taking "/usr/bin/rmdir" and argv

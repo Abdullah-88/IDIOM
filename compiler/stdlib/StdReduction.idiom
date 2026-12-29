@@ -1,0 +1,17 @@
+module StdReduction contains
+    export reductionWidths
+    -- Record the number of live inputs before and after each pairwise pass.
+    -- Subsequent passes need only the indices of surviving survivors.
+    routine reductionWidths of type calculation generic over T taking entries of type list of T giving back list of integer implements
+        create width of type integer set to length of entries
+        create mutable widths of type list of integer set to list of integer containing width
+        if width greater than 1 then
+            create mutable survivors of type list of integer set to empty list of integer
+            create mutable position of type integer set to 0
+            while position less than width loop
+                append position into survivors
+                set position to position plus 2
+            create laterWidths of type list of integer set to reductionWidths of type integer taking survivors
+            for every amount of type integer in laterWidths loop
+                append amount into widths
+        give back widths

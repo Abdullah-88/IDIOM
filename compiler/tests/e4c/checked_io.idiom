@@ -1,0 +1,22 @@
+module Files contains
+    routine main of type action implements
+        attempt
+            write checked file at "e4c-valid.txt" containing "hello"
+            show read checked file at "e4c-valid.txt"
+        recover taking err of type FileWriteFailure then
+            show "unexpected write error"
+        recover taking err of type FileReadFailure then
+            show "unexpected read error"
+        attempt
+            show read checked file at "e4c-not-present.txt"
+        recover taking err of type FileReadFailure then
+            show message from err
+        attempt
+            write checked file at "e4c-not-present-dir/out.txt" containing "oops"
+        recover taking err of type FileWriteFailure then
+            show message from err
+        attempt
+            show read checked file at "e4c-bad-utf8.txt"
+        recover taking err of type FileReadFailure then
+            show message from err
+        show "done"

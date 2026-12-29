@@ -1,0 +1,8 @@
+module Messages contains
+    routine produce of type action taking outgoing of type channel of string implements
+        send "first" into outgoing
+        send "second" into outgoing
+    routine main of type action implements
+        graph of string
+            start produce as alpha
+            start produce as beta after alpha when number of arguments at least 1

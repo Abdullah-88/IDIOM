@@ -1,0 +1,8 @@
+module Bad contains
+    blueprint Box generic over T defines
+        property value of type T
+    routine main of type action implements
+        create b of type Box of string set to build Box of string providing
+            value as "hi"
+        create mutable bs of type list of Box of integer set to empty list of Box of integer
+        append b into bs

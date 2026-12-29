@@ -1,0 +1,9 @@
+module Bad contains
+    blueprint B defines
+        property n of type integer
+    contract C abstracts
+        routine say of type action taking value of type Self
+    blueprint Holder defines
+        property v of type C
+    routine main of type action implements
+        show "x"

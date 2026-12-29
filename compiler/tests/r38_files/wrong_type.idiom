@@ -1,0 +1,4 @@
+module WrongBinary contains
+    routine main of type action implements
+        create bytes of type list of boolean set to list of boolean containing true
+        write checked file at "unused" containing bytes

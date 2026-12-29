@@ -1,0 +1,14 @@
+module Deep contains
+    blueprint Bag defines
+        property nums of type list of integer
+    routine main of type action implements
+        create mutable values of type list of integer set to empty list of integer
+        append 10 into values
+        create mutable bag of type Bag set to build Bag providing
+            nums as values
+        create mutable bags of type list of Bag set to empty list of Bag
+        append bag into bags
+        set nums from bag to list of integer containing 7
+        create stored of type Bag set to item at index 0 in bags
+        show length of nums from stored
+        show length of nums from bag

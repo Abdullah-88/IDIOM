@@ -1,0 +1,3 @@
+module Invalid contains
+    routine main of type action implements
+        show mathematical (not true)

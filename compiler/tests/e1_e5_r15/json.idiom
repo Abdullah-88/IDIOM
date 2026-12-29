@@ -1,0 +1,49 @@
+module DecodeTest contains
+    import jsonDecodeScalars from StdJson
+    import jsonIntegers from StdJson
+    import jsonEncodeScalars from StdJson
+    import jsonScalarsEqual from StdJson
+    routine printDecoded of type action taking token of type string implements
+        create result of type optional list of integer set to jsonDecodeScalars taking token
+        match result with
+            when present of list of integer as values of type list of integer then
+                show jsonIntegers taking values
+            when absent of list of integer then
+                show "absent"
+    routine printEncoded of type action taking scalars of type list of integer implements
+        create result of type optional string set to jsonEncodeScalars taking scalars
+        match result with
+            when present of string as token of type string then
+                show token
+                create decoded of type optional list of integer set to jsonDecodeScalars taking token
+                match decoded with
+                    when present of list of integer as actual of type list of integer then
+                        verify jsonScalarsEqual taking scalars and actual
+                    when absent of list of integer then
+                        verify false
+            when absent of string then
+                show "absent"
+    routine main of type action implements
+        perform printDecoded taking "\"abc\""
+        perform printDecoded taking "\"\\u0000\\u007f\\u0080\\u07ff\\u0800\\uffff\\ud800\\udc00\\udbff\\udfff\""
+        perform printDecoded taking "\"\\ud800\""
+        perform printDecoded taking "\"\\udc00\""
+        perform printDecoded taking "\"\\ud800\\u0041\""
+        perform printDecoded taking "\"\\n\\t\\b\\f\\r\\/\\\\\\\"\""
+        perform printDecoded taking "\"é中😀\""
+        perform printDecoded taking "\"\""
+        perform printDecoded taking "\"a\" "
+        perform printDecoded taking "\"\\u0g00\""
+        create mutable sample of type list of integer set to empty list of integer
+        append 0 into sample
+        append 34 into sample
+        append 92 into sample
+        append 233 into sample
+        append 65535 into sample
+        append 65536 into sample
+        append 1114111 into sample
+        perform printEncoded taking sample
+        perform printEncoded taking empty list of integer
+        perform printEncoded taking list of integer containing 55296
+        perform printEncoded taking list of integer containing negative 1
+        perform printEncoded taking list of integer containing 1114112

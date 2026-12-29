@@ -1,0 +1,46 @@
+module StdTree contains
+    export Tree
+    export leafNode
+    export branchNode
+    export nodeCount
+    export nodeAtPath
+    export treeHeight
+    export withChild
+    blueprint Tree generic over T defines
+        property payload of type T
+        property children of type list of Tree of T
+    routine leafNode of type calculation generic over T taking value of type T giving back Tree of T implements
+        give back build Tree of T providing
+            payload as value
+            children as empty list of Tree of T
+    routine branchNode of type calculation generic over T taking value of type T and branches of type list of Tree of T giving back Tree of T implements
+        give back build Tree of T providing
+            payload as value
+            children as branches
+    routine nodeCount of type calculation generic over T taking root of type Tree of T giving back integer implements
+        create mutable total of type integer set to 1
+        create branches of type list of Tree of T set to children from root
+        for every child of type Tree of T in branches loop
+            create subtotal of type integer set to nodeCount of type T taking child
+            set total to total plus subtotal
+        give back total
+    routine treeHeight of type calculation generic over T taking root of type Tree of T giving back integer implements
+        create branches of type list of Tree of T set to children from root
+        create mutable highest of type integer set to 0
+        for every child of type Tree of T in branches loop
+            create height of type integer set to treeHeight of type T taking child
+            if height greater than highest then
+                set highest to height
+        give back highest plus 1
+    routine nodeAtPath of type calculation generic over T taking root of type Tree of T and indices of type list of integer giving back optional Tree of T implements
+        create mutable current of type Tree of T set to root
+        for every position of type integer in indices loop
+            create branches of type list of Tree of T set to children from current
+            if position less than 0 or position at least length of branches then
+                give back absent of Tree of T
+            set current to item at index position in branches
+        give back present of Tree of T taking current
+    routine withChild of type calculation generic over T taking root of type Tree of T and child of type Tree of T giving back Tree of T implements
+        create mutable branches of type list of Tree of T set to children from root
+        append child into branches
+        give back branchNode of type T taking payload from root and branches

@@ -1,0 +1,11 @@
+module UseTree contains
+    import Tree from TreeLib as Lib
+    routine main of type action implements
+        create leaf of type Tree from Lib of integer set to build Tree from Lib of integer providing
+            value as 31
+            children as empty list of Tree from Lib of integer
+        create root of type Tree from Lib of integer set to build Tree from Lib of integer providing
+            value as 0
+            children as list of Tree from Lib of integer containing leaf
+        create selected of type Tree from Lib of integer set to item at index 0 in children from root
+        show value from selected
